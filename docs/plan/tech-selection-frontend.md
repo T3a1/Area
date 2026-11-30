@@ -1,6 +1,6 @@
 # Technology selection: front-end (web + mobile)
 
-> 🇫🇷 [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) · Status: **Draft: web choice open, mobile choice provisional (spikes due 26/11)** · Owners: Romane (web), Thomas (mobile)
+> 🇫🇷 [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) · Status: **Draft: web choice open, mobile choice provisional (spikes due 30/11)** · Owners: Romane (web), Thomas (mobile)
 
 ## 0. Constraints that shape both choices
 
@@ -55,11 +55,11 @@ Rules: every candidate of a layer is scored on the same criteria. Each measure s
 | W7 Testing (1) | 5 | 4 | 4 |
 | **Weighted total excl. W6 (max 65)** | **63** | **54** | **56** |
 
-Reading: React leads on ecosystem (builder and accessible components), Svelte has the member experience and simplicity. **W6 is decisive and must be scored by Romane after the spikes.**
+Reading: React leads on ecosystem (builder and accessible components), Svelte has the member experience and simplicity. **W6 is decisive and must be scored by Romane after the spike.**
 
 ### A.4 Decision
 
-**Open: React or Svelte, decided after `spikes/web-react/` and `spikes/web-svelte/` (target 26/11).** Common choices regardless of framework: Vite, TypeScript strict, API client generated from the OpenAPI description, Playwright for E2E, axe-core in CI.
+**Open: React or Svelte, decided after the 40-minute `spikes/web-react/` spike and Romane's W6 score; Svelte is scored by desk check (see [`spikes/README.md`](../../spikes/README.md#spikes)).** Common choices regardless of framework: Vite, TypeScript strict, API client generated from the OpenAPI description, Playwright for E2E, axe-core in CI.
 
 ---
 

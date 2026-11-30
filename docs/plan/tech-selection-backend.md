@@ -1,6 +1,6 @@
 # Technology selection: back-end
 
-> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Draft: scores are provisional until the spikes are done (target 26/11)** · Owner: Léandre
+> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Draft: scores are provisional until the spikes are done (target 30/11)** · Owner: Léandre
 
 ## 1. Need
 
@@ -59,11 +59,13 @@ Reading: ASP.NET Core is slightly ahead on paper (75 vs 71), mostly on maturity 
 
 ## 5. Practical evidence
 
+One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](../../spikes/README.md#spikes)). The other candidates are scored by desk check.
+
 | Spike | Folder | Steps reached | Notes |
 |---|---|---|---|
 | NestJS | `spikes/backend-nestjs/` | _to fill_ | |
-| ASP.NET Core | `spikes/backend-aspnet/` | _to fill_ | |
-| FastAPI | `spikes/backend-fastapi/` | _to fill_ | |
+| ASP.NET Core | n/a | _not spiked: desk check only_ | |
+| FastAPI | n/a | _not spiked: desk check only_ | |
 
 ## 6. Divergences between members
 

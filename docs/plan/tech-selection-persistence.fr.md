@@ -1,6 +1,6 @@
 # Choix technologique : persistance
 
-> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 26/11)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
+> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 30/11)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
 
 ## 1. Besoin
 
@@ -57,11 +57,13 @@ Règles : tous les candidats d'une couche sont notés sur les mêmes critères. 
 
 ## 5. Preuves pratiques
 
+Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). Les autres candidats sont notés par vérification documentaire.
+
 | Spike | Dossier | Étapes atteintes | Notes |
 |---|---|---|---|
 | PostgreSQL | `spikes/db-postgresql/` | _à remplir_ | |
-| MongoDB | `spikes/db-mongodb/` | _à remplir_ | |
-| MySQL | `spikes/db-mysql/` (optionnel, si le temps le permet) | _à remplir_ | |
+| MongoDB | n/a | _pas de spike : vérif. documentaire uniquement_ | |
+| MySQL | n/a | _pas de spike : vérif. documentaire uniquement_ | |
 
 ## 6. Décision (provisoire)
 

@@ -1,6 +1,6 @@
 # Choix technologique : back-end
 
-> 🇬🇧 [tech-selection-backend.md](tech-selection-backend.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 26/11)** · Responsable : Léandre
+> 🇬🇧 [tech-selection-backend.md](tech-selection-backend.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 30/11)** · Responsable : Léandre
 
 ## 1. Besoin
 
@@ -59,11 +59,13 @@ Lecture : ASP.NET Core est légèrement devant sur le papier (75 contre 71), sur
 
 ## 5. Preuves pratiques
 
+Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). Les autres candidats sont notés par vérification documentaire.
+
 | Spike | Dossier | Étapes atteintes | Notes |
 |---|---|---|---|
 | NestJS | `spikes/backend-nestjs/` | _à remplir_ | |
-| ASP.NET Core | `spikes/backend-aspnet/` | _à remplir_ | |
-| FastAPI | `spikes/backend-fastapi/` | _à remplir_ | |
+| ASP.NET Core | n/a | _pas de spike : vérif. documentaire uniquement_ | |
+| FastAPI | n/a | _pas de spike : vérif. documentaire uniquement_ | |
 
 ## 6. Divergences entre membres
 

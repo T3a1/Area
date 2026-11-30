@@ -1,6 +1,6 @@
 # Technology selection: persistence
 
-> 🇫🇷 [tech-selection-persistence.fr.md](tech-selection-persistence.fr.md) · Status: **Draft: scores provisional until the spikes are done (target 26/11)** · Owner: Léandre (with David for security and backups)
+> 🇫🇷 [tech-selection-persistence.fr.md](tech-selection-persistence.fr.md) · Status: **Draft: scores provisional until the spikes are done (target 30/11)** · Owner: Léandre (with David for security and backups)
 
 ## 1. Need
 
@@ -57,11 +57,13 @@ Rules: every candidate of a layer is scored on the same criteria. Each measure s
 
 ## 5. Practical evidence
 
+One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](../../spikes/README.md#spikes)). The other candidates are scored by desk check.
+
 | Spike | Folder | Steps reached | Notes |
 |---|---|---|---|
 | PostgreSQL | `spikes/db-postgresql/` | _to fill_ | |
-| MongoDB | `spikes/db-mongodb/` | _to fill_ | |
-| MySQL | `spikes/db-mysql/` (optional, if time allows) | _to fill_ | |
+| MongoDB | n/a | _not spiked: desk check only_ | |
+| MySQL | n/a | _not spiked: desk check only_ | |
 
 ## 6. Decision (provisional)
 

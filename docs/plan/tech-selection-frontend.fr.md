@@ -1,6 +1,6 @@
 # Choix technologique : front-end (web + mobile)
 
-> 🇬🇧 [tech-selection-frontend.md](tech-selection-frontend.md) · État : **Brouillon : choix web ouvert, choix mobile provisoire (spikes pour le 26/11)** · Responsables : Romane (web), Thomas (mobile)
+> 🇬🇧 [tech-selection-frontend.md](tech-selection-frontend.md) · État : **Brouillon : choix web ouvert, choix mobile provisoire (spikes pour le 30/11)** · Responsables : Romane (web), Thomas (mobile)
 
 ## 0. Contraintes communes aux deux choix
 
@@ -55,11 +55,11 @@ Règles : tous les candidats d'une couche sont notés sur les mêmes critères. 
 | W7 Tests (1) | 5 | 4 | 4 |
 | **Total pondéré hors W6 (max 65)** | **63** | **54** | **56** |
 
-Lecture : React mène grâce à son écosystème (builder et composants accessibles), Svelte a l'expérience d'un membre et la simplicité. **W6 est décisif et doit être noté par Romane après les spikes.**
+Lecture : React mène grâce à son écosystème (builder et composants accessibles), Svelte a l'expérience d'un membre et la simplicité. **W6 est décisif et doit être noté par Romane après le spike.**
 
 ### A.4 Décision
 
-**Ouverte : React ou Svelte, décidé après `spikes/web-react/` et `spikes/web-svelte/` (objectif 26/11).** Choix communs quel que soit le framework : Vite, TypeScript strict, client API généré depuis la description OpenAPI, Playwright pour l'E2E, axe-core en CI.
+**Ouverte : React ou Svelte, décidé après le spike de 40 minutes `spikes/web-react/` et la note W6 de Romane ; Svelte est noté par vérification documentaire (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)).** Choix communs quel que soit le framework : Vite, TypeScript strict, client API généré depuis la description OpenAPI, Playwright pour l'E2E, axe-core en CI.
 
 ---
 
