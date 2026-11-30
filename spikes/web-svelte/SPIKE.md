@@ -1,6 +1,6 @@
 # Spike: Svelte 5 + Svelte Flow
 - Author(s): Romane
-- Date / timebox: 2026-11-30 / 40 min (setup excluded), minutes used: _to fill_
+- Date / timebox: 2026-11-30 / 40 min (setup excluded), minutes used: about 20
 - Steps reached (1..n): 2, 3, 4 (step 1 not targeted: Vite SPA exists, no `GET /ping` call)
 - Versions: Svelte 5.59, Vite 8.4, TypeScript 6.0, `@xyflow/svelte` 2.0.3, `axe-core` 4.14.1
 
@@ -57,7 +57,7 @@ Known gaps left open:
 - No auth, no network calls in this spike, so nothing to say on auth libraries or input validation.
 
 ## AI (proposed, see below)
-- Level of help: high (the AI wrote the code; the human drove and reviewed). _To confirm._
+- Level of help: high (the AI wrote the code; the human drove and reviewed).
 - What the AI did well: read the installed library's source to check its real props and defaults
   instead of guessing; tested every step in the browser with real key presses; spotted the
   Delete / Backspace mismatch and the English edge labels.
