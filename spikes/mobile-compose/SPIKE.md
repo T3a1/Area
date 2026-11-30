@@ -1,7 +1,7 @@
 # Spike: Kotlin + Jetpack Compose (+ AppAuth)
 
 - Author(s): Thomas
-- Date / timebox: 2026-11-30 / 3 h (time actually used: 3H, fill from your log_)
+- Date / timebox: 2026-11-30 / 40 min (setup excluded)
 - Steps reached (1..n): 1, 2, 3, 4, 5 (all mobile targets)
 
 | Step | Result | How it was checked |
