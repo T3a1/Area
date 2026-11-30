@@ -38,4 +38,4 @@ Time did not run out: steps 3–6 were reached and verified, then the timer was 
 - Where it was wrong or invented an API: forgot `@IsObject()` on the nested `trigger` (missing field accepted, 201 instead of 400); ran the generator without checking its defaults (telemetry + agent files); left a background process running, which made the first persistence check a false positive, and one `pkill -f` killed its own shell.
 
 ## Verdict (1 line)
-_To be written by Léandre._
+NestJS works for us: all four steps done quickly and the contract test caught a real bug, so I'd keep it (ADR-0002), as long as we watch the validation gotchas.
