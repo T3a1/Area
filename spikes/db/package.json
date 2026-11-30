@@ -1,0 +1,9 @@
+{
+  "name": "spikes-db",
+  "private": true,
+  "description": "Persistence spike: the same five checks against PostgreSQL and MongoDB",
+  "dependencies": {
+    "mongodb": "^6.0.0",
+    "pg": "^8.11.0"
+  }
+}
