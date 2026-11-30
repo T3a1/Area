@@ -1,0 +1,65 @@
+== mongodb: starting the database and the Node.js runner ==
+Server version: db version v8.3.17
+
+=== STEP 1: Variable-size workflows, query by trigger ===
+4 workflows inserted
+Found: Alice, Bob
+OK: expected result
+RESULT|1|Query active workflows by trigger|OK|database|4 workflows of 2 to 7 nodes stored, found: Alice, Bob
+
+=== STEP 2: Two concurrent workers on 100 pending events ===
+100 pending events inserted
+Worker A processed 50, worker B processed 50
+Processings: 100, distinct events: 100, duplicates: 0
+RESULT|2a|Two workers, no event processed twice|OK|database|100 processings for 100 events, 0 duplicates (A=50, B=50); atomic findOneAndUpdate
+While the worker holds the event, claimable by others: 0
+After the worker died, claimable again: 0, stuck in "processing": 1
+RESULT|2b|Worker dies while holding an event|GAP|nobody|1 event stuck in "processing" forever; a lease (claimed_at + timeout) and a reaper must be written by us
+
+=== STEP 3: Deduplication of external event ids ===
+First insert of (hook 1, issue-42): accepted
+Second insert, plain insertOne: rejected by the database (error 11000)
+Second insert, upsert with $setOnInsert: ignored, no error
+Same event id on another hook (hook 2, issue-42): accepted
+10 simultaneous inserts of (hook 1, issue-43): 1 stored
+Documents in hook_events: 3 (expected 3)
+RESULT|3|Same external event id inserted twice|OK|database|duplicate rejected (11000) or ignored (upsert), 1/10 simultaneous inserts stored, 3 documents; unique index
+
+=== STEP 4: Backup and restore ===
+Before backup:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5
+Backup command:  mongodump --db spike --archive > backup/mongodb.archive
+Backup file:    12914 bytes
+After wipe:     workflows=missing events=missing processing_log=missing hook_events=missing indexes=0
+Restore command: mongorestore --archive < backup/mongodb.archive
+After restore:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5
+RESULT|4|Backup, wipe, restore|OK|database|identical after restore (workflows=4 events=101 processing_log=100 hook_events=3 indexes=5); mongodump / mongorestore, one command each
+
+=== STEP 5: Integrity on account deletion (bonus) ===
+Alice: 2 tokens, 2 workflows. Bob: 1 token, 1 workflow.
+Token for a user that does not exist: ACCEPTED (no foreign keys)
+Alice deleted with one deleteOne on users
+Alice's documents left: 2 tokens, 2 workflows
+After 2 extra deletes written by us: 0 left
+Bob's documents kept: 1 token, 1 workflow
+RESULT|5|Account deletion leaves no orphan data|GAP|our code|4 orphans after deleting the user, token for unknown user accepted; fixed by 2 extra deletes of ours, not atomic without a replica set
+
+=== SUMMARY: mongodb ===
+OK = the database does it alone. GAP = the database does not; 'Done by' says who has to.
+
+Step  Check                                    Status Done by   Detail
+1     Query active workflows by trigger        OK     database  4 workflows of 2 to 7 nodes stored, found: Alice, Bob
+2a    Two workers, no event processed twice    OK     database  100 processings for 100 events, 0 duplicates (A=50, B=50); atomic findOneAndUpdate
+2b    Worker dies while holding an event       GAP    nobody    1 event stuck in "processing" forever; a lease (claimed_at + timeout) and a reaper must be written by us
+3     Same external event id inserted twice    OK     database  duplicate rejected (11000) or ignored (upsert), 1/10 simultaneous inserts stored, 3 documents; unique index
+4     Backup, wipe, restore                    OK     database  identical after restore (workflows=4 events=101 processing_log=100 hook_events=3 indexes=5); mongodump / mongorestore, one command each
+5     Account deletion leaves no orphan data   GAP    our code  4 orphans after deleting the user, token for unknown user accepted; fixed by 2 extra deletes of ours, not atomic without a replica set
+
+=== CODE SIZE: mongodb (lines, blanks and comments excluded) ===
+   7  mongodb/db.js
+  21  mongodb/step1-workflows.js
+  75  mongodb/step2-workers.js
+  43  mongodb/step3-dedup.js
+  23  mongodb/step4-backup.sh
+  60  mongodb/step5-integrity.js
+
+== mongodb: done, full output in results/mongodb.log ==
