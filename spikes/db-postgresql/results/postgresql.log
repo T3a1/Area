@@ -1,0 +1,64 @@
+== postgresql: starting the database and the Node.js runner ==
+Server version: postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg13+5)
+
+=== STEP 1: Variable-size workflows, query by trigger ===
+4 workflows inserted
+Found: Alice, Bob
+OK: expected result
+RESULT|1|Query active workflows by trigger|OK|database|4 workflows of 2 to 7 nodes stored, found: Alice, Bob
+
+=== STEP 2: Two concurrent workers on 100 pending events ===
+100 pending events inserted
+Worker A processed 51, worker B processed 49
+Processings: 100, distinct events: 100, duplicates: 0
+RESULT|2a|Two workers, no event processed twice|OK|database|100 processings for 100 events, 0 duplicates (A=51, B=49); FOR UPDATE SKIP LOCKED
+While the worker holds the event, claimable by others: 0
+After the worker died, claimable again: 1
+RESULT|2b|Worker dies while holding an event|OK|database|lock released with the connection, event claimable again with no code of ours
+
+=== STEP 3: Deduplication of external event ids ===
+First insert of (hook 1, issue-42): accepted
+Second insert, plain INSERT: rejected by the database (error 23505)
+Second insert, ON CONFLICT DO NOTHING: ignored, no error
+Same event id on another hook (hook 2, issue-42): accepted
+10 simultaneous inserts of (hook 1, issue-43): 1 stored
+Rows in hook_events: 3 (expected 3)
+RESULT|3|Same external event id inserted twice|OK|database|duplicate rejected (23505) or ignored (ON CONFLICT), 1/10 simultaneous inserts stored, 3 rows; UNIQUE constraint
+
+=== STEP 4: Backup and restore ===
+Before backup:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5
+Backup command:  pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc > backup/postgresql.dump
+Backup file:    8907 bytes
+After wipe:     workflows=missing events=missing processing_log=missing hook_events=missing indexes=0
+Restore command: pg_restore -U $POSTGRES_USER -d $POSTGRES_DB < backup/postgresql.dump
+After restore:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5
+RESULT|4|Backup, wipe, restore|OK|database|identical after restore (workflows=4 events=101 processing_log=100 hook_events=3 indexes=5); pg_dump / pg_restore, one command each
+
+=== STEP 5: Integrity on account deletion (bonus) ===
+Alice: 2 tokens, 2 workflows. Bob: 1 token, 1 workflow.
+Token for a user that does not exist: refused by the database (error 23503)
+Alice deleted with one DELETE on users
+Alice's rows left: 0 tokens, 0 workflows
+Bob's rows kept: 1 token, 1 workflow
+RESULT|5|Account deletion leaves no orphan data|OK|database|0 orphans after one DELETE, token for unknown user refused; FOREIGN KEY ... ON DELETE CASCADE
+
+=== SUMMARY: postgresql ===
+OK = the database does it alone. GAP = the database does not; 'Done by' says who has to.
+
+Step  Check                                    Status Done by   Detail
+1     Query active workflows by trigger        OK     database  4 workflows of 2 to 7 nodes stored, found: Alice, Bob
+2a    Two workers, no event processed twice    OK     database  100 processings for 100 events, 0 duplicates (A=51, B=49); FOR UPDATE SKIP LOCKED
+2b    Worker dies while holding an event       OK     database  lock released with the connection, event claimable again with no code of ours
+3     Same external event id inserted twice    OK     database  duplicate rejected (23505) or ignored (ON CONFLICT), 1/10 simultaneous inserts stored, 3 rows; UNIQUE constraint
+4     Backup, wipe, restore                    OK     database  identical after restore (workflows=4 events=101 processing_log=100 hook_events=3 indexes=5); pg_dump / pg_restore, one command each
+5     Account deletion leaves no orphan data   OK     database  0 orphans after one DELETE, token for unknown user refused; FOREIGN KEY ... ON DELETE CASCADE
+
+=== CODE SIZE: postgresql (lines, blanks and comments excluded) ===
+  11  postgresql/db.js
+  37  postgresql/step1-workflows.js
+  95  postgresql/step2-workers.js
+  49  postgresql/step3-dedup.js
+  22  postgresql/step4-backup.sh
+  67  postgresql/step5-integrity.js
+
+== postgresql: done, full output in results/postgresql.log ==

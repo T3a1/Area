@@ -1,0 +1,8 @@
+{
+  "name": "spikes-db-postgresql",
+  "private": true,
+  "description": "Persistence spike: five checks against PostgreSQL",
+  "dependencies": {
+    "pg": "^8.11.0"
+  }
+}
