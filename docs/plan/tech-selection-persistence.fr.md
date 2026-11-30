@@ -28,15 +28,19 @@ Redis n'est pas candidat comme stockage principal : il pourra être ajouté plus
 
 ## 3. Critères et poids
 
+Poids : **3** = peut faire échouer le projet, **2** = coût ou risque important, **1** = appréciable.
+
+Règles : tous les candidats d'une couche sont notés sur les mêmes critères. Chaque mesure indique d'où vient la preuve : **Étape n du spike** = un objectif de la couche dans [`spikes/README.fr.md`](../../spikes/README.fr.md#objectifs-par-couche), atteint dans la timebox ; **Vérif. documentaire** = une vérification hors timebox (documentation, notes de version, historique CVE), faite de la même façon pour chaque candidat.
+
 | # | Critère | Poids | Mesure |
 |---|---|---|---|
-| P1 | Intégrité : transactions, clés étrangères, contraintes d'unicité | 3 | Spike : cascade à la suppression du compte, violations de contraintes |
+| P1 | Intégrité : transactions, clés étrangères, contraintes d'unicité | 3 | Étape 3 du spike : la contrainte d'unicité rejette le doublon ; vérif. documentaire : clés étrangères avec suppression en cascade, transactions |
 | P2 | Primitives de concurrence pour hooks / déduplication / retries | 3 | Étapes 2–3 du spike : deux workers, insertion d'un événement en double |
-| P3 | Sécurité (rôles, TLS, authentification, options de chiffrement, historique CVE) | 3 | Revue de la configuration par défaut pendant le spike |
+| P3 | Sécurité (rôles, TLS, authentification, options de chiffrement, historique CVE) | 3 | Vérif. documentaire : configuration par défaut de l'image officielle |
 | P4 | Stockage de définitions de workflows à forme variable | 2 | Étape 1 du spike |
-| P5 | Support driver / ORM avec le back-end (TypeScript) | 2 | Support Prisma/Drizzle/TypeORM constaté |
+| P5 | Support driver / ORM avec le back-end (TypeScript) | 2 | Vérif. documentaire : support Prisma/Drizzle/TypeORM |
 | P6 | Outils de sauvegarde et restauration | 2 | Étape 4 du spike |
-| P7 | Simplicité d'exploitation dans Docker | 1 | Image officielle, healthcheck |
+| P7 | Simplicité d'exploitation dans Docker | 1 | Vérif. documentaire : image officielle, healthcheck |
 
 ## 4. Comparaison (provisoire)
 

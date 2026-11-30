@@ -28,15 +28,19 @@ Redis is not a primary store candidate: it may be added later as a cache or queu
 
 ## 3. Criteria and weights
 
+Weights: **3** = could make the project fail, **2** = significant cost or risk, **1** = nice to have.
+
+Rules: every candidate of a layer is scored on the same criteria. Each measure says where the evidence comes from: **Spike step n** = a target of the layer in [`spikes/README.md`](../../spikes/README.md#targets-per-layer), reached within the timebox; **Desk check** = a check outside the timebox (documentation, release notes, CVE history), done the same way for every candidate.
+
 | # | Criterion | Weight | Measure |
 |---|---|---|---|
-| P1 | Integrity: transactions, foreign keys, unique constraints | 3 | Spike: account deletion cascades, constraint violations |
+| P1 | Integrity: transactions, foreign keys, unique constraints | 3 | Spike step 3: unique constraint rejects the duplicate; desk check: foreign keys with cascade delete, transactions |
 | P2 | Concurrency primitives for hooks / dedup / retries | 3 | Spike steps 2–3: two workers, duplicate event insert |
-| P3 | Security (roles, TLS, auth, encryption options, CVE track record) | 3 | Default config review in spike |
+| P3 | Security (roles, TLS, auth, encryption options, CVE track record) | 3 | Desk check: default configuration of the official image |
 | P4 | Storage of variable-shape workflow definitions | 2 | Spike step 1 |
-| P5 | Driver / ORM support with the back-end (TypeScript) | 2 | Prisma/Drizzle/TypeORM support observed |
+| P5 | Driver / ORM support with the back-end (TypeScript) | 2 | Desk check: Prisma/Drizzle/TypeORM support |
 | P6 | Backup and restore tooling | 2 | Spike step 4 |
-| P7 | Docker operations simplicity | 1 | Official image, healthcheck |
+| P7 | Docker operations simplicity | 1 | Desk check: official image, healthcheck |
 
 ## 4. Comparison (provisional)
 

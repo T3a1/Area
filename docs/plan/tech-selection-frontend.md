@@ -28,15 +28,19 @@ Angular was considered but rejected for this project: heavy for a 4-person, 8-we
 
 ### A.2 Criteria
 
+Weights: **3** = could make the project fail, **2** = significant cost or risk, **1** = nice to have.
+
+Rules: every candidate of a layer is scored on the same criteria. Each measure says where the evidence comes from: **Spike step n** = a target of the layer in [`spikes/README.md`](../../spikes/README.md#targets-per-layer), reached within the timebox; **Desk check** = a check outside the timebox (documentation, release notes, CVE history), done the same way for every candidate.
+
 | # | Criterion | Weight | Measure |
 |---|---|---|---|
 | W1 | Builder feasibility (graph/list editing, data mapping UI) | 3 | Spike step 2: 3-node graph editable |
-| W2 | Accessibility (WCAG AA, keyboard-only editing, ARIA) | 3 | Keyboard-only spike step + axe/Lighthouse score |
-| W3 | Internationalisation | 2 | Runtime language switch in spike |
-| W4 | Security (XSS-safe defaults, no `eval`, CSP compatibility, dependency count) | 2 | Default escaping, need for `dangerouslySetInnerHTML`/`{@html}`, `npm audit` |
-| W5 | OpenAPI client generation (typed API calls) | 2 | openapi-typescript / orval works out of the box |
-| W6 | Team skill and design workflow (Romane) | 2 | Romane's comfort + time spent in spike |
-| W7 | Testing tooling | 1 | Component + E2E test written |
+| W2 | Accessibility (WCAG AA, keyboard-only editing, ARIA) | 3 | Spike steps 2 (keyboard only) and 4 (axe/Lighthouse score) |
+| W3 | Internationalisation | 2 | Spike step 3: runtime language switch |
+| W4 | Security (XSS-safe defaults, no `eval`, CSP compatibility, dependency count) | 2 | Desk check: default escaping, need for `dangerouslySetInnerHTML`/`{@html}`, `npm audit` |
+| W5 | OpenAPI client generation (typed API calls) | 2 | Desk check: openapi-typescript / orval works out of the box |
+| W6 | Team skill and design workflow (Romane) | 2 | Spike: Romane's comfort + time log |
+| W7 | Testing tooling | 1 | Desk check: component + E2E test written |
 
 ### A.3 Comparison (provisional)
 
@@ -73,15 +77,17 @@ Excluded by the school rule: React Native, Flutter, Ionic/Capacitor, Compose Mul
 
 ### B.2 Criteria
 
+Same weights and rules as [A.2](#a2-criteria).
+
 | # | Criterion | Weight | Measure |
 |---|---|---|---|
-| M1 | Accessibility (TalkBack, touch targets, contrast, font scaling) | 3 | Accessibility Scanner on spike screens |
-| M2 | Productivity for list/detail/settings screens | 3 | Screens built within the timebox |
+| M1 | Accessibility (TalkBack, touch targets, contrast, font scaling) | 3 | Spike steps 1–2: Accessibility Scanner on the screens built |
+| M2 | Productivity for list/detail/settings screens | 3 | Spike steps 1–2: settings and result screens built within the timebox (list/detail screens: desk check) |
 | M3 | OAuth / OIDC on mobile (Custom Tabs, deep links, PKCE via AppAuth) | 3 | Spike step 4 |
-| M4 | i18n | 2 | `strings.xml` per locale, works in all candidates |
-| M5 | API client from OpenAPI (openapi-generator: Retrofit / Ktor) | 2 | Generated client compiles |
-| M6 | Learning curve for Thomas | 2 | Time spent in spike |
-| M7 | Headless build in Docker (APK) | 1 | `./gradlew assembleDebug` in a container |
+| M4 | i18n | 2 | Spike step 3: `strings.xml` per locale |
+| M5 | API client from OpenAPI (openapi-generator: Retrofit / Ktor) | 2 | Desk check: generated client compiles |
+| M6 | Learning curve for Thomas | 2 | Spike: time log |
+| M7 | Headless build in Docker (APK) | 1 | Spike step 5; desk check: `./gradlew assembleDebug` in a container |
 
 ### B.3 Comparison (provisional)
 
