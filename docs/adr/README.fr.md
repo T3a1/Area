@@ -18,7 +18,7 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 |---|---|---|
 | [0001](0001-record-architecture-decisions.fr.md) | Consigner les décisions d'architecture | Accepté |
 | [0002](0002-backend-framework.fr.md) | Framework back-end | Proposé |
-| [0003](0003-persistence.fr.md) | Persistance | Proposé |
+| [0003](0003-persistence.fr.md) | Persistance | Accepté |
 | [0004](0004-mobile-client.fr.md) | Technologie du client Android | Proposé |
 | [0005](0005-web-client.fr.md) | Technologie du client web | Proposé (ouvert) |
 
