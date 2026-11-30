@@ -1,6 +1,6 @@
 # Choix technologique : back-end
 
-> 🇬🇧 [tech-selection-backend.md](tech-selection-backend.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 26/11)** · Responsable : Léandre
+> 🇬🇧 [tech-selection-backend.md](tech-selection-backend.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 30/11)** · Responsable : Léandre
 
 ## 1. Besoin
 
@@ -26,16 +26,18 @@ Conséquences pour le choix :
 
 Poids : **3** = peut faire échouer le projet, **2** = coût ou risque important, **1** = appréciable.
 
+Règles : tous les candidats d'une couche sont notés sur les mêmes critères. Chaque mesure indique d'où vient la preuve : **Étape n du spike** = un objectif de la couche dans [`spikes/README.fr.md`](../../spikes/README.fr.md#objectifs-par-couche), atteint dans la timebox ; **Vérif. documentaire** = une vérification hors timebox (documentation, notes de version, historique CVE), faite de la même façon pour chaque candidat.
+
 | # | Critère | Poids | Comment on le mesure |
 |---|---|---|---|
-| C1 | Contrat OpenAPI : génération + test de contrat | 3 | Étapes 4–5 du spike atteintes ? Effort pour garder spec et code synchronisés |
-| C2 | Écosystème sécurité (clients OIDC/OAuth2, hachage, validation, rate limiting, historique CVE) | 3 | Bibliothèques trouvées et maintenues ; réglages sûrs par défaut observés pendant le spike |
-| C3 | Tâches de fond / planification pour les hooks | 3 | Étape 7 du spike atteinte ; options pour des tâches persistantes |
-| C4 | Courbe d'apprentissage de l'équipe | 2 | Temps passé en boilerplate vs fonctionnalités pendant le spike |
-| C5 | Outillage de test (unitaire, fonctionnel, HTTP) | 2 | Test écrit et lancé pendant le spike |
-| C6 | Structure pour l'extensibilité (ajouter un service sans toucher au moteur) | 2 | Pattern naturel de plugins / registre |
-| C7 | Simplicité de l'image Docker et de la CI | 1 | Taille de l'image, temps de build |
-| C8 | Performance / empreinte à l'exécution | 1 | Mémoire au repos, peu critique à notre échelle |
+| C1 | Contrat OpenAPI : génération + test de contrat | 3 | Étapes 4–5 du spike ; effort pour garder spec et code synchronisés |
+| C2 | Écosystème sécurité (clients OIDC/OAuth2, hachage, validation, rate limiting, historique CVE) | 3 | Vérif. documentaire : bibliothèques trouvées et maintenues, historique CVE ; étape 3 du spike : validation par défaut observée |
+| C3 | Tâches de fond / planification pour les hooks | 3 | Étape 7 du spike ; vérif. documentaire : options pour des tâches persistantes |
+| C4 | Courbe d'apprentissage de l'équipe | 2 | Spike : temps passé en boilerplate vs étapes cibles (journal du chrono) |
+| C5 | Outillage de test (unitaire, fonctionnel, HTTP) | 2 | Étape 5 du spike : test écrit et lancé |
+| C6 | Structure pour l'extensibilité (ajouter un service sans toucher au moteur) | 2 | Vérif. documentaire : pattern naturel de plugins / registre |
+| C7 | Simplicité de l'image Docker et de la CI | 1 | Vérif. documentaire : taille de l'image, temps de build |
+| C8 | Performance / empreinte à l'exécution | 1 | Vérif. documentaire : mémoire au repos, peu critique à notre échelle |
 
 ## 4. Comparaison (provisoire, à remplacer par les résultats des spikes)
 
@@ -57,11 +59,13 @@ Lecture : ASP.NET Core est légèrement devant sur le papier (75 contre 71), sur
 
 ## 5. Preuves pratiques
 
+Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). Les autres candidats sont notés par vérification documentaire.
+
 | Spike | Dossier | Étapes atteintes | Notes |
 |---|---|---|---|
 | NestJS | `spikes/backend-nestjs/` | _à remplir_ | |
-| ASP.NET Core | `spikes/backend-aspnet/` | _à remplir_ | |
-| FastAPI | `spikes/backend-fastapi/` | _à remplir_ | |
+| ASP.NET Core | n/a | _pas de spike : vérif. documentaire uniquement_ | |
+| FastAPI | n/a | _pas de spike : vérif. documentaire uniquement_ | |
 
 ## 6. Divergences entre membres
 

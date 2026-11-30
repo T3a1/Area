@@ -1,6 +1,6 @@
 # Choix technologique : persistance
 
-> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 26/11)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
+> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 30/11)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
 
 ## 1. Besoin
 
@@ -28,15 +28,19 @@ Redis n'est pas candidat comme stockage principal : il pourra être ajouté plus
 
 ## 3. Critères et poids
 
+Poids : **3** = peut faire échouer le projet, **2** = coût ou risque important, **1** = appréciable.
+
+Règles : tous les candidats d'une couche sont notés sur les mêmes critères. Chaque mesure indique d'où vient la preuve : **Étape n du spike** = un objectif de la couche dans [`spikes/README.fr.md`](../../spikes/README.fr.md#objectifs-par-couche), atteint dans la timebox ; **Vérif. documentaire** = une vérification hors timebox (documentation, notes de version, historique CVE), faite de la même façon pour chaque candidat.
+
 | # | Critère | Poids | Mesure |
 |---|---|---|---|
-| P1 | Intégrité : transactions, clés étrangères, contraintes d'unicité | 3 | Spike : cascade à la suppression du compte, violations de contraintes |
+| P1 | Intégrité : transactions, clés étrangères, contraintes d'unicité | 3 | Étape 3 du spike : la contrainte d'unicité rejette le doublon ; vérif. documentaire : clés étrangères avec suppression en cascade, transactions |
 | P2 | Primitives de concurrence pour hooks / déduplication / retries | 3 | Étapes 2–3 du spike : deux workers, insertion d'un événement en double |
-| P3 | Sécurité (rôles, TLS, authentification, options de chiffrement, historique CVE) | 3 | Revue de la configuration par défaut pendant le spike |
+| P3 | Sécurité (rôles, TLS, authentification, options de chiffrement, historique CVE) | 3 | Vérif. documentaire : configuration par défaut de l'image officielle |
 | P4 | Stockage de définitions de workflows à forme variable | 2 | Étape 1 du spike |
-| P5 | Support driver / ORM avec le back-end (TypeScript) | 2 | Support Prisma/Drizzle/TypeORM constaté |
+| P5 | Support driver / ORM avec le back-end (TypeScript) | 2 | Vérif. documentaire : support Prisma/Drizzle/TypeORM |
 | P6 | Outils de sauvegarde et restauration | 2 | Étape 4 du spike |
-| P7 | Simplicité d'exploitation dans Docker | 1 | Image officielle, healthcheck |
+| P7 | Simplicité d'exploitation dans Docker | 1 | Vérif. documentaire : image officielle, healthcheck |
 
 ## 4. Comparaison (provisoire)
 
@@ -53,11 +57,13 @@ Redis n'est pas candidat comme stockage principal : il pourra être ajouté plus
 
 ## 5. Preuves pratiques
 
+Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). Les autres candidats sont notés par vérification documentaire.
+
 | Spike | Dossier | Étapes atteintes | Notes |
 |---|---|---|---|
 | PostgreSQL | `spikes/db-postgresql/` | _à remplir_ | |
-| MongoDB | `spikes/db-mongodb/` | _à remplir_ | |
-| MySQL | `spikes/db-mysql/` (optionnel, si le temps le permet) | _à remplir_ | |
+| MongoDB | n/a | _pas de spike : vérif. documentaire uniquement_ | |
+| MySQL | n/a | _pas de spike : vérif. documentaire uniquement_ | |
 
 ## 6. Décision (provisoire)
 

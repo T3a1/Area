@@ -1,6 +1,6 @@
 # Choix technologique : front-end (web + mobile)
 
-> 🇬🇧 [tech-selection-frontend.md](tech-selection-frontend.md) · État : **Brouillon : choix web ouvert, choix mobile provisoire (spikes pour le 26/11)** · Responsables : Romane (web), Thomas (mobile)
+> 🇬🇧 [tech-selection-frontend.md](tech-selection-frontend.md) · État : **Brouillon : choix web ouvert, choix mobile provisoire (spikes pour le 30/11)** · Responsables : Romane (web), Thomas (mobile)
 
 ## 0. Contraintes communes aux deux choix
 
@@ -28,15 +28,19 @@ Angular a été envisagé mais écarté pour ce projet : lourd pour un projet de
 
 ### A.2 Critères
 
+Poids : **3** = peut faire échouer le projet, **2** = coût ou risque important, **1** = appréciable.
+
+Règles : tous les candidats d'une couche sont notés sur les mêmes critères. Chaque mesure indique d'où vient la preuve : **Étape n du spike** = un objectif de la couche dans [`spikes/README.fr.md`](../../spikes/README.fr.md#objectifs-par-couche), atteint dans la timebox ; **Vérif. documentaire** = une vérification hors timebox (documentation, notes de version, historique CVE), faite de la même façon pour chaque candidat.
+
 | # | Critère | Poids | Mesure |
 |---|---|---|---|
 | W1 | Faisabilité du builder (édition en graphe/liste, UI de mapping de données) | 3 | Étape 2 du spike : graphe de 3 nœuds modifiable |
-| W2 | Accessibilité (WCAG AA, édition au clavier seul, ARIA) | 3 | Étape clavier du spike + score axe/Lighthouse |
-| W3 | Internationalisation | 2 | Changement de langue à la volée dans le spike |
-| W4 | Sécurité (échappement XSS par défaut, pas d'`eval`, compatibilité CSP, nombre de dépendances) | 2 | Échappement par défaut, besoin de `dangerouslySetInnerHTML`/`{@html}`, `npm audit` |
-| W5 | Génération du client OpenAPI (appels typés) | 2 | openapi-typescript / orval fonctionne directement |
-| W6 | Compétences de l'équipe et workflow design (Romane) | 2 | Aisance de Romane + temps passé dans le spike |
-| W7 | Outillage de test | 1 | Test de composant + E2E écrit |
+| W2 | Accessibilité (WCAG AA, édition au clavier seul, ARIA) | 3 | Étapes 2 (clavier seul) et 4 (score axe/Lighthouse) du spike |
+| W3 | Internationalisation | 2 | Étape 3 du spike : changement de langue à la volée |
+| W4 | Sécurité (échappement XSS par défaut, pas d'`eval`, compatibilité CSP, nombre de dépendances) | 2 | Vérif. documentaire : échappement par défaut, besoin de `dangerouslySetInnerHTML`/`{@html}`, `npm audit` |
+| W5 | Génération du client OpenAPI (appels typés) | 2 | Vérif. documentaire : openapi-typescript / orval fonctionne directement |
+| W6 | Compétences de l'équipe et workflow design (Romane) | 2 | Spike : aisance de Romane + journal du chrono |
+| W7 | Outillage de test | 1 | Vérif. documentaire : test de composant + E2E écrit |
 
 ### A.3 Comparaison (provisoire)
 
@@ -51,11 +55,11 @@ Angular a été envisagé mais écarté pour ce projet : lourd pour un projet de
 | W7 Tests (1) | 5 | 4 | 4 |
 | **Total pondéré hors W6 (max 65)** | **63** | **54** | **56** |
 
-Lecture : React mène grâce à son écosystème (builder et composants accessibles), Svelte a l'expérience d'un membre et la simplicité. **W6 est décisif et doit être noté par Romane après les spikes.**
+Lecture : React mène grâce à son écosystème (builder et composants accessibles), Svelte a l'expérience d'un membre et la simplicité. **W6 est décisif et doit être noté par Romane après le spike.**
 
 ### A.4 Décision
 
-**Ouverte : React ou Svelte, décidé après `spikes/web-react/` et `spikes/web-svelte/` (objectif 26/11).** Choix communs quel que soit le framework : Vite, TypeScript strict, client API généré depuis la description OpenAPI, Playwright pour l'E2E, axe-core en CI.
+**Ouverte : React ou Svelte, décidé après le spike de 40 minutes `spikes/web-react/` et la note W6 de Romane ; Svelte est noté par vérification documentaire (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)).** Choix communs quel que soit le framework : Vite, TypeScript strict, client API généré depuis la description OpenAPI, Playwright pour l'E2E, axe-core en CI.
 
 ---
 
@@ -73,15 +77,17 @@ Exclus par la règle de l'école : React Native, Flutter, Ionic/Capacitor, Compo
 
 ### B.2 Critères
 
+Mêmes poids et règles qu'en [A.2](#a2-critères).
+
 | # | Critère | Poids | Mesure |
 |---|---|---|---|
-| M1 | Accessibilité (TalkBack, taille des cibles tactiles, contraste, taille de police) | 3 | Accessibility Scanner sur les écrans du spike |
-| M2 | Productivité pour les écrans liste/détail/réglages | 3 | Écrans construits dans la timebox |
+| M1 | Accessibilité (TalkBack, taille des cibles tactiles, contraste, taille de police) | 3 | Étapes 1–2 du spike : Accessibility Scanner sur les écrans construits |
+| M2 | Productivité pour les écrans liste/détail/réglages | 3 | Étapes 1–2 du spike : écrans de réglages et de résultat construits dans la timebox (écrans liste/détail : vérif. documentaire) |
 | M3 | OAuth / OIDC sur mobile (Custom Tabs, deep links, PKCE via AppAuth) | 3 | Étape 4 du spike |
-| M4 | i18n | 2 | `strings.xml` par langue, fonctionne pour tous les candidats |
-| M5 | Client API depuis l'OpenAPI (openapi-generator : Retrofit / Ktor) | 2 | Le client généré compile |
-| M6 | Courbe d'apprentissage pour Thomas | 2 | Temps passé dans le spike |
-| M7 | Build sans interface dans Docker (APK) | 1 | `./gradlew assembleDebug` dans un conteneur |
+| M4 | i18n | 2 | Étape 3 du spike : `strings.xml` par langue |
+| M5 | Client API depuis l'OpenAPI (openapi-generator : Retrofit / Ktor) | 2 | Vérif. documentaire : le client généré compile |
+| M6 | Courbe d'apprentissage pour Thomas | 2 | Spike : journal du chrono |
+| M7 | Build sans interface dans Docker (APK) | 1 | Étape 5 du spike ; vérif. documentaire : `./gradlew assembleDebug` dans un conteneur |
 
 ### B.3 Comparaison (provisoire)
 

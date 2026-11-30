@@ -1,6 +1,6 @@
 # Technology selection: back-end
 
-> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Draft: scores are provisional until the spikes are done (target 26/11)** · Owner: Léandre
+> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Draft: scores are provisional until the spikes are done (target 30/11)** · Owner: Léandre
 
 ## 1. Need
 
@@ -26,16 +26,18 @@ Rejected before spiking: full-stack frameworks (Next.js, Nuxt, SvelteKit, Django
 
 Weights: **3** = could make the project fail, **2** = significant cost or risk, **1** = nice to have.
 
+Rules: every candidate of a layer is scored on the same criteria. Each measure says where the evidence comes from: **Spike step n** = a target of the layer in [`spikes/README.md`](../../spikes/README.md#targets-per-layer), reached within the timebox; **Desk check** = a check outside the timebox (documentation, release notes, CVE history), done the same way for every candidate.
+
 | # | Criterion | Weight | How we measure it |
 |---|---|---|---|
-| C1 | OpenAPI contract: generation + contract test | 3 | Spike steps 4–5 reached? Effort to keep spec and code in sync |
-| C2 | Security ecosystem (OIDC/OAuth2 clients, hashing, validation, rate limiting, CVE history) | 3 | Libraries found and maintained; secure defaults observed in spike |
-| C3 | Background jobs / scheduling for hooks | 3 | Spike step 7 reached; options for persistent jobs |
-| C4 | Team learning curve | 2 | Time spent on boilerplate vs features during the spike |
-| C5 | Testing tooling (unit, functional, HTTP) | 2 | Test written and run in the spike |
-| C6 | Structure for extensibility (adding a service without touching the engine) | 2 | Natural pattern for plugins / registries |
-| C7 | Docker image & CI simplicity | 1 | Image size, build time |
-| C8 | Runtime performance / footprint | 1 | Memory at idle, not critical at our scale |
+| C1 | OpenAPI contract: generation + contract test | 3 | Spike steps 4–5; effort to keep spec and code in sync |
+| C2 | Security ecosystem (OIDC/OAuth2 clients, hashing, validation, rate limiting, CVE history) | 3 | Desk check: libraries found and maintained, CVE history; spike step 3: validation defaults observed |
+| C3 | Background jobs / scheduling for hooks | 3 | Spike step 7; desk check: options for persistent jobs |
+| C4 | Team learning curve | 2 | Spike: time spent on boilerplate vs target steps (timer log) |
+| C5 | Testing tooling (unit, functional, HTTP) | 2 | Spike step 5: test written and run |
+| C6 | Structure for extensibility (adding a service without touching the engine) | 2 | Desk check: natural pattern for plugins / registries |
+| C7 | Docker image & CI simplicity | 1 | Desk check: image size, build time |
+| C8 | Runtime performance / footprint | 1 | Desk check: memory at idle, not critical at our scale |
 
 ## 4. Comparison (provisional, to be replaced by spike results)
 
@@ -57,11 +59,13 @@ Reading: ASP.NET Core is slightly ahead on paper (75 vs 71), mostly on maturity 
 
 ## 5. Practical evidence
 
+One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](../../spikes/README.md#spikes)). The other candidates are scored by desk check.
+
 | Spike | Folder | Steps reached | Notes |
 |---|---|---|---|
 | NestJS | `spikes/backend-nestjs/` | _to fill_ | |
-| ASP.NET Core | `spikes/backend-aspnet/` | _to fill_ | |
-| FastAPI | `spikes/backend-fastapi/` | _to fill_ | |
+| ASP.NET Core | n/a | _not spiked: desk check only_ | |
+| FastAPI | n/a | _not spiked: desk check only_ | |
 
 ## 6. Divergences between members
 
