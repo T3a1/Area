@@ -1,0 +1,6 @@
+.app { padding: 1rem; font-family: system-ui, sans-serif; }
+.layout { display: flex; gap: 1rem; }
+.canvas { flex: 1; height: 70vh; border: 1px solid #888; }
+.panel { width: 18rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.panel label { display: flex; flex-direction: column; gap: 0.25rem; }
+:focus-visible { outline: 3px solid #1a56db; outline-offset: 2px; }
