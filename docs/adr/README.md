@@ -18,7 +18,7 @@ Format (adapted from Michael Nygard's template and MADR):
 |---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-backend-framework.md) | Back-end framework | Proposed |
-| [0003](0003-persistence.md) | Persistence | Proposed |
+| [0003](0003-persistence.md) | Persistence | Accepted |
 | [0004](0004-mobile-client.md) | Android client technology | Proposed |
 | [0005](0005-web-client.md) | Web client technology | Proposed (open) |
 

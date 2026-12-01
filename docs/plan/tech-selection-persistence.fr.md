@@ -1,6 +1,6 @@
 # Choix technologique : persistance
 
-> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Brouillon : notes provisoires jusqu'à la fin des spikes (objectif 30/11)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
+> 🇬🇧 [tech-selection-persistence.md](tech-selection-persistence.md) · État : **Décidé le 30/11 : PostgreSQL (ADR-0003 acceptée)** · Responsable : Léandre (avec David pour la sécurité et les sauvegardes)
 
 ## 1. Besoin
 
@@ -57,17 +57,17 @@ Règles : tous les candidats d'une couche sont notés sur les mêmes critères. 
 
 ## 5. Preuves pratiques
 
-Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). Les autres candidats sont notés par vérification documentaire.
+Un spike de 40 minutes par couche, sur le favori uniquement (voir [`spikes/README.fr.md`](../../spikes/README.fr.md#spikes)). MongoDB a aussi été passé avec le même banc, le même scénario et les mêmes données, à titre de comparaison ; MySQL est noté par vérification documentaire uniquement.
 
 | Spike | Dossier | Étapes atteintes | Notes |
 |---|---|---|---|
-| PostgreSQL | `spikes/db-postgresql/` | _à remplir_ | |
-| MongoDB | n/a | _pas de spike : vérif. documentaire uniquement_ | |
+| PostgreSQL | `spikes/db-postgresql/` | 1, 2, 3, 4 + bonus 5 ; distance 4 / 4 | Toutes les vérifications garanties par la base : `UNIQUE`, `SKIP LOCKED`, verrou libéré quand un worker meurt, `pg_dump`/`pg_restore`, `ON DELETE CASCADE`. Voir [`SPIKE.fr.md`](../../spikes/db-postgresql/SPIKE.fr.md). |
+| MongoDB | `spikes/db-mongodb/` | 1, 2, 3, 4 avec 2 manques (2b, bonus 5) | Passé en comparaison. Un worker mort laisse son événement bloqué (bail + récupération à écrire) ; la suppression de compte laisse des jetons orphelins (notre code, non atomique sans replica set). Voir [`SPIKE.fr.md`](../../spikes/db-mongodb/SPIKE.fr.md). |
 | MySQL | n/a | _pas de spike : vérif. documentaire uniquement_ | |
 
-## 6. Décision (provisoire)
+## 6. Décision
 
-**PostgreSQL 16**, avec les définitions de workflows en `JSONB` (validées par le serveur avant enregistrement) et tout le reste en relationnel.
+**PostgreSQL 18**, avec les définitions de workflows en `JSONB` (validées par le serveur avant enregistrement) et tout le reste en relationnel.
 
 Pourquoi : nos données sont surtout relationnelles, et notre problème le plus dur (dédupliquer les événements, prendre du travail en concurrence, retries) est résolu par des primitives de la base (`UNIQUE (hook_id, external_event_id)`, `SKIP LOCKED`, transactions), ce qui évite d'avoir besoin d'un broker.
 

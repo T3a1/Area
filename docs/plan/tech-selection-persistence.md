@@ -1,6 +1,6 @@
 # Technology selection: persistence
 
-> 🇫🇷 [tech-selection-persistence.fr.md](tech-selection-persistence.fr.md) · Status: **Draft: scores provisional until the spikes are done (target 30/11)** · Owner: Léandre (with David for security and backups)
+> 🇫🇷 [tech-selection-persistence.fr.md](tech-selection-persistence.fr.md) · Status: **Decided 30/11: PostgreSQL (ADR-0003 accepted)** · Owner: Léandre (with David for security and backups)
 
 ## 1. Need
 
@@ -57,17 +57,17 @@ Rules: every candidate of a layer is scored on the same criteria. Each measure s
 
 ## 5. Practical evidence
 
-One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](../../spikes/README.md#spikes)). The other candidates are scored by desk check.
+One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](../../spikes/README.md#spikes)). MongoDB was also run with the same harness, scenario and data as a comparison; MySQL is scored by desk check only.
 
 | Spike | Folder | Steps reached | Notes |
 |---|---|---|---|
-| PostgreSQL | `spikes/db-postgresql/` | _to fill_ | |
-| MongoDB | n/a | _not spiked: desk check only_ | |
+| PostgreSQL | `spikes/db-postgresql/` | 1, 2, 3, 4 + bonus 5; distance 4 / 4 | Every check guaranteed by the database: `UNIQUE`, `SKIP LOCKED`, lock released when a worker dies, `pg_dump`/`pg_restore`, `ON DELETE CASCADE`. See [`SPIKE.md`](../../spikes/db-postgresql/SPIKE.md). |
+| MongoDB | `spikes/db-mongodb/` | 1, 2, 3, 4 with 2 gaps (2b, bonus 5) | Comparison run. A dead worker leaves its event stuck (lease + reaper to write); account deletion leaves orphan tokens (our code, not atomic without a replica set). See [`SPIKE.md`](../../spikes/db-mongodb/SPIKE.md). |
 | MySQL | n/a | _not spiked: desk check only_ | |
 
-## 6. Decision (provisional)
+## 6. Decision
 
-**PostgreSQL 16**, with workflow definitions in `JSONB` (validated by the server before saving) and everything else relational.
+**PostgreSQL 18**, with workflow definitions in `JSONB` (validated by the server before saving) and everything else relational.
 
 Why: our data is mostly relational and our hardest problem (deduplicating events, picking work concurrently, retries) is solved by database primitives (`UNIQUE (hook_id, external_event_id)`, `SKIP LOCKED`, transactions), which removes the need for a broker.
 
