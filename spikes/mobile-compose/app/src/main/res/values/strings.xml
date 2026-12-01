@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AREA spike (Compose)</string>
+    <string name="section_server">Server</string>
+    <string name="server_url_label">Server address</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="section_ping">Server status</string>
+    <string name="ping_button">Ping server</string>
+    <string name="ping_idle">Not checked yet</string>
+    <string name="ping_loading">Checking…</string>
+    <string name="ping_ok">Server reachable: %1$s</string>
+    <string name="ping_http_error">Server answered with HTTP %1$d</string>
+    <string name="ping_unreachable">Server unreachable: %1$s</string>
+    <string name="ping_no_url">Set a server address first</string>
+    <string name="section_oauth">OAuth sign-in</string>
+    <string name="oauth_endpoint_label">Authorization endpoint</string>
+    <string name="oauth_token_endpoint_label">Token endpoint</string>
+    <string name="oauth_client_id_label">Client ID</string>
+    <string name="oauth_scope_label">Scope</string>
+    <string name="oauth_button">Sign in in browser</string>
+    <string name="oauth_idle">No redirect received yet</string>
+    <string name="oauth_success">Redirect received, code: %1$s…</string>
+    <string name="oauth_error">OAuth error: %1$s</string>
+    <string name="oauth_cancelled">Sign-in cancelled</string>
+    <string name="oauth_missing_fields">Fill the endpoints and the client ID first</string>
+</resources>
