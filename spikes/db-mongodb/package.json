@@ -1,0 +1,8 @@
+{
+  "name": "spikes-db-mongodb",
+  "private": true,
+  "description": "Persistence spike: the same five checks against MongoDB",
+  "dependencies": {
+    "mongodb": "^6.0.0"
+  }
+}
