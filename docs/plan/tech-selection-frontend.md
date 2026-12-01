@@ -69,11 +69,13 @@ Reading: React leads on ecosystem (builder and accessible components), Svelte ha
 
 | Candidate | Why it is on the list |
 |---|---|
-| **Kotlin + Jetpack Compose** | Google's recommended modern UI toolkit; declarative (close to web frameworks mentally); accessibility via `semantics`; Material 3; strong tooling. |
-| **Kotlin + Android Views (XML)** | The historical toolkit; huge amount of documentation; very stable. |
-| **Java + Android Views** | Language some members may know from school; same toolkit as above. |
+| **Kotlin + Jetpack Compose** | Google's recommended modern UI toolkit; declarative (close to web frameworks mentally); accessibility via `semantics`; Material 3; strong tooling. Spiked in #11. |
+| **Kotlin + Android Views (XML)** | The historical toolkit; huge amount of documentation; very stable. Not spiked (#12). |
+| **Java + Android Views** | Language some members may know from school; same toolkit as above. Not spiked. |
+| **React Native (Expo)** | One JS/TypeScript codebase on top of the native Android project; large ecosystem. Spiked in #35. |
+| **Flutter** | Dart and its own rendering engine; declarative widgets; hot reload; iOS possible later. Spiked in #36. |
 
-Excluded by the school rule: React Native, Flutter, Ionic/Capacitor, Compose Multiplatform (they target web as well).
+School rule: a framework that builds both the web and the mobile client is forbidden, so web and mobile must use different frameworks (see section 0 and ADR [0004](../adr/0004-mobile-client.md); to be confirmed, #11). Flutter and React Native are allowed for mobile because the web client uses neither; React Native would be borderline if web is React. Ionic/Capacitor and Compose Multiplatform stay excluded (one codebase for web and mobile).
 
 ### B.2 Criteria
 
@@ -81,34 +83,45 @@ Same weights and rules as [A.2](#a2-criteria).
 
 | # | Criterion | Weight | Measure |
 |---|---|---|---|
-| M1 | Accessibility (TalkBack, touch targets, contrast, font scaling) | 3 | Spike steps 1–2: Accessibility Scanner on the screens built |
+| M1 | Accessibility (TalkBack, touch targets, contrast, font scaling) | 3 | Spike steps 1–2: screens built; desk check: platform accessibility support (no TalkBack audit in the spikes) |
 | M2 | Productivity for list/detail/settings screens | 3 | Spike steps 1–2: settings and result screens built within the timebox (list/detail screens: desk check) |
-| M3 | OAuth / OIDC on mobile (Custom Tabs, deep links, PKCE via AppAuth) | 3 | Spike step 4 |
-| M4 | i18n | 2 | Spike step 3: `strings.xml` per locale |
-| M5 | API client from OpenAPI (openapi-generator: Retrofit / Ktor) | 2 | Desk check: generated client compiles |
-| M6 | Learning curve for Thomas | 2 | Spike: time log |
-| M7 | Headless build in Docker (APK) | 1 | Spike step 5; desk check: `./gradlew assembleDebug` in a container |
+| M3 | OAuth / OIDC on mobile (Custom Tabs, deep links, PKCE, `state`) | 3 | Spike step 4 |
+| M4 | i18n | 2 | Spike step 3: platform string resources or equivalent per locale |
+| M5 | API client from OpenAPI (openapi-generator or equivalent) | 2 | Desk check: a generator exists for the language |
+| M6 | Learning curve for Thomas | 2 | Spike: time log and verdict |
+| M7 | Headless build in Docker (APK) | 1 | Spike step 5; desk check: command-line build in a container |
+| M8 | iOS from the same code (bonus in the subject) | 1 | Desk check: the framework targets iOS. Added after the spikes. |
 
-### B.3 Comparison (provisional)
+### B.3 Comparison (after the spikes)
 
-| Criterion (weight) | Kotlin + Compose | Kotlin + Views | Java + Views |
+Only the three spiked candidates are scored (`spikes/DISTANCE.md`, each `SPIKE.md`). Kotlin + Views and Java + Views were not spiked (#12), so they are not scored: they use the same native Android toolchain as Compose, with a more verbose UI model. Individual team scores: #19.
+
+| Criterion (weight) | Kotlin + Compose | React Native (Expo) | Flutter |
 |---|---|---|---|
-| M1 Accessibility (3) | 4 | 4 | 4 |
-| M2 Productivity (3) | 5 | 3 | 2 |
-| M3 OAuth (3) | 4 | 4 | 4 |
-| M4 i18n (2) | 5 | 5 | 5 |
-| M5 OpenAPI client (2) | 5 | 5 | 4 |
-| M6 Learning curve (2) | 3 | 3 | 4 |
-| M7 Docker build (1) | 4 | 4 | 4 |
-| **Weighted total (max 80)** | **69** | **63** | **60** |
+| M1 Accessibility (3) | 4 | 3 | 3 |
+| M2 Productivity (3) | 4 | 4 | 5 |
+| M3 OAuth (3) | 5 | 5 | 3 |
+| M4 i18n (2) | 5 | 3 | 4 |
+| M5 OpenAPI client (2) | 5 | 4 | 4 |
+| M6 Learning curve (2) | 2 | 4 | 5 |
+| M7 Docker build (1) | 4 | 2 | 3 |
+| M8 iOS bonus (1) | 1 | 5 | 5 |
+| **Weighted total (max 85)** | **68** | **65** | **67** |
+| *Total without M8 (max 80)* | *67* | *60* | *62* |
 
-### B.4 Decision (provisional)
+Why these scores: Compose used AppAuth with PKCE and Android string resources, but its learning curve was the steepest (verdict #11). React Native's `expo-auth-session` handles PKCE and `state`, but strings live in JS tables and a standalone APK needs a release build. Flutter gave the shortest, most readable code (one page, 125 lines) and the easiest learning, but its spike used no PKCE and no `state` check, and its SDK is heavy (~2 GB). Flutter and React Native can also build an iOS app from the same code (M8).
 
-**Kotlin + Jetpack Compose**, Material 3, Retrofit client generated from the OpenAPI description, AppAuth for OAuth/OIDC with PKCE, DataStore for the server address.
+### B.4 Decision
+
+**Flutter** (Dart, Material 3), `shared_preferences` for the server address, `http` plus a client generated from the OpenAPI description, `flutter_web_auth_2` for the OAuth redirect, Flutter localization (English, French). See ADR [0004](../adr/0004-mobile-client.md).
+
+Why Flutter although Compose scores 1 point higher (5 without the iOS bonus): all three spiked candidates reached every step, so the gap comes only from scores that the team can still close. Flutter's lowest score (M3) is missing work, not a limit: PKCE and the `state` check are added at MVP. Compose's lowest score (M6) is a lasting cost for a single mobile developer new to Android. We chose the cost we can remove.
 
 Accepted costs:
-- Compose is newer: some accessibility behaviours (focus order, custom semantics) need explicit work: mitigated by Accessibility Scanner checks on every screen.
-- Android-only: no iOS bonus. Accepted, the subject only requires Android.
+- PKCE and `state` must be added to the OAuth flow (custom schemes can be claimed by other apps).
+- iOS stays a bonus: possible later from the same code, not planned for the MVP.
+- Not native: accessibility and deep links go through Flutter and its plugins; TalkBack checked on every screen.
+- Heavy tooling: Flutter SDK ~2 GB plus Gradle caches, also in the Docker image that builds the APK.
 - Separate codebase from the web: duplicated presentation logic; mitigated by keeping all rules server-side and generating both API clients from the same OpenAPI file.
 
 See ADRs [0004](../adr/0004-mobile-client.md) and [0005](../adr/0005-web-client.md).
