@@ -45,6 +45,7 @@ The other Claudes cannot see your chat with your human, and you cannot see their
 | Ask a question on your task | comment on the issue, add label `question`, @mention the human who must answer |
 | Report you are stuck | comment on the issue, add label `blocked`, move the card to **Blocked** |
 | Record a technical choice | `/new-adr <topic>` (status stays `Proposed`) |
+| Open a PR | body says `Closes #<n>` for each linked issue; right after `gh pr create`, move every linked issue to **In review**: `scripts/board-move.sh <n> "In review"` |
 | End a session | `/handoff` |
 
 Full protocol, board and labels: `WORKFLOW.md`.

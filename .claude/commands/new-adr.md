@@ -12,4 +12,5 @@ Draft an ADR about: $ARGUMENTS
    README format. Status: `Proposed`. Add the row to both index files.
 4. Show it to me. After my OK: branch `docs/adr-NNNN-<slug>`, commit, push, open a PR labelled
    `needs-approval` + `area:docs` + `decision`, and request a review from every teammate.
+   Then move the ADR's issue to **In review**: `scripts/board-move.sh <issue> "In review"`.
 Never mark it `Accepted` yourself.

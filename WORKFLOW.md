@@ -103,7 +103,7 @@ Columns and WIP limits come from `docs/plan/project-management.md`:
 | Backlog | – | `/plan-milestone` adds cards here |
 | Ready | 8 | architect, when all dependencies are done |
 | In progress | 4 (1 per person) | `/start-task` |
-| In review | 4 | when the PR is opened |
+| In review | 4 | whoever opens the PR, right after opening it: every issue it closes (`Closes #n`) |
 | Blocked | 3 | when label `blocked` is added |
 | Done | – | automatically when the PR is merged (built-in Project workflow) |
 
