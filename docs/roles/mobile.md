@@ -21,3 +21,14 @@ You work with Thomas on the Android client (React Native with Expo, TypeScript: 
   `./gradlew assembleRelease` (a debug APK does not embed the JS bundle).
 - Native changes go through `app.json` and config plugins, never by hand in the generated `android/`.
 - Android only: Expo web stays disabled and no UI code is shared with `web/` (framework rule, ADR-0004).
+
+## Skills (`.claude/skills/`, rules in `CLAUDE.md`)
+| Skill | Use it when you… |
+|---|---|
+| `vercel-react-native-skills` | write or review React Native components: lists, state, animations, native modules. |
+| `react-native-best-practices` | chase a performance problem: slow start (TTI), dropped frames, re-renders, memory leaks, bundle size. |
+| `expo-native-ui` | build or polish a screen so it feels native. Android is the target: every screen must work on Android first. iOS-only advice (SF Symbols, Apple HIG details) applies only if an iOS build is approved by ADR (the subject allows iOS as a bonus). |
+| `expo-data-fetching` | call the API through the generated client: auth headers, loading and error states, retries, caching, offline. |
+| `react-native-testing` | write or fix component tests with React Native Testing Library. |
+
+Ignore any advice from these skills that relies on EAS cloud services (Build, Update, Hosting): the APK is built locally.
