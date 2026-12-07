@@ -4,8 +4,8 @@
 
 | Exigé par le sujet | Document | État |
 |---|---|---|
-| Choix technologique : back-end | [tech-selection-backend.fr.md](tech-selection-backend.fr.md) | Brouillon, en attente des spikes |
-| Choix technologique : front-end | [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) | Brouillon, choix web ouvert |
+| Choix technologique : back-end | [tech-selection-backend.fr.md](tech-selection-backend.fr.md) | Décidé : NestJS |
+| Choix technologique : front-end | [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) | Décidé : React (web), React Native + Expo (mobile) |
 | Choix technologique : persistance | [tech-selection-persistence.fr.md](tech-selection-persistence.fr.md) | Brouillon, en attente des spikes |
 | Preuves pratiques (code exploratoire) | [`spikes/`](../../spikes/README.fr.md) | À faire (24–26/11) |
 | Sélection des features additionnelles, justification, responsables | [additional-features.fr.md](additional-features.fr.md) | Choisie (9 points) |
@@ -13,7 +13,7 @@
 | Découpage en tâches : actionnables, planifiées, assignées, avec dépendances | [planning/project-wbs.fr.md](../../planning/project-wbs.fr.md) | Brouillon v1 |
 | Méthode et outils de gestion de projet | [project-management.fr.md](project-management.fr.md) | Proposé |
 | Services, Actions, REActions + workflow démo (appui au plan) | [services-catalogue.fr.md](services-catalogue.fr.md) | Brouillon à relire |
-| Décisions d'architecture | [`docs/adr/`](../adr/README.fr.md) | 1 accepté, 4 proposés |
+| Décisions d'architecture | [`docs/adr/`](../adr/README.fr.md) | 5 acceptés |
 
 ## Ce que les évaluateurs attendent à ce jalon
 - Les grandes lignes du projet sont comprises.

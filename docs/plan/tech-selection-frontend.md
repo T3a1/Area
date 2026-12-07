@@ -1,11 +1,11 @@
 # Technology selection: front-end (web + mobile)
 
-> 🇫🇷 [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) · Status: **Draft: web choice open, mobile choice provisional (spikes due 30/11)** · Owners: Romane (web), Thomas (mobile)
+> 🇫🇷 [tech-selection-frontend.fr.md](tech-selection-frontend.fr.md) · Status: **Decided (2026-12-07): React for web, React Native with Expo for mobile** · Owners: Romane (web), Thomas (mobile)
 
 ## 0. Constraints that shape both choices
 
 - Clients only handle presentation and interaction; **all business rules live on the server**. Both clients consume the same OpenAPI contract.
-- **School rule: no framework that builds both web and mobile** (React Native, Flutter, Ionic/Capacitor, Kotlin/Compose Multiplatform…). Web and mobile are two separate codebases.
+- **Framework rule (given to the team, not in the written subject): no single framework that builds both the web and the mobile client** (one codebase on both targets: React Native for Web, Expo web, Ionic/Capacitor, Kotlin/Compose Multiplatform…). Web and mobile are two separate codebases on two different frameworks. Our reading: React (web) and React Native (mobile) are two different frameworks (#11, ADR [0004](../adr/0004-mobile-client.md)).
 - No full-stack web framework (Next.js, Nuxt, SvelteKit in SSR mode…): the web client is a **single-page application** served as static files.
 - **WCAG 2.x level AA** on both clients, with a committed audit report.
 - **At least two languages** across the whole main flow (registration → AREA creation).
@@ -59,7 +59,7 @@ Reading: React leads on ecosystem (builder and accessible components), Svelte ha
 
 ### A.4 Decision
 
-**Open: React or Svelte, decided after the 40-minute `spikes/web-react/` spike and Romane's W6 score; Svelte is scored by desk check (see [`spikes/README.md`](../../spikes/README.md#spikes)).** Common choices regardless of framework: Vite, TypeScript strict, API client generated from the OpenAPI description, Playwright for E2E, axe-core in CI.
+**React + Vite** (SPA, TypeScript strict) with React Flow for the builder and `react-i18next`. Both web spikes (#9 React, #10 Svelte) reached the three risky steps with 0 axe violations and the same kind of library defects, so the choice rests on the matrix (React leads, 63 against 54 excluding W6), the larger ecosystem for the builder, and the shared component model with the mobile client. Common choices: Vite, TypeScript strict, API client generated from the OpenAPI description, Playwright for E2E, axe-core in CI. See ADR [0005](../adr/0005-web-client.md).
 
 ---
 
@@ -75,7 +75,7 @@ Reading: React leads on ecosystem (builder and accessible components), Svelte ha
 | **React Native (Expo)** | One JS/TypeScript codebase on top of the native Android project; large ecosystem. Spiked in #35. |
 | **Flutter** | Dart and its own rendering engine; declarative widgets; hot reload; iOS possible later. Spiked in #36. |
 
-School rule: a framework that builds both the web and the mobile client is forbidden, so web and mobile must use different frameworks (see section 0 and ADR [0004](../adr/0004-mobile-client.md); to be confirmed, #11). Flutter and React Native are allowed for mobile because the web client uses neither; React Native would be borderline if web is React. Ionic/Capacitor and Compose Multiplatform stay excluded (one codebase for web and mobile).
+Framework rule: a framework that builds both the web and the mobile client is forbidden, so web and mobile must use different frameworks (see section 0 and ADR [0004](../adr/0004-mobile-client.md)). Flutter and React Native are allowed for mobile; with a React web client, React Native stays allowed in our reading because the two codebases share no renderer, component or build. Ionic/Capacitor and Compose Multiplatform stay excluded (one codebase for web and mobile).
 
 ### B.2 Criteria
 
@@ -113,15 +113,15 @@ Why these scores: Compose used AppAuth with PKCE and Android string resources, b
 
 ### B.4 Decision
 
-**Flutter** (Dart, Material 3), `shared_preferences` for the server address, `http` plus a client generated from the OpenAPI description, `flutter_web_auth_2` for the OAuth redirect, Flutter localization (English, French). See ADR [0004](../adr/0004-mobile-client.md).
+**React Native with Expo** (TypeScript, Android target only, Expo web not enabled), `@react-native-async-storage/async-storage` for the server address, a TypeScript client generated from the OpenAPI description, `expo-auth-session` + `expo-web-browser` for OAuth (PKCE and `state`), `expo-localization` with one string table per language (English, French). The APK is built with Gradle (`assembleRelease`) in Docker, not with EAS. See ADR [0004](../adr/0004-mobile-client.md).
 
-Why Flutter although Compose scores 1 point higher (5 without the iOS bonus): all three spiked candidates reached every step, so the gap comes only from scores that the team can still close. Flutter's lowest score (M3) is missing work, not a limit: PKCE and the `state` check are added at MVP. Compose's lowest score (M6) is a lasting cost for a single mobile developer new to Android. We chose the cost we can remove.
+Why React Native although it has the lowest total (65, against 68 for Compose and 67 for Flutter): all three spiked candidates reached every step, so the gap comes only from scores the team can close. React Native's weak scores (M4 strings outside Android resources, M7 release build needed for a standalone APK) are setup work with a known solution. In exchange, the whole project uses one language (TypeScript) for the server, the web and the mobile client, so any member can review any PR, and React Native had the best OAuth result of the spikes (PKCE and `state` handled by the library, tested against GitHub). Flutter, proposed on 2026-12-01, would add Dart as a fourth language.
 
 Accepted costs:
-- PKCE and `state` must be added to the OAuth flow (custom schemes can be claimed by other apps).
-- iOS stays a bonus: possible later from the same code, not planned for the MVP.
-- Not native: accessibility and deep links go through Flutter and its plugins; TalkBack checked on every screen.
-- Heavy tooling: Flutter SDK ~2 GB plus Gradle caches, also in the Docker image that builds the APK.
-- Separate codebase from the web: duplicated presentation logic; mitigated by keeping all rules server-side and generating both API clients from the same OpenAPI file.
+- Standalone APK only through a release build (`assembleRelease`, ~3 min) with our own signing key; release builds block plain HTTP.
+- Strings in TypeScript tables, not Android resources; missing keys between languages caught by a test.
+- Not native: accessibility goes through React Native props; TalkBack checked on every screen.
+- Heavy native build (C++ for React Native, Hermes, Expo modules); ABIs limited to `arm64-v8a,x86_64`.
+- The framework rule is our reading (section 0): reopened if the teaching team considers React and React Native the same framework.
 
 See ADRs [0004](../adr/0004-mobile-client.md) and [0005](../adr/0005-web-client.md).
