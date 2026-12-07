@@ -57,11 +57,11 @@ Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marqué
 | M18 | Web : page des services (s'abonner / se désabonner) | Romane | 1 | M17, M07 | 09/12 | 09/12 |  |
 | M19 | Web : builder v1 (trigger, condition, réactions, sélecteur de key path) | Romane | 3 | M17, M10 | 06/12 | 08/12 | 🔴 |
 | M20 | Web : liste des workflows + historique des exécutions | Romane | 1 | M11 | 10/12 | 10/12 |  |
-| M21 | Mobile : mise en place, réglage de l'adresse serveur, i18n, composants de base | Thomas | 1,5 | M01 | 01/12 | 02/12 |  |
-| M22 | Mobile : client API généré + écrans d'auth (dont Google via AppAuth) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
-| M23 | Mobile : abonnement aux services (Custom Tabs) | Thomas | 1,5 | M22, M07 | 08/12 | 09/12 |  |
+| M21 | Mobile : mise en place du projet Expo (React Native, TypeScript, `expo prebuild`), réglage de l'adresse serveur, tables de textes i18n, composants de base | Thomas | 1,5 | M01 | 01/12 | 02/12 |  |
+| M22 | Mobile : client API TypeScript généré + écrans d'auth (dont Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
+| M23 | Mobile : abonnement aux services (Custom Tabs via `expo-web-browser`) | Thomas | 1,5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile : liste des workflows, activer/désactiver, exécutions | Thomas | 1,5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose complet + service de build de l'APK | David | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose complet + service de build de l'APK (build release `assembleRelease`, sans EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADR : moteur de workflows, déduplication des hooks, stockage des jetons | Romane, Léandre | 0,5 | M12 | 10/12 | 10/12 |  |
 | M27 | Workflow MVP de bout en bout (trigger + 2 réactions + 1 condition) sur les deux clients | Tous | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Documentation technique v1 + plan mis à jour + analyse des changements | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
@@ -128,3 +128,8 @@ La **chaîne du moteur de workflows (M04 → M12)**, portée par Léandre, est l
 | Date | Changement | Raison | Coût |
 |---|---|---|---|
 | 2026-11-23 | v1 | Plan initial | — |
+| 2026-11-30 | Deux spikes mobile ajoutés : React Native avec Expo (P10a, #35) et Flutter (P10b, #36). Kotlin + Views (P10, #12) non réalisé. | Le spike Compose (#11) a montré que la règle sur les frameworks avait été mal lue : elle interdit seulement un framework qui construit les deux clients, donc les frameworks multiplateformes devenaient des candidats valables. | Deux spikes en plus pour Thomas (timebox de 3 h pour React Native, 40 min pour Flutter) ; Views abandonné car il partage la courbe d'apprentissage native de Compose. |
+| 2026-11-30 | ADR-0003 PostgreSQL accepté après les deux spikes persistance (P11b, #40). | PostgreSQL a passé les vérifications de déduplication et de `SKIP LOCKED` (#13, #14). | Aucun. |
+| 2026-11-30 | Spike back-end ASP.NET Core (P05, #7) non réalisé. | Le spike NestJS (#6) a atteint toutes les étapes (5/5) et son test de contrat a détecté un vrai bug ; l'équipe a gardé le choix provisoire. | L'avance d'ASP.NET Core en maturité et en auth intégrée reste non vérifiée (ADR-0002). |
+| 2026-12-01 | Proposition mobile passée de Kotlin + Compose à Flutter (#45). | Les trois spikes mobile ont atteint toutes les étapes ; Compose avait la courbe d'apprentissage la plus raide pour un seul développeur mobile. | ADR-0004 et partie B du choix techno réécrits. |
+| 2026-12-07 | Stack acceptée (ADR-0002, 0004, 0005, PR #49) : NestJS, PostgreSQL, React + React Flow pour le web, **React Native avec Expo** pour le mobile au lieu de Flutter. P17 fait par Léandre (repris à Romane avec son accord). | Un seul langage (TypeScript) pour le serveur et les deux clients, donc chaque membre peut relire n'importe quelle PR ; React Native a eu le meilleur résultat OAuth des spikes (PKCE et `state` intégrés). Svelte n'a montré aucun avantage technique sur React. | React Native a la note la plus basse de la matrice mobile (65/85 contre 68 et 67). L'APK autonome demande un build release (M25 plus lourd) ; les textes sont dans des tables TypeScript au lieu des ressources Android ; notre lecture de la règle sur les frameworks (React et React Native sont deux frameworks) doit tenir. M21–M25 reformulées pour Expo. |

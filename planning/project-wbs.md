@@ -57,11 +57,11 @@ Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the *
 | M18 | Web: services page (subscribe / unsubscribe) | Romane | 1 | M17, M07 | 09/12 | 09/12 |  |
 | M19 | Web: builder v1 (trigger, condition, reactions, key-path picker) | Romane | 3 | M17, M10 | 06/12 | 08/12 | 🔴 |
 | M20 | Web: workflow list + run history | Romane | 1 | M11 | 10/12 | 10/12 |  |
-| M21 | Mobile: project setup, server-address setting, i18n, base components | Thomas | 1.5 | M01 | 01/12 | 02/12 |  |
-| M22 | Mobile: generated API client + auth screens (incl. Google via AppAuth) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
-| M23 | Mobile: services subscription (Custom Tabs) | Thomas | 1.5 | M22, M07 | 08/12 | 09/12 |  |
+| M21 | Mobile: Expo project setup (React Native, TypeScript, `expo prebuild`), server-address setting, i18n string tables, base components | Thomas | 1.5 | M01 | 01/12 | 02/12 |  |
+| M22 | Mobile: generated TypeScript API client + auth screens (incl. Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
+| M23 | Mobile: services subscription (Custom Tabs via `expo-web-browser`) | Thomas | 1.5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile: workflow list, enable/disable, runs | Thomas | 1.5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose full stack + APK build service | David | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose full stack + APK build service (release build `assembleRelease`, no EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADRs: workflow engine, hook deduplication, token storage | Romane, Léandre | 0.5 | M12 | 10/12 | 10/12 |  |
 | M27 | End-to-end MVP workflow (trigger + 2 reactions + 1 condition) on both clients | ALL | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Technical documentation v1 + updated plan + analysis of changes | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
@@ -128,3 +128,8 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 | Date | Change | Reason | Cost |
 |---|---|---|---|
 | 2026-11-23 | v1 | Initial plan | — |
+| 2026-11-30 | Two mobile spikes added: React Native with Expo (P10a, #35) and Flutter (P10b, #36). Kotlin + Views (P10, #12) not run. | The Compose spike (#11) showed that the framework rule had been misread: it only forbids one framework building both clients, so cross-platform frameworks became valid candidates. | Two extra spikes for Thomas (React Native 3 h timebox, Flutter 40 min); Views dropped because it shares the native learning curve of Compose. |
+| 2026-11-30 | ADR-0003 PostgreSQL accepted after both persistence spikes (P11b, #40). | PostgreSQL passed the deduplication and `SKIP LOCKED` checks (#13, #14). | None. |
+| 2026-11-30 | Back-end spike ASP.NET Core (P05, #7) not run. | The NestJS spike (#6) reached every step (5/5) and its contract test caught a real bug; the team kept the provisional choice. | ASP.NET Core's lead on maturity and built-in auth stays untested (ADR-0002). |
+| 2026-12-01 | Mobile proposal changed from Kotlin + Compose to Flutter (#45). | All three mobile spikes reached every step; Compose had the steepest learning curve for a single mobile developer. | ADR-0004 and tech selection part B rewritten. |
+| 2026-12-07 | Stack accepted (ADR-0002, 0004, 0005, PR #49): NestJS, PostgreSQL, React + React Flow for web, **React Native with Expo** for mobile instead of Flutter. P17 done by Léandre (taken over from Romane with her agreement). | One language (TypeScript) for the server and both clients, so any member can review any PR; React Native had the best OAuth result of the spikes (PKCE and `state` built in). Svelte showed no technical advantage over React. | React Native has the lowest mobile matrix score (65/85 against 68 and 67). Standalone APK needs a release build (M25 heavier); strings live in TypeScript tables instead of Android resources; our reading of the framework rule (React and React Native are two frameworks) must hold. M21–M25 reworded for Expo. |
