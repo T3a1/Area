@@ -19,9 +19,9 @@ Le produit se compose de trois parties qui ne communiquent que par une API HTTP 
 | Membre | Domaine principal |
 |---|---|
 | Romane | Client web, UI/UX, accessibilité |
-| Léandre | Serveur applicatif, moteur de workflows, hooks |
+| Léandre | Serveur applicatif, moteur de workflows, hooks, Docker (Compose, images, déploiement) |
 | Thomas | Client Android |
-| David | Authentification, OAuth2/OIDC, infrastructure (Docker, CI/CD) |
+| David | Authentification, OAuth2/OIDC, CI, secrets |
 
 ## Jalons
 

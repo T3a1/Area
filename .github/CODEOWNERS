@@ -19,8 +19,8 @@
 
 # Infrastructure
 /.github/                      @sojournerfr
-/docker-compose*.yml           @sojournerfr
-**/Dockerfile                  @sojournerfr
+/docker-compose*.yml           @T3a1
+**/Dockerfile                  @T3a1
 /.env.example                  @sojournerfr
 
 # Plan, decisions, team rules

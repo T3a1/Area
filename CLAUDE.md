@@ -13,7 +13,8 @@ condition. Three parts talk only through a documented HTTP API (OpenAPI):
 | Application server: accounts, services, hooks, workflow engine, OpenAPI | `server/` | Léandre (auth/OAuth modules: David) |
 | Web client: account, subscriptions, workflow builder, monitoring | `web/` | Romane |
 | Android client: account, subscriptions, workflows, run history | `mobile/` | Thomas |
-| Infrastructure: Docker Compose, CI/CD, secrets | root config, `.github/` | David |
+| Containers: Docker Compose, Dockerfiles, deployment (CD) | `docker-compose*.yml`, `Dockerfile`s | Léandre |
+| Infrastructure: CI, secrets | `.github/`, `.env.example` | David |
 
 Context: `README.md`, `docs/plan/`, `docs/adr/`. Plan and owners of every task: `planning/project-wbs.md`.
 

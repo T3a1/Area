@@ -2,7 +2,7 @@
 
 > 🇬🇧 [project-wbs.md](project-wbs.md) · État : **Brouillon v1 (2026-11-23)** : revu chaque lundi ; les changements sont notés en bas.
 
-Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marquées 🔴 sont sur le **chemin critique** : si l'une glisse, un jalon glisse. Les responsables suivent la répartition convenue : Romane (web, accessibilité), Léandre (serveur, moteur), Thomas (mobile), David (auth, infra).
+Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marquées 🔴 sont sur le **chemin critique** : si l'une glisse, un jalon glisse. Les responsables suivent la répartition convenue : Romane (web, accessibilité), Léandre (serveur, moteur, Docker), Thomas (mobile), David (auth, CI, secrets).
 
 ## Phase 1 : Plan (23/11 → 01/12)
 
@@ -37,7 +37,7 @@ Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marqué
 
 | ID | Tâche | Responsable | Jours | Prédécesseurs | Début | Fin | Crit. |
 |---|---|---|---|---|---|---|---|
-| M01 | Squelette du monorepo (`server/`, `web/`, `mobile/`) + Docker Compose minimal avec PostgreSQL | David | 1 | P17 | 01/12 | 01/12 | 🔴 |
+| M01 | Squelette du monorepo (`server/`, `web/`, `mobile/`) + Docker Compose minimal avec PostgreSQL | Léandre | 1 | P17 | 01/12 | 01/12 | 🔴 |
 | M02 | CI : lint + tests + build par composant sur chaque PR, échec visible | David | 1 | M01 | 02/12 | 02/12 |  |
 | M03 | `.env.example` + gitleaks en CI (SYS-SECRETS v1) | David | 0,5 | M02 | 03/12 | 03/12 |  |
 | M04 | Schéma de base v1 + migrations (utilisateurs, identités, abonnements, jetons, workflows, exécutions, événements) | Léandre | 1 | M01 | 02/12 | 02/12 | 🔴 |
@@ -61,7 +61,7 @@ Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marqué
 | M22 | Mobile : client API TypeScript généré + écrans d'auth (dont Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
 | M23 | Mobile : abonnement aux services (Custom Tabs via `expo-web-browser`) | Thomas | 1,5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile : liste des workflows, activer/désactiver, exécutions | Thomas | 1,5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose complet + service de build de l'APK (build release `assembleRelease`, sans EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose complet + service de build de l'APK (build release `assembleRelease`, sans EAS) | Léandre | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADR : moteur de workflows, déduplication des hooks, stockage des jetons | Romane, Léandre | 0,5 | M12 | 10/12 | 10/12 |  |
 | M27 | Workflow MVP de bout en bout (trigger + 2 réactions + 1 condition) sur les deux clients | Tous | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Documentation technique v1 + plan mis à jour + analyse des changements | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
@@ -91,7 +91,7 @@ Vacances : **22/12 → 03/01**, aucune tâche prévue hormis de la marge optionn
 | F14 | i18n complète sur tout le parcours principal, deux clients | Romane, Thomas | 1 | F11, F13 | 11/01 | 11/01 |  |
 | F15 | Audit WCAG AA des deux clients, corrections, rapport d'audit | Romane, Thomas | 2 | F14 | 12/01 | 13/01 |  |
 | F16 | Tests unitaires + fonctionnels sur les cas de succès et d'échec (en continu) | Tous | 4 | F05 | 04/01 | 08/01 |  |
-| F17 | CD : déploiement automatique sans étape manuelle | David | 2 | M25 | 07/01 | 08/01 |  |
+| F17 | CD : déploiement automatique sans étape manuelle | Léandre | 2 | M25 | 07/01 | 08/01 |  |
 | F18 | ADR finalisés (≥ 3, remplacements liés) | Romane | 0,5 | F10 | 08/01 | 08/01 |  |
 | F19 | README, HOWTOCONTRIBUTE, doc technique (sémantique d'échec, persistance, carte features→critères) | Léandre, David | 2 | F10, F17 | 12/01 | 13/01 | 🔴 |
 | F20 | Artefacts de planning finaux + post-mortem | Tous | 1 | F19 | 14/01 | 14/01 | 🔴 |
@@ -112,7 +112,8 @@ La **chaîne du moteur de workflows (M04 → M12)**, portée par Léandre, est l
 - **Deux tâches qui se disputent la même personne** :
   - Léandre les 08–09/12 : ordonnanceur de hooks (M12) et services du MVP (M13). Résolu en confiant M13 à David, relu par Léandre.
   - Romane les 24–25/11 et 06–10/12 : les deux spikes web, puis builder + page services + historique. Risque accepté ; Thomas peut prendre M20 si Romane est en retard.
-  - David porte l'auth, l'OAuth, l'infra et deux features de sécurité : à surveiller à chaque revue hebdomadaire ; Thomas peut prendre M25 (build APK) si besoin.
+  - David porte l'auth, l'OAuth, la CI, les secrets et deux features de sécurité : à surveiller à chaque revue hebdomadaire. Les tâches Docker (M01, M25, F17) sont passées à Léandre le 2026-12-07 ; Thomas peut prendre M25 (build APK) si besoin.
+  - Léandre le 10/12 (M25 + M26, 1,5 jour) et du 07 au 08/01 (F17 en même temps que F12 et F16) : accepté sans changer les dates ; M26 ou la partie APK de M25 est la première à céder si la journée glisse.
 
 ## Risques
 
@@ -133,3 +134,4 @@ La **chaîne du moteur de workflows (M04 → M12)**, portée par Léandre, est l
 | 2026-11-30 | Spike back-end ASP.NET Core (P05, #7) non réalisé. | Le spike NestJS (#6) a atteint toutes les étapes (5/5) et son test de contrat a détecté un vrai bug ; l'équipe a gardé le choix provisoire. | L'avance d'ASP.NET Core en maturité et en auth intégrée reste non vérifiée (ADR-0002). |
 | 2026-12-01 | Proposition mobile passée de Kotlin + Compose à Flutter (#45). | Les trois spikes mobile ont atteint toutes les étapes ; Compose avait la courbe d'apprentissage la plus raide pour un seul développeur mobile. | ADR-0004 et partie B du choix techno réécrits. |
 | 2026-12-07 | Stack acceptée (ADR-0002, 0004, 0005, PR #49) : NestJS, PostgreSQL, React + React Flow pour le web, **React Native avec Expo** pour le mobile au lieu de Flutter. P17 fait par Léandre (repris à Romane avec son accord). | Un seul langage (TypeScript) pour le serveur et les deux clients, donc chaque membre peut relire n'importe quelle PR ; React Native a eu le meilleur résultat OAuth des spikes (PKCE et `state` intégrés). Svelte n'a montré aucun avantage technique sur React. | React Native a la note la plus basse de la matrice mobile (65/85 contre 68 et 67). L'APK autonome demande un build release (M25 plus lourd) ; les textes sont dans des tables TypeScript au lieu des ressources Android ; notre lecture de la règle sur les frameworks (React et React Native sont deux frameworks) doit tenir. M21–M25 reformulées pour Expo. |
+| 2026-12-07 | Les tâches Docker M01 (monorepo + Compose minimal), M25 (Compose complet + build de l'APK) et F17 (CD) passent de David à Léandre. | Léandre prend tout le travail Docker ; David garde l'auth, l'OAuth, la CI (M02), les secrets (M03) et les services du MVP (M13), une charge déjà signalée dans l'analyse du planning. | Dates inchangées. La charge de Léandre augmente : M01 est juste avant sa chaîne critique (M04 → M12), le 10/12 compte 1,5 jour (M25 + M26), et F17 chevauche F12 (critique) et F16. Accord de David et de l'équipe. |

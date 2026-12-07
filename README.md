@@ -19,9 +19,9 @@ The product is made of three parts that only communicate through a documented HT
 | Member | Main area |
 |---|---|
 | Romane | Web client, UI/UX, accessibility |
-| Léandre | Application server, workflow engine, hooks |
+| Léandre | Application server, workflow engine, hooks, Docker (Compose, images, deployment) |
 | Thomas | Android client |
-| David | Authentication, OAuth2/OIDC, infrastructure (Docker, CI/CD) |
+| David | Authentication, OAuth2/OIDC, CI, secrets |
 
 ## Milestones
 

@@ -2,7 +2,7 @@
 
 > 🇫🇷 [project-wbs.fr.md](project-wbs.fr.md) · Status: **Draft v1 (2026-11-23)**: reviewed every Monday; changes are recorded at the bottom.
 
-Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the **critical path**: if one slips, a milestone slips. Owners follow the agreed split: Romane (web, accessibility), Léandre (server, engine), Thomas (mobile), David (auth, infra).
+Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the **critical path**: if one slips, a milestone slips. Owners follow the agreed split: Romane (web, accessibility), Léandre (server, engine, Docker), Thomas (mobile), David (auth, CI, secrets).
 
 ## Phase 1: Plan (23/11 → 01/12)
 
@@ -37,7 +37,7 @@ Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the *
 
 | ID | Task | Owner | Days | Predecessors | Start | End | Crit. |
 |---|---|---|---|---|---|---|---|
-| M01 | Monorepo scaffolding (`server/`, `web/`, `mobile/`) + Docker Compose skeleton with PostgreSQL | David | 1 | P17 | 01/12 | 01/12 | 🔴 |
+| M01 | Monorepo scaffolding (`server/`, `web/`, `mobile/`) + Docker Compose skeleton with PostgreSQL | Léandre | 1 | P17 | 01/12 | 01/12 | 🔴 |
 | M02 | CI: lint + tests + build per component on every PR, failure visible | David | 1 | M01 | 02/12 | 02/12 |  |
 | M03 | `.env.example` + gitleaks in CI (SYS-SECRETS v1) | David | 0.5 | M02 | 03/12 | 03/12 |  |
 | M04 | Database schema v1 + migrations (users, identities, subscriptions, tokens, workflows, runs, events) | Léandre | 1 | M01 | 02/12 | 02/12 | 🔴 |
@@ -61,7 +61,7 @@ Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the *
 | M22 | Mobile: generated TypeScript API client + auth screens (incl. Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
 | M23 | Mobile: services subscription (Custom Tabs via `expo-web-browser`) | Thomas | 1.5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile: workflow list, enable/disable, runs | Thomas | 1.5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose full stack + APK build service (release build `assembleRelease`, no EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose full stack + APK build service (release build `assembleRelease`, no EAS) | Léandre | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADRs: workflow engine, hook deduplication, token storage | Romane, Léandre | 0.5 | M12 | 10/12 | 10/12 |  |
 | M27 | End-to-end MVP workflow (trigger + 2 reactions + 1 condition) on both clients | ALL | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Technical documentation v1 + updated plan + analysis of changes | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
@@ -91,7 +91,7 @@ Holiday break: **22/12 → 03/01**, no task scheduled except optional buffer. We
 | F14 | i18n complete on the whole main flow, both clients | Romane, Thomas | 1 | F11, F13 | 11/01 | 11/01 |  |
 | F15 | WCAG AA audit of both clients, fixes, audit report | Romane, Thomas | 2 | F14 | 12/01 | 13/01 |  |
 | F16 | Unit + functional tests on success and failure paths (ongoing) | ALL | 4 | F05 | 04/01 | 08/01 |  |
-| F17 | CD: automatic deployment without manual steps | David | 2 | M25 | 07/01 | 08/01 |  |
+| F17 | CD: automatic deployment without manual steps | Léandre | 2 | M25 | 07/01 | 08/01 |  |
 | F18 | ADRs finalised (≥ 3, supersessions linked) | Romane | 0.5 | F10 | 08/01 | 08/01 |  |
 | F19 | README, HOWTOCONTRIBUTE, technical docs (failure semantics, persistence, feature→criteria map) | Léandre, David | 2 | F10, F17 | 12/01 | 13/01 | 🔴 |
 | F20 | Final planning artifacts + post-mortem | ALL | 1 | F19 | 14/01 | 14/01 | 🔴 |
@@ -112,7 +112,8 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 - **Two tasks fighting over the same person**:
   - Léandre on 08–09/12: hook scheduler (M12) and MVP services (M13). Resolved by giving M13 to David, with Léandre reviewing.
   - Romane on 24–25/11 and 06–10/12: both web spikes, then builder + services page + history. Risk accepted; Thomas can take M20 if Romane is late.
-  - David carries auth, OAuth, infra and two security features: watch at each weekly review; Thomas can take M25 (APK build) if needed.
+  - David carries auth, OAuth, CI, secrets and two security features: watch at each weekly review. The Docker tasks (M01, M25, F17) moved to Léandre on 2026-12-07; Thomas can take M25 (APK build) if needed.
+  - Léandre on 10/12 (M25 + M26, 1.5 days) and 07–08/01 (F17 over F12 and F16): accepted with unchanged dates; M26 or the APK part of M25 is the first to hand over if the day slips.
 
 ## Risks
 
@@ -133,3 +134,4 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 | 2026-11-30 | Back-end spike ASP.NET Core (P05, #7) not run. | The NestJS spike (#6) reached every step (5/5) and its contract test caught a real bug; the team kept the provisional choice. | ASP.NET Core's lead on maturity and built-in auth stays untested (ADR-0002). |
 | 2026-12-01 | Mobile proposal changed from Kotlin + Compose to Flutter (#45). | All three mobile spikes reached every step; Compose had the steepest learning curve for a single mobile developer. | ADR-0004 and tech selection part B rewritten. |
 | 2026-12-07 | Stack accepted (ADR-0002, 0004, 0005, PR #49): NestJS, PostgreSQL, React + React Flow for web, **React Native with Expo** for mobile instead of Flutter. P17 done by Léandre (taken over from Romane with her agreement). | One language (TypeScript) for the server and both clients, so any member can review any PR; React Native had the best OAuth result of the spikes (PKCE and `state` built in). Svelte showed no technical advantage over React. | React Native has the lowest mobile matrix score (65/85 against 68 and 67). Standalone APK needs a release build (M25 heavier); strings live in TypeScript tables instead of Android resources; our reading of the framework rule (React and React Native are two frameworks) must hold. M21–M25 reworded for Expo. |
+| 2026-12-07 | Docker tasks M01 (monorepo + Compose skeleton), M25 (full Compose stack + APK build) and F17 (CD) move from David to Léandre. | Léandre takes all the Docker work; David keeps auth, OAuth, CI (M02), secrets (M03) and the MVP services (M13), a load already flagged in the schedule analysis. | Dates unchanged. Léandre's load rises: M01 sits just before his critical chain (M04 → M12), 10/12 holds 1.5 days (M25 + M26), and F17 overlaps F12 (critical) and F16. Agreed by David and the team. |
