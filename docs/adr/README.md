@@ -21,5 +21,6 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0003](0003-persistence.md) | Persistence | Accepted |
 | [0004](0004-mobile-client.md) | Android client technology | Accepted |
 | [0005](0005-web-client.md) | Web client technology | Accepted |
+| [0009](0009-openapi-client-generator.md) | OpenAPI client generator for web and mobile | Proposed |
 
 Planned before MVP: workflow engine model (linear chain + one condition, key-path substitution), hook event deduplication, OAuth token storage and encryption.
