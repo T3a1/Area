@@ -1,14 +1,16 @@
 # 0002. Back-end framework
 
-- **Status**: Proposed (to be accepted after the back-end spikes, target 2026-11-26)
-- **Date**: 2026-11-23
+- **Status**: Accepted
+- **Date**: 2026-12-07
 - **Why this deserves a record**: the server holds all business logic and the OpenAPI contract; changing it later means rewriting most of the product.
 
 ## Context
 See [tech-selection-backend.md](../plan/tech-selection-backend.md). Needs: OpenAPI served and contract-tested, OIDC + OAuth2 libraries, background hooks, extensible service modules, a 3-week MVP with four students who know TypeScript.
 
+Evidence: the NestJS spike ([`spikes/backend-nestjs/`](../../spikes/backend-nestjs/SPIKE.md), #6) reached every step (distance 5/5 in `spikes/DISTANCE.md`), and its contract test caught a real validation bug (`@ValidateNested` accepts a missing object). The ASP.NET Core spike (#7) was not run, so the velocity comparison below was not made; the team keeps NestJS.
+
 ## Alternatives considered
-- **ASP.NET Core**: strongest on maturity, performance and built-in auth; rejected *for now* because only one member knows C# and the web client will be TypeScript, so the team would work in two languages on the critical path. Would be chosen if the spikes show equal velocity.
+- **ASP.NET Core**: strongest on maturity, performance and built-in auth; rejected *for now* because only one member knows C# and the web client will be TypeScript, so the team would work in two languages on the critical path. Its spike (#7) was not run before the MVP.
 - **FastAPI**: fastest OpenAPI story; rejected for this project because persistent background jobs and large-project structure need more assembly.
 
 ## Decision

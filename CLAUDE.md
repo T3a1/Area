@@ -93,4 +93,6 @@ Full protocol, board and labels: `WORKFLOW.md`.
   if you change one, change both. Talk to your human in their language.
 - Commits: Conventional Commits with the issue, e.g. `feat(server): persist hook cursor (#42)`.
 - Definition of done: code + tests + docs/ADR if a decision was made + CI green + reviewed.
-- Current status: **Milestone 1 (Plan)**. Only ADR-0001 is accepted; nothing is coded yet.
+- Current status: **Milestone 2 (MVP)**, defense on 14/12; the Plan phase is done. Accepted stack:
+  NestJS (server, ADR-0002), PostgreSQL (ADR-0003), React (web, ADR-0005), React Native with Expo
+  (mobile, ADR-0004). The code folders are created by WBS task M01.

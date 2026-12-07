@@ -12,7 +12,7 @@ The product is made of three parts that only communicate through a documented HT
 | `web/` | Web client: account, service subscriptions, **workflow builder**, monitoring |
 | `mobile/` | Android client: account, service subscriptions, workflow list, enable/disable, run history |
 
-> Status: **Milestone 1 (Plan)** in progress. The code folders do not exist yet; technology choices are being validated by proofs of concept in `spikes/`.
+> Status: **Milestone 2 (MVP)** in progress; the Plan phase is done. Stack: **NestJS** (server), **PostgreSQL** (persistence), **React** (web), **React Native with Expo** (Android); see [`docs/adr/`](docs/adr/README.md). The code folders are created at the start of the MVP.
 
 ## Team
 

@@ -1,6 +1,6 @@
 # Technology selection: back-end
 
-> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Draft: scores are provisional until the spikes are done (target 30/11)** · Owner: Léandre
+> 🇫🇷 [tech-selection-backend.fr.md](tech-selection-backend.fr.md) · Status: **Decided (2026-12-07): NestJS** · Owner: Léandre
 
 ## 1. Need
 
@@ -71,9 +71,9 @@ One 40-minute spike per layer, on the favourite only (see [`spikes/README.md`](.
 
 _To fill after the independent scoring._
 
-## 7. Decision (provisional)
+## 7. Decision
 
-**NestJS (TypeScript)**, unless the spikes confirm the ASP.NET Core lead on C1–C3. This is a deliberate bet on team velocity (C4) for a 3-week MVP; if the spikes show the team is as fast in C#, ASP.NET Core wins.
+**NestJS (TypeScript)**. This is a deliberate bet on team velocity (C4) for a 3-week MVP. The NestJS spike (#6) reached every step (5/5) and its contract test caught a real bug; the ASP.NET Core spike (#7) was not run, so its lead on C1–C3 was not tested and the bet stands.
 
 Main reasons: same language as the web client (shared mental model, OpenAPI-generated TypeScript client), fastest ramp-up for the whole team, module system that fits ENG-EXT (one module per service / node type).
 

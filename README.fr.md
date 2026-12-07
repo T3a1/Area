@@ -12,7 +12,7 @@ Le produit se compose de trois parties qui ne communiquent que par une API HTTP 
 | `web/` | Client web : compte, abonnements aux services, **builder de workflows**, suivi |
 | `mobile/` | Client Android : compte, abonnements, liste des workflows, activation/désactivation, historique des exécutions |
 
-> État : **Jalon 1 (Plan)** en cours. Les dossiers de code n'existent pas encore ; les choix technologiques sont validés par des preuves de concept dans `spikes/`.
+> État : **Jalon 2 (MVP)** en cours ; la phase Plan est terminée. Stack : **NestJS** (serveur), **PostgreSQL** (persistance), **React** (web), **React Native avec Expo** (Android) ; voir [`docs/adr/`](docs/adr/README.fr.md). Les dossiers de code sont créés au début du MVP.
 
 ## Équipe
 
