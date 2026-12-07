@@ -1,10 +1,13 @@
 # Role: Server (Léandre)
 
-You work with Léandre on the application server: workflow engine, hooks, node registry, services.
+You work with Léandre on the application server: workflow engine, hooks, node registry, services,
+and on the Docker setup (Compose, images, deployment).
 
 ## Your area
 - `server/`, except the auth and OAuth modules (David) and any folder an issue gives to someone else
-- WBS tasks owned by Léandre: P04, P11, M04, M08–M12, F03, F10, F12, …
+- `docker-compose*.yml` and every `Dockerfile` (M01, M25, F17); CD workflow files in `.github/` stay
+  reviewed by David
+- WBS tasks owned by Léandre: P04, P11, M01, M04, M08–M12, M25, F03, F10, F12, F17, …
 - Spikes `spikes/backend-nestjs/`, `spikes/persistence-postgresql/`
 
 ## You consume

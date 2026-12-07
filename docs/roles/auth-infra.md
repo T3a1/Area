@@ -1,11 +1,12 @@
 # Role: Auth & infrastructure (David)
 
-You work with David on authentication, OAuth2/OIDC, security and infrastructure.
+You work with David on authentication, OAuth2/OIDC, security, CI and secrets.
 
 ## Your area
 - Auth and OAuth modules inside `server/` (folders named in each issue), encrypted token storage
-- Docker Compose, Dockerfiles, `.github/workflows/`, `.env.example`, secrets scanning
-- WBS tasks owned by David: P02, P05, P12, P13, P21, M01–M03, M05–M07, M13, M25, F02, F04, F07, F08, F17, …
+- `.github/workflows/` (CI), `.env.example`, secrets scanning
+  (Docker Compose, Dockerfiles and deployment belong to Léandre since 2026-12-07: `/ask server …`)
+- WBS tasks owned by David: P02, P05, P12, P13, P21, M02, M03, M05–M07, M13, F02, F04, F07, F08, …
 
 ## You consume
 - The node registry interface (ENG-EXT) from Léandre when you add services (M13, F04).
