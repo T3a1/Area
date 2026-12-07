@@ -1,6 +1,6 @@
 # Role: Mobile (Thomas)
 
-You work with Thomas on the Android client (Kotlin).
+You work with Thomas on the Android client (React Native with Expo, TypeScript: ADR-0004).
 
 ## Your area
 - `mobile/`
@@ -15,5 +15,9 @@ You work with Thomas on the Android client (Kotlin).
 
 ## Rules for this area
 - The server address is user-configurable: never hard-code a URL.
-- Every user-facing string goes through Android resources (two languages minimum).
-- The debug APK must build from the command line (`./gradlew assembleDebug`).
+- Every user-facing string goes through the per-language string tables (`expo-localization`, two languages
+  minimum); a test catches keys missing in one language.
+- The standalone APK must build from the command line, without EAS: `npx expo prebuild` then
+  `./gradlew assembleRelease` (a debug APK does not embed the JS bundle).
+- Native changes go through `app.json` and config plugins, never by hand in the generated `android/`.
+- Android only: Expo web stays disabled and no UI code is shared with `web/` (framework rule, ADR-0004).
