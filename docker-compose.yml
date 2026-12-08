@@ -1,4 +1,4 @@
-# AREA stack (ADR-0006, proposed): `docker compose up --build`.
+# AREA stack (ADR-0006): `docker compose up --build`.
 # M01 skeleton: PostgreSQL + server. The web client and the APK build join in M25.
 # Default credentials are for local development only; override them in `.env`.
 

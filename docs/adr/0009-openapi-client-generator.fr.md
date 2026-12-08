@@ -1,6 +1,6 @@
 # 0009. Générateur de client OpenAPI pour le web et le mobile
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-07
 - **Pourquoi cette décision mérite un registre** : les deux clients n'appellent le serveur qu'au travers de ce code généré, et c'est par lui qu'un changement de contrat casse la compilation du client au lieu d'échouer à l'exécution.
 

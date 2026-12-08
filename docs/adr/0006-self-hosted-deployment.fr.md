@@ -1,6 +1,6 @@
 # 0006. Déploiement auto-hébergé
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-07
 - **Pourquoi cette décision mérite un registre** : l'endroit où AREA tourne décide de l'empaquetage de la stack, de la façon dont les callbacks OAuth et les webhooks atteignent le serveur, de la façon dont l'APK lui parle, et de ce que l'équipe doit exploiter elle-même.
 

@@ -1,6 +1,6 @@
 # 0009. OpenAPI client generator for web and mobile
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-07
 - **Why this deserves a record**: both clients call the server only through this generated code, and it is how a contract change breaks the client build instead of failing at runtime.
 

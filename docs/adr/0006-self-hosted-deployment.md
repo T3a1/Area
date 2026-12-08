@@ -1,6 +1,6 @@
 # 0006. Self-hosted deployment
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-07
 - **Why this deserves a record**: where AREA runs decides how the stack is packaged, how OAuth callbacks and webhooks reach the server, how the APK talks to it, and what the team must operate itself.
 
