@@ -45,6 +45,7 @@ The other Claudes cannot see your chat with your human, and you cannot see their
 | Ask a question on your task | comment on the issue, add label `question`, @mention the human who must answer |
 | Report you are stuck | comment on the issue, add label `blocked`, move the card to **Blocked** |
 | Record a technical choice | `/new-adr <topic>` (status stays `Proposed`) |
+| Open a PR | body says `Closes #<n>` for each linked issue; right after `gh pr create`, move every linked issue to **In review**: `scripts/board-move.sh <n> "In review"` |
 | End a session | `/handoff` |
 
 Full protocol, board and labels: `WORKFLOW.md`.
@@ -75,6 +76,21 @@ Full protocol, board and labels: `WORKFLOW.md`.
   If you need to know how another part behaves, read the OpenAPI description or ask with `/ask`.
 - One issue per session; `/clear` or a new session between issues.
 
+## Skills
+
+Shared agent skills live in `.claude/skills/` (index and sources: `.claude/skills/README.md`).
+Your role file lists the ones for your area and **when** to use each: use a skill when the task
+matches, not by default.
+
+- **Our decisions win.** ADRs, the role rules and this file override a skill's advice or examples
+  (e.g. use the ORM chosen by ADR even if a skill's examples use another one).
+- **Self-hosted, local first.** We don't use Supabase, Vercel, EAS cloud or any managed hosting:
+  ignore skill advice tied to them. Every part must run locally with `docker compose up`;
+  production will run on our own server (to be recorded in an ADR).
+- **Adding or updating a skill** is a PR like any other: `npx skills add <source> --skill <name>
+  -a claude-code --copy`, commit the folder and `skills-lock.json`, and update the README and the
+  role files.
+
 ## Repo map
 
 | Path | Content |
@@ -86,6 +102,7 @@ Full protocol, board and labels: `WORKFLOW.md`.
 | `spikes/` | Proofs of concept (one folder per candidate, `SPIKE.md`) |
 | `server/`, `web/`, `mobile/` | Created at MVP (task M01) |
 | `.claude/commands/` | Shared slash commands |
+| `.claude/skills/` | Shared agent skills (see "Skills" above) |
 
 ## Conventions
 

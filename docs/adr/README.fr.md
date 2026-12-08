@@ -22,5 +22,8 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0004](0004-mobile-client.fr.md) | Technologie du client Android | Accepté |
 | [0005](0005-web-client.fr.md) | Technologie du client web | Accepté |
 | [0006](0006-self-hosted-deployment.fr.md) | Déploiement auto-hébergé | Proposé |
+| [0007](0007-orm-and-job-scheduling.fr.md) | ORM et planification des tâches | Proposé |
+| [0008](0008-workflow-format.fr.md) | Format de définition des workflows et modèle du moteur | Proposé |
+| [0009](0009-openapi-client-generator.fr.md) | Générateur de client OpenAPI pour le web et le mobile | Proposé |
 
-Prévus avant le MVP : modèle du moteur de workflows (chaîne linéaire + une condition, substitution par key path), déduplication des événements des hooks, stockage et chiffrement des jetons OAuth.
+Prévus avant le MVP : déduplication des événements des hooks, stockage et chiffrement des jetons OAuth.

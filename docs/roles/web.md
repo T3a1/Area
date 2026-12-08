@@ -16,3 +16,12 @@ You work with Romane on the web client, UI/UX and accessibility.
 - WCAG AA: keyboard-only editing works, axe runs in CI, no change lowers the score.
 - Every user-facing string goes through i18n (two languages minimum).
 - The builder (M19, F11) has almost no float: report delays early in the issue.
+
+## Skills (`.claude/skills/`, rules in `CLAUDE.md`)
+| Skill | Use it when you… |
+|---|---|
+| `react-vite-best-practices` | write or review React components, hooks or the Vite config: code splitting, lazy loading, re-renders, bundle size. |
+| `frontend-design` | build a new screen or rework the look of one: layout, typography, colour, visual direction. |
+| `web-design-guidelines` | review a screen for UI, UX or accessibility before opening the PR (keyboard, focus, contrast, forms, i18n-safe layout). |
+| `playwright-best-practices` | write or fix Playwright E2E tests and the `@axe-core/playwright` checks (ADR-0005). |
+| `webapp-testing` | need to drive the running local app in a browser to check a behaviour, take a screenshot or read console logs. |
