@@ -12,7 +12,7 @@ The product is made of three parts that only communicate through a documented HT
 | `web/` | Web client: account, service subscriptions, **workflow builder**, monitoring |
 | `mobile/` | Android client: account, service subscriptions, workflow list, enable/disable, run history |
 
-> Status: **Milestone 2 (MVP)** in progress; the Plan phase is done. Stack: **NestJS** (server), **PostgreSQL** (persistence), **React** (web), **React Native with Expo** (Android); see [`docs/adr/`](docs/adr/README.md). The code folders are created at the start of the MVP.
+> Status: **Milestone 2 (MVP)** in progress; the Plan phase is done. Stack: **NestJS** (server), **PostgreSQL** (persistence), **React** (web), **React Native with Expo** (Android); see [`docs/adr/`](docs/adr/README.md). See [Getting started](#getting-started) to run the stack.
 
 ## Team
 
@@ -48,4 +48,24 @@ Every document exists in English (`*.md`) and French (`*.fr.md`). English is the
 
 ## Getting started
 
-Build and run instructions (Docker Compose, endpoints, Android APK) will be added with the MVP.
+Requirements: Docker Engine with the Compose plugin.
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL 18 (`db`, data kept in the named volume `db-data`) and the server (`server`), which waits for the database to be healthy.
+
+| Service | URL |
+|---|---|
+| Server | <http://localhost:8080> (health check: <http://localhost:8080/health>) |
+
+The database is not published on the host. Default credentials (`area`/`area`) are for local development only: set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a `.env` file to override them. `docker compose down -v` also deletes the database volume.
+
+The web client and the Android APK build join the stack later in the MVP. To work on a part without Docker, see its folder:
+
+| Folder | Commands |
+|---|---|
+| `server/` | `npm ci`, `npm run start:dev`, `npm test`, `npm run test:e2e` |
+| `web/` | `npm ci`, `npm run dev`, `npm run build` |
+| `mobile/` | `npm ci`, `npm run android`, `npm run typecheck` |

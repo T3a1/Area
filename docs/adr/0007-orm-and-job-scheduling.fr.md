@@ -1,6 +1,6 @@
 # 0007. ORM et planification des tâches
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-07
 - **Pourquoi cette décision mérite un registre** : chaque table, migration et tâche de fond du serveur passe par ces deux bibliothèques ; en remplacer une plus tard revient à réécrire la couche de données ou le moteur de hooks.
 

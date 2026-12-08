@@ -1,6 +1,6 @@
 # 0008. Workflow definition format and engine model
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-07
 - **Why this deserves a record**: the workflow JSON is a shared contract between the server, the web builder and the mobile client, and the engine's behaviour (branches, data passing, failures) follows from it.
 

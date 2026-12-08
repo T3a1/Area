@@ -1,6 +1,6 @@
 # 0007. ORM and job scheduling
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-07
 - **Why this deserves a record**: every table, migration and background job of the server goes through these two libraries; replacing one later means rewriting the data layer or the hook engine.
 

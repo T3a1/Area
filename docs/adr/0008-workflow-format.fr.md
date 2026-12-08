@@ -1,6 +1,6 @@
 # 0008. Format de définition des workflows et modèle du moteur
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-07
 - **Pourquoi cette décision mérite un registre** : le JSON des workflows est un contrat partagé entre le serveur, le builder web et le client mobile, et le comportement du moteur (branches, passage de données, échecs) en découle.
 
