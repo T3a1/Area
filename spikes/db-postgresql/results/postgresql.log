@@ -28,7 +28,7 @@ RESULT|3|Same external event id inserted twice|OK|database|duplicate rejected (2
 === STEP 4: Backup and restore ===
 Before backup:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5
 Backup command:  pg_dump -U $POSTGRES_USER -d $POSTGRES_DB -Fc > backup/postgresql.dump
-Backup file:    8907 bytes
+Backup file:    8910 bytes
 After wipe:     workflows=missing events=missing processing_log=missing hook_events=missing indexes=0
 Restore command: pg_restore -U $POSTGRES_USER -d $POSTGRES_DB < backup/postgresql.dump
 After restore:  workflows=4 events=101 processing_log=100 hook_events=3 indexes=5

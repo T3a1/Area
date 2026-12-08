@@ -23,3 +23,12 @@ and on the Docker setup (Compose, images, deployment).
 - Every external event must be deduplicated (`UNIQUE (hook_id, external_event_id)`); never
   add a hook without its cursor and dedup test.
 - Endpoints change only through the OpenAPI contract; the contract test must stay green.
+
+## Skills (`.claude/skills/`, rules in `CLAUDE.md`)
+| Skill | Use it when you… |
+|---|---|
+| `nestjs-best-practices` | write or review NestJS code: modules, providers, DI, guards, pipes, DTO validation, exception filters. Its examples use TypeORM: follow the ORM chosen by ADR (#52), not the examples. |
+| `postgresql-table-design` | create or change tables, columns, constraints, indexes or a migration (M04, schema contract). |
+| `postgresql-optimization` | use JSONB (workflow definitions, run records), write a non-trivial query, read an `EXPLAIN`, or tune the hook scheduler (`FOR UPDATE SKIP LOCKED`). |
+| `docker-project-foundations` | write a `Dockerfile` or `.dockerignore`, or containerize a service. |
+| `docker-compose-patterns` | edit `docker-compose*.yml`: services, health checks, `depends_on`, volumes, networks, dev overrides. The full stack must start locally with `docker compose up`. |

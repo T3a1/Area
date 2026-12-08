@@ -21,6 +21,8 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0003](0003-persistence.md) | Persistence | Accepted |
 | [0004](0004-mobile-client.md) | Android client technology | Accepted |
 | [0005](0005-web-client.md) | Web client technology | Accepted |
+| [0007](0007-orm-and-job-scheduling.md) | ORM and job scheduling | Proposed |
 | [0008](0008-workflow-format.md) | Workflow definition format and engine model | Proposed |
+
 
 Planned before MVP: hook event deduplication, OAuth token storage and encryption.
