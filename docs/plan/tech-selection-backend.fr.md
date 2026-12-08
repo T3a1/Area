@@ -82,6 +82,6 @@ Coûts acceptés :
 - L'OpenAPI généré par décorateurs peut s'écarter de la réalité si les DTO ne sont pas utilisés partout : atténué par un test de contrat (schemathesis ou jest + validateur OpenAPI) en CI.
 - Performances brutes inférieures à .NET : sans importance à notre échelle.
 
-Sous-décisions à prendre pendant le MVP : ORM (Prisma vs Drizzle vs TypeORM), bibliothèque de tâches (`@nestjs/schedule` + PostgreSQL vs BullMQ + Redis).
+Sous-décisions à prendre pendant le MVP : ORM (Prisma vs Drizzle vs TypeORM), bibliothèque de tâches (`@nestjs/schedule` + PostgreSQL vs BullMQ + Redis). Proposé dans l'ADR [0007](../adr/0007-orm-and-job-scheduling.fr.md).
 
 Voir l'ADR [0002](../adr/0002-backend-framework.fr.md).

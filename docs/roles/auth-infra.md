@@ -22,3 +22,10 @@ You work with David on authentication, OAuth2/OIDC, security, CI and secrets.
 - OAuth tokens are always encrypted at rest; never log a token.
 - CI changes affect everyone: announce them in the PR description and request a review from
   every owner whose job changes.
+
+## Skills (`.claude/skills/`, rules in `CLAUDE.md`)
+| Skill | Use it when you… |
+|---|---|
+| `nestjs-best-practices` | write or review the auth and OAuth modules: guards, strategies, DTO validation, exception filters. Follow the ORM chosen by ADR, not its TypeORM examples. |
+| `postgresql-table-design` | add or change tables for accounts, sessions or encrypted tokens. |
+| `playwright-best-practices` | add the E2E or axe jobs to CI (browser install, sharding, retries, reports). |
