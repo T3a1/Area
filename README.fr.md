@@ -12,7 +12,7 @@ Le produit se compose de trois parties qui ne communiquent que par une API HTTP 
 | `web/` | Client web : compte, abonnements aux services, **builder de workflows**, suivi |
 | `mobile/` | Client Android : compte, abonnements, liste des workflows, activation/désactivation, historique des exécutions |
 
-> État : **Jalon 2 (MVP)** en cours ; la phase Plan est terminée. Stack : **NestJS** (serveur), **PostgreSQL** (persistance), **React** (web), **React Native avec Expo** (Android) ; voir [`docs/adr/`](docs/adr/README.fr.md). Les dossiers de code sont créés au début du MVP.
+> État : **Jalon 2 (MVP)** en cours ; la phase Plan est terminée. Stack : **NestJS** (serveur), **PostgreSQL** (persistance), **React** (web), **React Native avec Expo** (Android) ; voir [`docs/adr/`](docs/adr/README.fr.md). Voir [Démarrage](#démarrage) pour lancer la stack.
 
 ## Équipe
 
@@ -48,4 +48,24 @@ Chaque document existe en anglais (`*.md`) et en français (`*.fr.md`). L'anglai
 
 ## Démarrage
 
-Les instructions de build et de lancement (Docker Compose, endpoints, APK Android) seront ajoutées avec le MVP.
+Prérequis : Docker Engine avec le plugin Compose.
+
+```bash
+docker compose up --build
+```
+
+Cette commande lance PostgreSQL 18 (`db`, données conservées dans le volume nommé `db-data`) et le serveur (`server`), qui attend que la base soit en bonne santé.
+
+| Service | URL |
+|---|---|
+| Serveur | <http://localhost:8080> (health check : <http://localhost:8080/health>) |
+
+La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer. `docker compose down -v` supprime aussi le volume de la base.
+
+Le client web et le build de l'APK Android rejoignent la stack plus tard dans le MVP. Pour travailler sur une partie sans Docker, voir son dossier :
+
+| Dossier | Commandes |
+|---|---|
+| `server/` | `npm ci`, `npm run start:dev`, `npm test`, `npm run test:e2e` |
+| `web/` | `npm ci`, `npm run dev`, `npm run build` |
+| `mobile/` | `npm ci`, `npm run android`, `npm run typecheck` |
