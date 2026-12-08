@@ -1,6 +1,6 @@
 # 0010. Versioning and releases
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-08
 - **Why this deserves a record**: the version scheme, the release tool and the merge strategy change how every member merges a PR and what the evaluators see as the project's progress.
 

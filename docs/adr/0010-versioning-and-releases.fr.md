@@ -1,6 +1,6 @@
 # 0010. Versions et releases
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-08
 - **Pourquoi cette décision mérite un registre** : le schéma de version, l'outil de release et la stratégie de merge changent la façon dont chaque membre merge une PR et ce que les évaluateurs voient de l'avancement du projet.
 
