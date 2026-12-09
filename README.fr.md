@@ -70,7 +70,7 @@ Cette commande construit et lance tout le produit :
 | Serveur via le client web | <http://localhost:8081/api/> (par exemple <http://localhost:8081/api/health>) et <http://localhost:8081/about.json> |
 | Serveur | <http://localhost:8080> (health check : <http://localhost:8080/health>) |
 
-Le premier build télécharge le SDK Android et prend plusieurs minutes ; les suivants réutilisent le cache Docker. Pour démarrer sans l'APK : `docker compose up --build db server`.
+Le premier build télécharge le SDK Android et prend plusieurs minutes ; les suivants réutilisent le cache Docker. Docker a besoin d'environ 6 Go de mémoire pour ce build (Docker Desktop : Settings > Resources > Memory). Pour démarrer sans l'APK : `docker compose up --build db server`.
 
 La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer. `docker compose down -v` supprime aussi les volumes de la base et de l'APK.
 
