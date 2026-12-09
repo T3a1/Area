@@ -1,0 +1,65 @@
+# Server e2e tests against a real PostgreSQL 18 (ADR-0003), e.g. the event
+# deduplication test of the schema (#59). Separate from the M02 workflow (#57)
+# so the two don't conflict.
+
+name: Server e2e
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/server-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        # Same image as docker-compose.yml.
+        image: postgres:18
+        env:
+          POSTGRES_DB: area
+          POSTGRES_USER: area
+          POSTGRES_PASSWORD: area
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U area -d area"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          # Same major as server/Dockerfile.
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+
+      - name: e2e tests
+        run: npm run test:e2e
+        env:
+          # The tests create and drop their own databases on this server.
+          DATABASE_URL: postgres://area:area@localhost:5432/area
