@@ -1,6 +1,6 @@
 # 0012. Mobile test tooling
 
-- **Status**: Proposed
+- **Status**: Accepted
 - **Date**: 2026-12-09
 - **Why this deserves a record**: every mobile task from M21 onwards needs tests (definition of done), and the test runner adds dev dependencies and a config that all later mobile code depends on.
 

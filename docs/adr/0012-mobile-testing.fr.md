@@ -1,6 +1,6 @@
 # 0012. Outils de test du mobile
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-09
 - **Pourquoi cette décision mérite un registre** : chaque tâche mobile à partir de M21 a besoin de tests (définition de « terminé »), et le lanceur de tests ajoute des dépendances de dev et une configuration dont tout le code mobile futur dépend.
 
