@@ -1,0 +1,53 @@
+{
+  "app": {
+    "documentTitle": "{{title}} · AREA",
+    "skipToContent": "Skip to content",
+    "homeLink": "AREA home",
+    "mainNav": "Main",
+    "logIn": "Log in",
+    "language": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "workflows": "Workflows",
+    "runs": "Runs"
+  },
+  "placeholder": {
+    "builtIn": "Built in {{issue}}."
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "description": "When something happens in one service, AREA runs reactions in others."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in with your email or Google."
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "Sign up with your email or Google."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Connect the services your workflows can use, or disconnect them."
+    },
+    "workflows": {
+      "title": "Workflows",
+      "description": "Your workflows, and whether each one is on."
+    },
+    "workflowBuilder": {
+      "title": "New workflow",
+      "description": "Pick a trigger, add a condition if you need one, then choose the reactions."
+    },
+    "runs": {
+      "title": "Runs",
+      "description": "Every time a workflow ran, and what happened."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "Check the address, or go back to the home page."
+    }
+  }
+}
