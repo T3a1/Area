@@ -12,6 +12,8 @@ import { findOauthProvider, type OauthProvider } from './oauth-providers.js';
 import { createState, verifyState } from './oauth-state.js';
 import { TokenCipher } from './token-cipher.js';
 
+const EXCHANGE_TIMEOUT_MS = 10_000;
+
 export interface CallbackQuery {
   code?: string;
   state?: string;
@@ -138,20 +140,25 @@ export class SubscriptionsService {
     code: string,
   ): Promise<ProviderTokens | null> {
     const client = this.client(provider);
-    const response = await fetch(provider.tokenUrl, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        client_id: client.clientId,
-        client_secret: client.clientSecret,
-        code,
-        redirect_uri: this.config.redirectUri(provider.service),
-      }),
-    });
-    if (!response.ok) return null;
-
-    const body = (await response.json()) as TokenResponse;
+    let body: TokenResponse;
+    try {
+      const response = await fetch(provider.tokenUrl, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          client_id: client.clientId,
+          client_secret: client.clientSecret,
+          code,
+          redirect_uri: this.config.redirectUri(provider.service),
+        }),
+        signal: AbortSignal.timeout(EXCHANGE_TIMEOUT_MS),
+      });
+      if (!response.ok) return null;
+      body = (await response.json()) as TokenResponse;
+    } catch {
+      return null;
+    }
     if (typeof body.access_token !== 'string' || !body.access_token) {
       return null;
     }
@@ -163,7 +170,6 @@ export class SubscriptionsService {
         typeof body.expires_in === 'number'
           ? new Date(Date.now() + body.expires_in * 1000)
           : null,
-
       scopes:
         typeof body.scope === 'string'
           ? body.scope.split(/[\s,]+/).filter(Boolean)

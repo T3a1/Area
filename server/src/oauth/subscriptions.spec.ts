@@ -317,6 +317,40 @@ describe('OAuth2 subscriptions', () => {
       expect(tokens.rows).toHaveLength(0);
     });
 
+    it.each([
+      [
+        'cannot be reached',
+        () => fetchMock.mockRejectedValue(new TypeError('fetch failed')),
+      ],
+      [
+        'does not answer with JSON',
+        () =>
+          fetchMock.mockResolvedValue(
+            new Response('<html>Bad gateway</html>', { status: 200 }),
+          ),
+      ],
+    ])('reports an error when the provider %s', async (_name, arrange) => {
+      arrange();
+      const state = await stateFor(alice);
+      const response = await http()
+        .get('/oauth/callback/github')
+        .query({ code: 'the-code', state })
+        .expect(302);
+      expect(response.headers.location).toContain('status=error');
+      expect(subscriptions.rows).toHaveLength(0);
+      expect(tokens.rows).toHaveLength(0);
+    });
+
+    it('gives up on a provider that does not answer in time', async () => {
+      providerAnswers({ access_token: 'gho_clear_token' });
+      const state = await stateFor(alice);
+      await http()
+        .get('/oauth/callback/github')
+        .query({ code: 'the-code', state })
+        .expect(302);
+      expect(fetchMock.mock.calls[0][1]!.signal).toBeInstanceOf(AbortSignal);
+    });
+
     it('reports an error to the client when the user refuses access', async () => {
       const state = await stateFor(alice);
       const response = await http()
