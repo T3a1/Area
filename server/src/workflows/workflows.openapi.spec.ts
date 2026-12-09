@@ -1,0 +1,52 @@
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { Workflow } from '../database/entities/index.js';
+import { WorkflowsController } from './workflows.controller.js';
+import { WorkflowsService } from './workflows.service.js';
+
+describe('workflows in the OpenAPI description', () => {
+  it('describes every endpoint and the definition format', async () => {
+    const module = await Test.createTestingModule({
+      controllers: [WorkflowsController],
+      providers: [
+        WorkflowsService,
+        { provide: getRepositoryToken(Workflow), useValue: {} },
+      ],
+    }).compile();
+    const app = module.createNestApplication();
+    await app.init();
+
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().build(),
+    );
+    await app.close();
+
+    expect(Object.keys(document.paths).sort()).toEqual([
+      '/workflows',
+      '/workflows/{id}',
+      '/workflows/{id}/disable',
+      '/workflows/{id}/enable',
+    ]);
+    expect(Object.keys(document.paths['/workflows/{id}']).sort()).toEqual([
+      'delete',
+      'get',
+      'patch',
+    ]);
+    const schemas = document.components?.schemas ?? {};
+    expect(Object.keys(schemas)).toEqual(
+      expect.arrayContaining([
+        'CreateWorkflowDto',
+        'UpdateWorkflowDto',
+        'WorkflowDto',
+        'WorkflowDefinitionDto',
+        'TriggerDto',
+        'ReactionStepDto',
+      ]),
+    );
+    expect(schemas.WorkflowDefinitionDto).toMatchObject({
+      required: expect.arrayContaining(['version', 'trigger', 'then']),
+    });
+  });
+});
