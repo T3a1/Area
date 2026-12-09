@@ -11,10 +11,6 @@ import type { Response } from 'express';
 import { CallbackResultDto } from './dto/subscription.dto.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 
-/**
- * Where the provider sends the browser back. No authenticated user here:
- * the signed `state` says which user the subscription is for.
- */
 @ApiTags('subscriptions')
 @Controller('oauth/callback')
 export class OauthCallbackController {

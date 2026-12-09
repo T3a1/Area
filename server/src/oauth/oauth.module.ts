@@ -7,7 +7,6 @@ import { SubscriptionsController } from './subscriptions.controller.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
 
-/** OAuth2 subscriptions to third-party services (M07a). Needs `DatabaseModule`. */
 @Module({
   imports: [TypeOrmModule.forFeature([Subscription, Token])],
   controllers: [SubscriptionsController, OauthCallbackController],

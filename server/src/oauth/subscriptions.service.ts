@@ -12,7 +12,6 @@ import { findOauthProvider, type OauthProvider } from './oauth-providers.js';
 import { createState, verifyState } from './oauth-state.js';
 import { TokenCipher } from './token-cipher.js';
 
-/** What the provider sent back to the callback. */
 export interface CallbackQuery {
   code?: string;
   state?: string;
@@ -25,7 +24,6 @@ export interface CallbackResult {
   returnTo: string | null;
 }
 
-/** The fields of an OAuth2 token response this server uses. */
 interface TokenResponse {
   access_token?: unknown;
   refresh_token?: unknown;
@@ -40,7 +38,6 @@ interface ProviderTokens {
   scopes: string[];
 }
 
-/** Connects and disconnects a user's third-party services through OAuth2 (M07a). */
 @Injectable()
 export class SubscriptionsService {
   constructor(
@@ -59,7 +56,6 @@ export class SubscriptionsService {
     });
   }
 
-  /** First half of the flow: the provider address the user must open. */
   authorizeUrl(userId: string, service: string, returnTo?: string): string {
     const provider = this.provider(service);
     const client = this.client(provider);
@@ -77,10 +73,6 @@ export class SubscriptionsService {
     return url.toString();
   }
 
-  /**
-   * Second half: the provider sent the user back. Checks the `state`,
-   * exchanges the code for tokens and stores them encrypted.
-   */
   async complete(
     service: string,
     query: CallbackQuery,
@@ -132,7 +124,6 @@ export class SubscriptionsService {
     return client;
   }
 
-  /** Only addresses the server lists may receive the user after the callback. */
   private allowedReturnTo(requested?: string): string | null {
     const allowed = this.config.returnUrls();
     if (requested === undefined) return allowed[0] ?? null;
@@ -142,7 +133,6 @@ export class SubscriptionsService {
     return requested;
   }
 
-  /** Returns `null` when the provider refuses the code. */
   private async exchange(
     provider: OauthProvider,
     code: string,
@@ -173,7 +163,7 @@ export class SubscriptionsService {
         typeof body.expires_in === 'number'
           ? new Date(Date.now() + body.expires_in * 1000)
           : null,
-      // GitHub separates scopes with commas, the standard with spaces.
+
       scopes:
         typeof body.scope === 'string'
           ? body.scope.split(/[\s,]+/).filter(Boolean)
@@ -181,7 +171,6 @@ export class SubscriptionsService {
     };
   }
 
-  /** Encrypts first: if encryption fails, nothing is written. */
   private async store(
     userId: string,
     service: string,

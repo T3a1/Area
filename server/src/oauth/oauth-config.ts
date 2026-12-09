@@ -9,19 +9,10 @@ export interface OauthClient {
   clientSecret: string;
 }
 
-/**
- * OAuth settings, read from the environment on every call:
- * - `<SERVICE>_CLIENT_ID` / `<SERVICE>_CLIENT_SECRET`: the OAuth app of each provider;
- * - `OAUTH_CALLBACK_BASE_URL`: public address of the server, as registered at the provider;
- * - `OAUTH_RETURN_URLS`: comma-separated client addresses a callback may redirect to;
- * - `OAUTH_STATE_SECRET`: key signing the `state`. Without it a random key is used,
- *   so pending subscriptions do not survive a restart.
- */
 @Injectable()
 export class OauthConfig {
   private readonly generatedStateSecret = randomBytes(32).toString('hex');
 
-  /** The provider's client credentials, or `null` when they are not set. */
   client(provider: OauthProvider): OauthClient | null {
     const clientId = process.env[provider.clientIdEnv];
     const clientSecret = process.env[provider.clientSecretEnv];

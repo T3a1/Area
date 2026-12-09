@@ -18,7 +18,6 @@ import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
 
 type Where<T> = Partial<T>;
 
-/** The repository methods the service uses, over an array. */
 class InMemoryRepository<T extends { id: string; createdAt: Date }> {
   rows: T[] = [];
 
@@ -57,7 +56,6 @@ class InMemoryRepository<T extends { id: string; createdAt: Date }> {
   }
 }
 
-/** Reversible and recognisable: enough to tell clear text from ciphertext. */
 class FakeTokenCipher extends TokenCipher {
   encrypt(plaintext: string): string {
     return `encrypted(${Buffer.from(plaintext).toString('base64')})`;
@@ -113,7 +111,6 @@ describe('OAuth2 subscriptions', () => {
     );
   }
 
-  /** Starts the flow for a user and returns the `state` sent to the provider. */
   async function stateFor(user: string, body: object = {}): Promise<string> {
     const response = await as(user)
       .post('/subscriptions/github')
