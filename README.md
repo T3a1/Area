@@ -54,15 +54,27 @@ Requirements: Docker Engine with the Compose plugin.
 docker compose up --build
 ```
 
-This starts PostgreSQL 18 (`db`, data kept in the named volume `db-data`) and the server (`server`), which waits for the database to be healthy.
+This builds and starts the whole product:
 
-| Service | URL |
+| Service | Role |
 |---|---|
+| `db` | PostgreSQL 18, data kept in the named volume `db-data` |
+| `server` | Application server, waits for the database to be healthy |
+| `client_mobile` | Builds the Android release APK (`expo prebuild` + Gradle `assembleRelease`, no EAS), copies it into the shared volume `apk`, then exits |
+| `client_web` | Web client, served once the server is healthy and the APK is built |
+
+| What | URL |
+|---|---|
+| Web client | <http://localhost:8081> |
+| Android APK | <http://localhost:8081/client.apk> |
+| Server through the web client | <http://localhost:8081/api/> (for example <http://localhost:8081/api/health>) and <http://localhost:8081/about.json> |
 | Server | <http://localhost:8080> (health check: <http://localhost:8080/health>) |
 
-The database is not published on the host. Default credentials (`area`/`area`) are for local development only: set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a `.env` file to override them. `docker compose down -v` also deletes the database volume.
+The first build downloads the Android SDK and takes several minutes; later builds reuse the Docker cache. To start without the APK: `docker compose up --build db server`.
 
-The web client and the Android APK build join the stack later in the MVP. To work on a part without Docker, see its folder:
+The database is not published on the host. Default credentials (`area`/`area`) are for local development only: set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a `.env` file to override them. `docker compose down -v` also deletes the database and APK volumes.
+
+To work on a part without Docker, see its folder:
 
 | Folder | Commands |
 |---|---|

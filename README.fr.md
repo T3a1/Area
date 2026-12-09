@@ -54,15 +54,27 @@ Prérequis : Docker Engine avec le plugin Compose.
 docker compose up --build
 ```
 
-Cette commande lance PostgreSQL 18 (`db`, données conservées dans le volume nommé `db-data`) et le serveur (`server`), qui attend que la base soit en bonne santé.
+Cette commande construit et lance tout le produit :
 
-| Service | URL |
+| Service | Rôle |
 |---|---|
+| `db` | PostgreSQL 18, données conservées dans le volume nommé `db-data` |
+| `server` | Serveur d'application, attend que la base soit en bonne santé |
+| `client_mobile` | Construit l'APK Android de release (`expo prebuild` + Gradle `assembleRelease`, sans EAS), le copie dans le volume partagé `apk`, puis s'arrête |
+| `client_web` | Client web, servi une fois le serveur en bonne santé et l'APK construit |
+
+| Quoi | URL |
+|---|---|
+| Client web | <http://localhost:8081> |
+| APK Android | <http://localhost:8081/client.apk> |
+| Serveur via le client web | <http://localhost:8081/api/> (par exemple <http://localhost:8081/api/health>) et <http://localhost:8081/about.json> |
 | Serveur | <http://localhost:8080> (health check : <http://localhost:8080/health>) |
 
-La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer. `docker compose down -v` supprime aussi le volume de la base.
+Le premier build télécharge le SDK Android et prend plusieurs minutes ; les suivants réutilisent le cache Docker. Pour démarrer sans l'APK : `docker compose up --build db server`.
 
-Le client web et le build de l'APK Android rejoignent la stack plus tard dans le MVP. Pour travailler sur une partie sans Docker, voir son dossier :
+La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer. `docker compose down -v` supprime aussi les volumes de la base et de l'APK.
+
+Pour travailler sur une partie sans Docker, voir son dossier :
 
 | Dossier | Commandes |
 |---|---|
