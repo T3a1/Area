@@ -1,0 +1,98 @@
+/*
+ * Design tokens. Every colour pair used for text or controls is checked for
+ * WCAG AA contrast by tests/tokens.test.ts: add the pair there when you add one.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Neutrals */
+  --color-bg: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-text: #18222d;
+  --color-text-muted: #4b5866;
+  --color-border: #d4dae1; /* decorative separators only */
+  --color-border-strong: #78848f; /* control outlines: 3:1 against bg and surface */
+
+  /* Interactive */
+  --color-accent: #0a5f85;
+  --color-accent-hover: #084c6b;
+  --color-on-accent: #ffffff;
+  --color-focus: #0a5f85;
+
+  /* Workflow node roles, the same meaning on every screen */
+  --color-trigger: #0a5f85;
+  --color-trigger-soft: #e3f0f6;
+  --color-condition: #855400;
+  --color-condition-soft: #f8eedc;
+  --color-reaction: #6b3fb0;
+  --color-reaction-soft: #efe9f9;
+
+  /* Status */
+  --color-success: #1d6b38;
+  --color-danger: #b02a22;
+  --color-danger-soft: #fbe9e7;
+
+  /* Type: system faces; mono is for data (key paths, payloads), not labels */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Major-third scale on a 16px base */
+  --text-sm: 0.8rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.563rem;
+  --text-2xl: 1.953rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 650;
+  --measure: 68ch;
+
+  /* Spacing on a 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Shape: controls are slightly rounded, workflow nodes more so */
+  --radius-control: 4px;
+  --radius-node: 10px;
+  --border-width: 1px;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+  --wire-width: 3px;
+
+  --sidebar-width: 15rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #11171e;
+    --color-surface: #19212a;
+    --color-text: #e4e9ee;
+    --color-text-muted: #a5b0bb;
+    --color-border: #2c3641;
+    --color-border-strong: #75828f;
+
+    --color-accent: #5ec0e4;
+    --color-accent-hover: #86d1ec;
+    --color-on-accent: #0b1a22;
+    --color-focus: #5ec0e4;
+
+    --color-trigger: #5ec0e4;
+    --color-trigger-soft: #13303d;
+    --color-condition: #e2b257;
+    --color-condition-soft: #352a14;
+    --color-reaction: #b89cf0;
+    --color-reaction-soft: #2a2140;
+
+    --color-success: #6fcf8f;
+    --color-danger: #f28b82;
+    --color-danger-soft: #3b1d1b;
+  }
+}
