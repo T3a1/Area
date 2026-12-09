@@ -1,0 +1,66 @@
+# Releases (ADR-0010): keeps one release PR open with the next version and CHANGELOG.md.
+# Merging that PR creates the vX.Y.Z tag and the GitHub Release.
+# Config: release-please-config.json and .release-please-manifest.json at the repository root.
+# Needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Update the release PR or publish the release
+    timeout-minutes: 10
+    # This file is forwarded to the Epitech repo too: never run it there.
+    if: github.repository == 'T3a1/Area'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write # labels on the release PR
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # GITHUB_TOKEN is enough while no CI check is required on main.
+          # Once checks are required, use a GitHub App token: a PR opened with
+          # GITHUB_TOKEN does not trigger other workflows (ADR-0010).
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  forward-tag:
+    name: Push the release tag to the Epitech repo
+    # A tag created with GITHUB_TOKEN does not trigger forward.yml, so push it here.
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      EPITECH_REPO: git@github.com:EpitechPGE3-2026/G-YEP-500-LIL-5-1-area-15.git
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Load the SSH key
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EPITECH_DEPLOY_KEY }}
+      - name: Push the tag
+        run: |
+          git fetch --tags origin
+          for attempt in 1 2 3 4; do
+            git push "$EPITECH_REPO" "refs/tags/$TAG" && exit 0
+            echo "Push $attempt failed"
+            sleep 60
+          done
+          exit 1
