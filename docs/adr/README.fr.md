@@ -25,6 +25,6 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0007](0007-orm-and-job-scheduling.fr.md) | ORM et planification des tâches | Accepté |
 | [0008](0008-workflow-format.fr.md) | Format de définition des workflows et modèle du moteur | Accepté |
 | [0009](0009-openapi-client-generator.fr.md) | Générateur de client OpenAPI pour le web et le mobile | Accepté |
-| [0010](0010-versioning-and-releases.fr.md) | Versions et releases | Proposé |
+| [0010](0010-versioning-and-releases.fr.md) | Versions et releases | Accepté |
 
 Prévus avant le MVP : déduplication des événements des hooks, stockage et chiffrement des jetons OAuth.
