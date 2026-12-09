@@ -18,6 +18,7 @@
   ],
   "packages": {
     ".": {
+      "release-as": "0.1.0",
       "extra-files": [
         { "type": "json", "path": "server/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "web/package.json", "jsonpath": "$.version" },
