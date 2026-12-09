@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed components
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      components: ${{ steps.filter.outputs.components }}
+    steps:
+      - name: List the components this PR touches
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')"
+          components="$(jq -Rnc '
+            [inputs] as $files
+            | ["server", "web", "mobile"]
+            | map(select(. as $c | any($files[];
+                startswith($c + "/") or . == ".github/workflows/ci.yml")))
+          ' <<<"$files")"
+          echo "components=$components" >>"$GITHUB_OUTPUT"
+          echo "Components to check: $components"
+
+  check:
+    name: ${{ matrix.component }}
+    needs: changes
+    if: needs.changes.outputs.components != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        component: ${{ fromJSON(needs.changes.outputs.components) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.component }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.component }}/package-lock.json
+
+      - run: npm ci
+
+      - name: Report missing scripts
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          for script in lint test build; do
+            if [ "$(npm pkg get "scripts.$script")" = "{}" ]; then
+              echo "::warning title=Missing script::$COMPONENT has no \"$script\" script: CI skips it."
+            fi
+          done
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Typecheck
+        run: npm run typecheck --if-present
+
+      - name: Test
+        run: npm run test --if-present
+
+      - name: Build
+        run: npm run build --if-present
+
+  result:
+    name: CI result
+    needs: [changes, check]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail if a job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac
