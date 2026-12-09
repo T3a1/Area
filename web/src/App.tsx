@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import { Suspense, type ComponentType } from 'react'
 import { AppShell } from './components/AppShell'
 import {
   HomePage,
@@ -28,7 +28,9 @@ function App() {
 
   return (
     <AppShell currentPath={path}>
-      <Page />
+      <Suspense fallback={null}>
+        <Page />
+      </Suspense>
     </AppShell>
   )
 }
