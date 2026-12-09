@@ -38,6 +38,13 @@ interface ProviderTokens {
   scopes: string[];
 }
 
+export class NotSubscribedError extends Error {
+  constructor(service: string) {
+    super(`The user is not subscribed to ${service}.`);
+    this.name = 'NotSubscribedError';
+  }
+}
+
 @Injectable()
 export class SubscriptionsService {
   constructor(
@@ -108,6 +115,24 @@ export class SubscriptionsService {
     await this.subscriptions.delete({ id: subscription.id });
   }
 
+  async accessToken(userId: string, service: string): Promise<string> {
+    const subscription = await this.subscriptions.findOneBy({
+      userId,
+      service,
+    });
+    const token =
+      subscription &&
+      (await this.tokens.findOneBy({ subscriptionId: subscription.id }));
+    if (!token) {
+      throw new NotSubscribedError(service);
+    }
+    return this.cipher.decrypt(token.accessTokenCiphertext, {
+      service,
+      userId,
+      kind: 'access',
+    });
+  }
+
   private provider(service: string): OauthProvider {
     const provider = findOauthProvider(service);
     if (!provider) throw new NotFoundException(`Unknown service ${service}.`);
@@ -176,11 +201,19 @@ export class SubscriptionsService {
     service: string,
     tokens: ProviderTokens,
   ): Promise<void> {
-    const accessTokenCiphertext = this.cipher.encrypt(tokens.accessToken);
+    const accessTokenCiphertext = this.cipher.encrypt(tokens.accessToken, {
+      service,
+      userId,
+      kind: 'access',
+    });
     const refreshTokenCiphertext =
       tokens.refreshToken === null
         ? null
-        : this.cipher.encrypt(tokens.refreshToken);
+        : this.cipher.encrypt(tokens.refreshToken, {
+            service,
+            userId,
+            kind: 'refresh',
+          });
 
     const subscription =
       (await this.subscriptions.findOneBy({ userId, service })) ??
