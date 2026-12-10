@@ -26,7 +26,9 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0008](0008-workflow-format.md) | Workflow definition format and engine model | Accepted |
 | [0009](0009-openapi-client-generator.md) | OpenAPI client generator for web and mobile | Accepted |
 | [0010](0010-versioning-and-releases.md) | Versioning and releases | Accepted |
-| [0011](0011-node-schema-format.md) | Node parameter and output schema format | Proposed |
+| [0011](0011-node-schema-format.md) | Node parameter and output schema format | Accepted |
+| [0012](0012-mobile-testing.md) | Mobile test tooling | Accepted |
+| [0013](0013-web-router.md) | Web client router | Accepted |
+| [0014](0014-token-encryption.md) | OAuth token storage and encryption | Accepted |
 
-
-Planned before MVP: hook event deduplication, OAuth token storage and encryption.
+Planned before MVP: hook event deduplication.

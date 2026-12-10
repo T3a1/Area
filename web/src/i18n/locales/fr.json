@@ -1,0 +1,103 @@
+{
+  "app": {
+    "documentTitle": "{{title}} · AREA",
+    "skipToContent": "Aller au contenu",
+    "homeLink": "Accueil AREA",
+    "mainNav": "Principale",
+    "logIn": "Se connecter",
+    "language": "Langue"
+  },
+  "nav": {
+    "home": "Accueil",
+    "services": "Services",
+    "workflows": "Workflows",
+    "runs": "Exécutions"
+  },
+  "placeholder": {
+    "builtIn": "Construit dans {{issue}}."
+  },
+  "pages": {
+    "home": {
+      "title": "Accueil",
+      "description": "Quand quelque chose se passe dans un service, AREA lance des réactions dans d'autres."
+    },
+    "login": {
+      "title": "Se connecter",
+      "description": "Connectez-vous avec votre e-mail ou Google."
+    },
+    "register": {
+      "title": "Créer un compte",
+      "description": "Inscrivez-vous avec votre e-mail ou Google."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Connectez les services que vos workflows peuvent utiliser, ou déconnectez-les."
+    },
+    "workflows": {
+      "title": "Workflows",
+      "description": "Vos workflows, et si chacun est activé."
+    },
+    "workflowBuilder": {
+      "title": "Nouveau workflow",
+      "description": "Choisissez un déclencheur, ajoutez une condition si besoin, puis choisissez les réactions."
+    },
+    "runs": {
+      "title": "Exécutions",
+      "description": "Chaque exécution d'un workflow, et ce qui s'est passé."
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Vérifiez l'adresse, ou revenez à la page d'accueil."
+    }
+  },
+  "builder": {
+    "kind": {
+      "trigger": "Déclencheur",
+      "reaction": "Réaction"
+    },
+    "catalogue": {
+      "title": "Ajouter une étape",
+      "loading": "Chargement des services…",
+      "error": "La liste des services n’a pas pu être chargée.",
+      "retry": "Réessayer",
+      "empty": "Le serveur ne propose encore aucun service.",
+      "triggers": "Déclencheurs",
+      "reactions": "Réactions",
+      "addTrigger": "Ajouter le déclencheur :",
+      "addReaction": "Ajouter la réaction :",
+      "triggerTaken": "Ce workflow a déjà un déclencheur. Retirez-le pour en choisir un autre."
+    },
+    "canvas": {
+      "title": "Workflow",
+      "empty": "Choisissez un déclencheur et au moins une réaction dans la liste.",
+      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l’étape sélectionnée."
+    },
+    "node": {
+      "label": "{{kind}} : {{description}} ({{service}})",
+      "remove": "Retirer {{description}}",
+      "removeShort": "Retirer"
+    },
+    "announce": {
+      "added": "Étape ajoutée ({{kind}}) : {{description}}.",
+      "removed": "Étape retirée : {{description}}."
+    },
+    "flow": {
+      "nodeDescription": "Appuyez sur Entrée ou Espace pour sélectionner cette étape, puis utilisez les flèches pour la déplacer. Suppr la retire, Échap annule.",
+      "edgeDescription": "Appuyez sur Entrée ou Espace pour sélectionner ce lien, puis Suppr pour le retirer ou Échap pour annuler.",
+      "moved": "Étape déplacée vers {{direction}}. Nouvelle position : x {{x}}, y {{y}}.",
+      "direction": {
+        "up": "le haut",
+        "down": "le bas",
+        "left": "la gauche",
+        "right": "la droite"
+      },
+      "controls": "Contrôles du canevas",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "fitView": "Ajuster le workflow à la vue",
+      "interactive": "Verrouiller ou déverrouiller le canevas",
+      "minimap": "Vue d’ensemble du workflow",
+      "handle": "Point de connexion"
+    }
+  }
+}

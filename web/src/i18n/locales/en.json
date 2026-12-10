@@ -1,0 +1,103 @@
+{
+  "app": {
+    "documentTitle": "{{title}} · AREA",
+    "skipToContent": "Skip to content",
+    "homeLink": "AREA home",
+    "mainNav": "Main",
+    "logIn": "Log in",
+    "language": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "workflows": "Workflows",
+    "runs": "Runs"
+  },
+  "placeholder": {
+    "builtIn": "Built in {{issue}}."
+  },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "description": "When something happens in one service, AREA runs reactions in others."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in with your email or Google."
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "Sign up with your email or Google."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Connect the services your workflows can use, or disconnect them."
+    },
+    "workflows": {
+      "title": "Workflows",
+      "description": "Your workflows, and whether each one is on."
+    },
+    "workflowBuilder": {
+      "title": "New workflow",
+      "description": "Pick a trigger, add a condition if you need one, then choose the reactions."
+    },
+    "runs": {
+      "title": "Runs",
+      "description": "Every time a workflow ran, and what happened."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "Check the address, or go back to the home page."
+    }
+  },
+  "builder": {
+    "kind": {
+      "trigger": "Trigger",
+      "reaction": "Reaction"
+    },
+    "catalogue": {
+      "title": "Add a step",
+      "loading": "Loading the services…",
+      "error": "The list of services could not be loaded.",
+      "retry": "Try again",
+      "empty": "The server offers no service yet.",
+      "triggers": "Triggers",
+      "reactions": "Reactions",
+      "addTrigger": "Add trigger:",
+      "addReaction": "Add reaction:",
+      "triggerTaken": "This workflow already has a trigger. Remove it to pick another one."
+    },
+    "canvas": {
+      "title": "Workflow",
+      "empty": "Pick a trigger and at least one reaction in the list.",
+      "help": "Tab to a step, press Enter to select it, then move it with the arrow keys (Shift for bigger steps). Delete removes the selected step."
+    },
+    "node": {
+      "label": "{{kind}}: {{description}} ({{service}})",
+      "remove": "Remove {{description}}",
+      "removeShort": "Remove"
+    },
+    "announce": {
+      "added": "{{kind}} added: {{description}}.",
+      "removed": "Removed: {{description}}."
+    },
+    "flow": {
+      "nodeDescription": "Press Enter or Space to select this step, then use the arrow keys to move it. Press Delete to remove it, Escape to cancel.",
+      "edgeDescription": "Press Enter or Space to select this link, then Delete to remove it or Escape to cancel.",
+      "moved": "Step moved {{direction}}. New position: x {{x}}, y {{y}}.",
+      "direction": {
+        "up": "up",
+        "down": "down",
+        "left": "left",
+        "right": "right"
+      },
+      "controls": "Canvas controls",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fitView": "Fit the workflow to the view",
+      "interactive": "Lock or unlock the canvas",
+      "minimap": "Workflow overview",
+      "handle": "Connection point"
+    }
+  }
+}
