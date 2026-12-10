@@ -1,0 +1,231 @@
+.builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.builder__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.builder__description {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.builder__layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .builder__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.builder__catalogue,
+.builder__workflow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.builder__catalogue h2,
+.builder__workflow h2 {
+  font-size: var(--text-lg);
+}
+
+.builder__help,
+.catalogue__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.builder__button {
+  align-self: start;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.builder__button:hover {
+  background: var(--color-accent-hover);
+}
+
+/* Catalogue */
+
+.catalogue__error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.catalogue__service {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.catalogue__service h3 {
+  font-size: var(--text-base);
+  text-transform: capitalize;
+}
+
+.catalogue__kind {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.catalogue__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalogue__entry {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.catalogue__entry:hover {
+  background: var(--color-bg);
+}
+
+.catalogue__entry[aria-disabled='true'] {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.catalogue__name {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Canvas */
+
+.builder-canvas {
+  height: min(36rem, 70svh);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-node);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.builder-canvas .react-flow {
+  --xy-background-color: var(--color-surface);
+  --xy-background-pattern-color: var(--color-border);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-bg);
+  --xy-controls-button-color: var(--color-text);
+  --xy-controls-button-color-hover: var(--color-text);
+  --xy-controls-button-border-color: var(--color-border-strong);
+  --xy-attribution-background-color: var(--color-surface);
+}
+
+.builder-canvas .react-flow__attribution a {
+  color: var(--color-text-muted);
+}
+
+/* Our node draws its own box: React Flow's default one only adds padding and a border. */
+.builder-canvas .react-flow__node-step {
+  border-radius: var(--radius-node);
+}
+
+.builder-canvas .react-flow__node-step:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 16rem;
+  padding: var(--space-3);
+  border: 2px solid var(--step-color);
+  border-radius: var(--radius-node);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.step--trigger {
+  --step-color: var(--color-trigger);
+  --step-soft: var(--color-trigger-soft);
+}
+
+.step--reaction {
+  --step-color: var(--color-reaction);
+  --step-soft: var(--color-reaction-soft);
+}
+
+.react-flow__node-step.selected .step {
+  background: var(--step-soft);
+  box-shadow: 0 0 0 2px var(--step-color);
+}
+
+.step__kind {
+  align-self: start;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--step-soft);
+  color: var(--step-color);
+  font-weight: var(--weight-bold);
+}
+
+.step__title {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.step__meta {
+  color: var(--color-text-muted);
+}
+
+.step__remove {
+  align-self: end;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font: inherit;
+  cursor: pointer;
+}
+
+.step__remove:hover {
+  background: var(--color-danger-soft);
+}

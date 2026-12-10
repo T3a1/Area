@@ -52,6 +52,9 @@ const pairs: [string, string, number][] = [
   ['color-text', 'color-condition-soft', TEXT],
   ['color-text', 'color-reaction-soft', TEXT],
   ['color-danger', 'color-danger-soft', TEXT],
+  // A selected builder step: its muted text sits on the soft role colour.
+  ['color-text-muted', 'color-trigger-soft', TEXT],
+  ['color-text-muted', 'color-reaction-soft', TEXT],
   ['color-trigger', 'color-surface', TEXT],
   ['color-condition', 'color-surface', TEXT],
   ['color-reaction', 'color-surface', TEXT],
