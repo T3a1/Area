@@ -28,6 +28,7 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0010](0010-versioning-and-releases.md) | Versioning and releases | Accepted |
 | [0011](0011-node-schema-format.md) | Node parameter and output schema format | Proposed |
 | [0012](0012-mobile-testing.md) | Mobile test tooling | Accepted |
+| [0013](0013-web-router.md) | Web client router | Proposed |
 
 
 Planned before MVP: hook event deduplication, OAuth token storage and encryption.
