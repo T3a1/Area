@@ -53,4 +53,18 @@ describe('about.json of the registered services', () => {
     expect(github?.actions[0].description).not.toBe('');
     expect(github?.reactions[0].description).not.toBe('');
   });
+
+  it('lists the REActions Gmail "send" and Discord "post_message"', () => {
+    expect(service('gmail')?.reactions.map((r) => r.name)).toEqual(['send']);
+    expect(service('discord')?.reactions.map((r) => r.name)).toEqual([
+      'post_message',
+    ]);
+  });
+
+  it('lists the Timer Action "every"', () => {
+    const timer = service('timer');
+
+    expect(timer?.actions.map((a) => a.name)).toEqual(['every']);
+    expect(timer?.reactions).toEqual([]);
+  });
 });
