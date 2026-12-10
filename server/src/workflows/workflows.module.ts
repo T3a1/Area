@@ -2,13 +2,17 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Workflow } from '../database/entities/index.js';
 import { WorkflowsController } from './workflows.controller.js';
+import { WorkflowValidator } from './workflow-validator.js';
 import { WorkflowsService } from './workflows.service.js';
 
-/** Workflow CRUD and enable/disable (M10a). Needs `DatabaseModule`. */
+/**
+ * Workflow CRUD, enable/disable (M10a) and save-time validation (M10b).
+ * Needs `DatabaseModule` and `NodesModule.forRoot()` (global).
+ */
 @Module({
   imports: [TypeOrmModule.forFeature([Workflow])],
   controllers: [WorkflowsController],
-  providers: [WorkflowsService],
+  providers: [WorkflowsService, WorkflowValidator],
   exports: [WorkflowsService],
 })
 export class WorkflowsModule {}

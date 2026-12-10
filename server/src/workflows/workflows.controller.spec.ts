@@ -7,12 +7,15 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { Workflow } from '../database/entities/index.js';
+import { NodesModule } from '../nodes/nodes.module.js';
+import { DEMO_NODES } from './testing/demo-nodes.js';
 import {
   TEST_USER_HEADER,
   demoDefinition,
   useTestUser,
 } from './testing/workflow-fixtures.js';
 import { WorkflowsController } from './workflows.controller.js';
+import { WorkflowValidator } from './workflow-validator.js';
 import { WorkflowsService } from './workflows.service.js';
 
 /** The repository methods the service uses, over an array. */
@@ -60,9 +63,11 @@ describe('/workflows', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
+      imports: [NodesModule.forRoot(DEMO_NODES)],
       controllers: [WorkflowsController],
       providers: [
         WorkflowsService,
+        WorkflowValidator,
         {
           provide: getRepositoryToken(Workflow),
           useValue: new InMemoryWorkflows(),
@@ -156,6 +161,69 @@ describe('/workflows', () => {
       .post('/workflows')
       .send({ name: 'Bug triage', definition: demoDefinition(), ...override })
       .expect(400);
+  });
+
+  it('answers 400 with the path of each DTO error', async () => {
+    const { body } = await as(alice)
+      .post('/workflows')
+      .send({
+        name: 'Bug triage',
+        definition: { ...demoDefinition(), trigger: { id: 'trigger' } },
+      })
+      .expect(400);
+    expect(body).toMatchObject({
+      statusCode: 400,
+      message: 'Invalid workflow',
+    });
+    expect(body.errors).toEqual(
+      expect.arrayContaining([
+        {
+          path: 'definition.trigger.service',
+          message: 'service must be a string',
+        },
+      ]),
+    );
+  });
+
+  it('answers 400 with the path of each save-time error', async () => {
+    const definition = demoDefinition();
+    definition.then[0].reaction = 'delete_message';
+    definition.then[0].params.content = '{{ trigger.body }}';
+    const { body } = await as(alice)
+      .post('/workflows')
+      .send({ name: 'Bug triage', definition })
+      .expect(400);
+    expect(body).toEqual({
+      statusCode: 400,
+      message: 'Invalid workflow',
+      errors: [
+        {
+          path: 'definition.then.0.reaction',
+          message: 'unknown REAction "delete_message" for service "discord"',
+        },
+      ],
+    });
+
+    await as(alice).get('/workflows').expect(200, []);
+  });
+
+  it('validates the definition on update and keeps the stored one', async () => {
+    const { id } = await createFor(alice);
+    const definition = demoDefinition();
+    definition.then[0].params.content = 'Bug {{ trigger.body }}';
+
+    const { body } = await as(alice)
+      .patch(`/workflows/${id}`)
+      .send({ definition })
+      .expect(400);
+    expect(body.errors).toEqual([
+      {
+        path: 'definition.then.0.params.content',
+        message: 'key path "trigger.body": "trigger" does not produce "body"',
+      },
+    ]);
+    const stored = await as(alice).get(`/workflows/${id}`).expect(200);
+    expect(stored.body.definition).toEqual(demoDefinition());
   });
 
   it('lists only the workflows of the current user', async () => {

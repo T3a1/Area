@@ -10,6 +10,8 @@ import type {
   CreateWorkflowDto,
   UpdateWorkflowDto,
 } from './dto/workflow.dto.js';
+import { invalidWorkflow } from './dto/workflow-error.dto.js';
+import { WorkflowValidator } from './workflow-validator.js';
 
 /**
  * Workflow storage. Every query is filtered by the owner: a workflow of
@@ -20,6 +22,7 @@ export class WorkflowsService {
   constructor(
     @InjectRepository(Workflow)
     private readonly workflows: Repository<Workflow>,
+    private readonly validator: WorkflowValidator,
   ) {}
 
   list(userId: string): Promise<Workflow[]> {
@@ -36,6 +39,7 @@ export class WorkflowsService {
   }
 
   create(userId: string, input: CreateWorkflowDto): Promise<Workflow> {
+    this.assertValid(input.definition);
     return this.workflows.save(
       this.workflows.create({
         userId,
@@ -51,6 +55,7 @@ export class WorkflowsService {
     id: string,
     input: UpdateWorkflowDto,
   ): Promise<Workflow> {
+    if (input.definition !== undefined) this.assertValid(input.definition);
     const workflow = await this.get(userId, id);
     if (input.name !== undefined) workflow.name = input.name;
     if (input.definition !== undefined) {
@@ -67,6 +72,16 @@ export class WorkflowsService {
     const workflow = await this.get(userId, id);
     workflow.enabled = enabled;
     return this.workflows.save(workflow);
+  }
+
+  /** Save-time validation (M10b): `400` with the path of every error. */
+  private assertValid(definition: WorkflowDefinitionDto): void {
+    const errors = this.validator.validate(definition);
+    if (errors.length > 0) {
+      throw invalidWorkflow(
+        errors.map((e) => ({ ...e, path: `definition.${e.path}` })),
+      );
+    }
   }
 
   async remove(userId: string, id: string): Promise<void> {

@@ -6,6 +6,8 @@ import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { DatabaseModule } from '../database/database.module.js';
 import { User, Workflow } from '../database/entities/index.js';
+import { NodesModule } from '../nodes/nodes.module.js';
+import { DEMO_NODES } from './testing/demo-nodes.js';
 import {
   TEST_USER_HEADER,
   demoDefinition,
@@ -48,7 +50,11 @@ describe('/workflows on PostgreSQL (e2e)', () => {
     await withAdmin(`CREATE DATABASE "${testDbName}"`);
     process.env.DATABASE_URL = withDatabase(baseUrl, testDbName);
     const module = await Test.createTestingModule({
-      imports: [DatabaseModule, WorkflowsModule],
+      imports: [
+        DatabaseModule,
+        NodesModule.forRoot(DEMO_NODES),
+        WorkflowsModule,
+      ],
     }).compile();
     app = module.createNestApplication();
     useTestUser(app);
