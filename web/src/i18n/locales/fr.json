@@ -1,0 +1,53 @@
+{
+  "app": {
+    "documentTitle": "{{title}} · AREA",
+    "skipToContent": "Aller au contenu",
+    "homeLink": "Accueil AREA",
+    "mainNav": "Principale",
+    "logIn": "Se connecter",
+    "language": "Langue"
+  },
+  "nav": {
+    "home": "Accueil",
+    "services": "Services",
+    "workflows": "Workflows",
+    "runs": "Exécutions"
+  },
+  "placeholder": {
+    "builtIn": "Construit dans {{issue}}."
+  },
+  "pages": {
+    "home": {
+      "title": "Accueil",
+      "description": "Quand quelque chose se passe dans un service, AREA lance des réactions dans d'autres."
+    },
+    "login": {
+      "title": "Se connecter",
+      "description": "Connectez-vous avec votre e-mail ou Google."
+    },
+    "register": {
+      "title": "Créer un compte",
+      "description": "Inscrivez-vous avec votre e-mail ou Google."
+    },
+    "services": {
+      "title": "Services",
+      "description": "Connectez les services que vos workflows peuvent utiliser, ou déconnectez-les."
+    },
+    "workflows": {
+      "title": "Workflows",
+      "description": "Vos workflows, et si chacun est activé."
+    },
+    "workflowBuilder": {
+      "title": "Nouveau workflow",
+      "description": "Choisissez un déclencheur, ajoutez une condition si besoin, puis choisissez les réactions."
+    },
+    "runs": {
+      "title": "Exécutions",
+      "description": "Chaque exécution d'un workflow, et ce qui s'est passé."
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Vérifiez l'adresse, ou revenez à la page d'accueil."
+    }
+  }
+}

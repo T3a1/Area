@@ -1,0 +1,28 @@
+.language-switch {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+}
+
+.language-switch__option {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.language-switch__option:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.language-switch__option[aria-pressed='true'] {
+  border-color: var(--color-trigger);
+  background: var(--color-trigger-soft);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
