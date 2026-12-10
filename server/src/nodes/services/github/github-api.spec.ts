@@ -98,10 +98,18 @@ describe('assertRepo', () => {
     expect(assertRepo('T3a1/Area')).toBe('T3a1/Area');
   });
 
-  it.each(['', 'owner', 'a/b/c', '../etc/passwd', 'a/b?x=1', 42, undefined])(
-    'rejects %j',
-    (value) => {
-      expect(() => assertRepo(value)).toThrow('owner/name');
-    },
-  );
+  it.each([
+    '',
+    'owner',
+    'a/b/c',
+    '../etc/passwd',
+    '../user',
+    'owner/..',
+    './x',
+    'a/b?x=1',
+    42,
+    undefined,
+  ])('rejects %j', (value) => {
+    expect(() => assertRepo(value)).toThrow('owner/name');
+  });
 });

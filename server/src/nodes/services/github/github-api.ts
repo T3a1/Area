@@ -18,7 +18,11 @@ export class GithubApiError extends Error {
 }
 
 export function assertRepo(repo: unknown): string {
-  if (typeof repo !== 'string' || !REPO.test(repo)) {
+  if (
+    typeof repo !== 'string' ||
+    !REPO.test(repo) ||
+    repo.split('/').some((part) => part === '.' || part === '..')
+  ) {
     throw new GithubApiError(400, 'repo must look like "owner/name"');
   }
   return repo;
