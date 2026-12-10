@@ -1,12 +1,28 @@
+import { Global, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { SubscriptionsService } from '../oauth/subscriptions.service.js';
 import { NodeRegistry } from './node-registry.service.js';
+import { NODE_CLASSES } from './nodes.list.js';
 import { NodesModule } from './nodes.module.js';
+import { SERVICE_PROVIDERS } from './services/service-providers.js';
 import { EchoReaction } from './testing/echo.reaction.js';
+
+@Global()
+@Module({
+  providers: [{ provide: SubscriptionsService, useValue: {} }],
+  exports: [SubscriptionsService],
+})
+class FakeOauthModule {}
 
 describe('NodesModule', () => {
   it('starts with the nodes of nodes.list.ts', async () => {
     const module = await Test.createTestingModule({
-      imports: [NodesModule.forRoot()],
+      imports: [
+        NodesModule.forRoot(NODE_CLASSES, {
+          imports: [FakeOauthModule],
+          providers: SERVICE_PROVIDERS,
+        }),
+      ],
     }).compile();
 
     expect(module.get(NodeRegistry)).toBeInstanceOf(NodeRegistry);
