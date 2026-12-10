@@ -1,0 +1,15 @@
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.placeholder__description {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.placeholder__issue {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
