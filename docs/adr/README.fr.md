@@ -27,5 +27,6 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0009](0009-openapi-client-generator.fr.md) | Générateur de client OpenAPI pour le web et le mobile | Accepté |
 | [0010](0010-versioning-and-releases.fr.md) | Versions et releases | Accepté |
 | [0011](0011-node-schema-format.fr.md) | Format des schémas de paramètres et de sortie des nœuds | Proposé |
+| [0012](0012-mobile-testing.fr.md) | Outils de test du mobile | Accepté |
 
 Prévus avant le MVP : déduplication des événements des hooks, stockage et chiffrement des jetons OAuth.
