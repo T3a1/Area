@@ -1,7 +1,10 @@
 import type { Type } from '@nestjs/common';
 import type { AreaNode } from './node.types.js';
+import { DiscordPostMessageReaction } from './services/discord/post-message.reaction.js';
 import { GithubCommentReaction } from './services/github/comment.reaction.js';
 import { GithubNewIssueAction } from './services/github/new-issue.action.js';
+import { GmailSendReaction } from './services/gmail/send.reaction.js';
+import { TimerEveryAction } from './services/timer/every.action.js';
 
 /**
  * Every Action and REAction of the server. This is the only place a node is
@@ -10,4 +13,7 @@ import { GithubNewIssueAction } from './services/github/new-issue.action.js';
 export const NODE_CLASSES: Type<AreaNode>[] = [
   GithubNewIssueAction,
   GithubCommentReaction,
+  GmailSendReaction,
+  DiscordPostMessageReaction,
+  TimerEveryAction,
 ];
