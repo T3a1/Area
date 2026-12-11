@@ -8,6 +8,8 @@ import type {
   StepDefinition,
   WorkflowDefinition,
 } from '../workflows/workflow-validator.js';
+import { evaluateCondition, type Condition } from './condition.js';
+import { resolveParams, type Outputs } from './key-path-resolver.js';
 import type { StepRecord } from './run-step.js';
 
 /** The event that starts a run. */
@@ -17,9 +19,6 @@ export interface TriggerEvent {
   /** The trigger output, read by `{{ trigger.… }}`. */
   payload: Record<string, unknown>;
 }
-
-/** Outputs of the nodes run so far, by id (`trigger`, then step ids). */
-type Outputs = Record<string, unknown>;
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -63,7 +62,7 @@ export class WorkflowEngine {
       throw new NotFoundException(`Workflow ${workflowId} not found`);
     }
     const definition = workflow.definition as unknown as WorkflowDefinition;
-    const outputs: Outputs = { trigger: trigger.payload };
+    const outputs: Record<string, unknown> = { trigger: trigger.payload };
     const branch = this.chooseBranch(definition, outputs);
     const steps = definition[branch] ?? [];
     const context: NodeContext = { userId: workflow.userId };
@@ -123,7 +122,8 @@ export class WorkflowEngine {
       if (!node) {
         throw new Error(`Unknown reaction ${step.service}.${step.reaction}`);
       }
-      const params = this.resolveParams(step.params, outputs);
+      // A key path that reads nothing fails the step (ADR-0008).
+      const params = resolveParams(step.params, outputs);
       record.output = (await node.execute(params, context)) ?? null;
     } catch (error) {
       record.status = 'failed';
@@ -133,25 +133,12 @@ export class WorkflowEngine {
     return record;
   }
 
-  /**
-   * Branch taken after the condition. Always `then` for now: the condition
-   * evaluator comes with M11b (#70).
-   */
+  /** `then` if there is no condition or it holds, `else` otherwise. */
   private chooseBranch(
-    _definition: WorkflowDefinition,
-    _outputs: Outputs,
+    definition: WorkflowDefinition,
+    outputs: Outputs,
   ): RunBranch {
-    return 'then';
-  }
-
-  /**
-   * Params with their `{{ … }}` key paths replaced by values from `outputs`.
-   * Returned as they are for now: substitution comes with M11b (#70).
-   */
-  private resolveParams(
-    params: Record<string, unknown>,
-    _outputs: Outputs,
-  ): Record<string, unknown> {
-    return params;
+    const condition = (definition.condition ?? null) as Condition;
+    return evaluateCondition(condition, outputs) ? 'then' : 'else';
   }
 }

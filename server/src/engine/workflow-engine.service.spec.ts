@@ -65,8 +65,19 @@ class FakeRepository<T extends { id: string }> {
   }
 }
 
-function step(id: string, reaction = 'ok') {
-  return { id, service: 'test', reaction, params: { step: id } };
+interface TestStep {
+  id: string;
+  service: string;
+  reaction: string;
+  params: Record<string, unknown>;
+}
+
+function step(
+  id: string,
+  reaction = 'ok',
+  params: Record<string, unknown> = {},
+): TestStep {
+  return { id, service: 'test', reaction, params: { step: id, ...params } };
 }
 
 describe('WorkflowEngine', () => {
@@ -100,7 +111,8 @@ describe('WorkflowEngine', () => {
   });
 
   async function saveWorkflow(
-    then: ReturnType<typeof step>[],
+    then: TestStep[],
+    options: { condition?: unknown; else?: TestStep[] } = {},
   ): Promise<Workflow> {
     return workflows.save({
       id: randomUUID(),
@@ -115,9 +127,9 @@ describe('WorkflowEngine', () => {
           action: 'tick',
           params: {},
         },
-        condition: null,
+        condition: options.condition ?? null,
         then,
-        else: [],
+        else: options.else ?? [],
       },
     } as unknown as Workflow);
   }
@@ -251,5 +263,131 @@ describe('WorkflowEngine', () => {
       engine.run(randomUUID(), { payload: {} }),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(runs.rows.size).toBe(0);
+  });
+
+  describe('condition', () => {
+    const critical = {
+      any: [
+        {
+          left: '{{ trigger.title }}',
+          operator: 'contains',
+          right: 'critical',
+        },
+        {
+          left: '{{ trigger.labels }}',
+          operator: 'contains',
+          right: 'critical',
+        },
+      ],
+    };
+
+    it('runs the then branch when the condition holds', async () => {
+      const workflow = await saveWorkflow([step('a'), step('b')], {
+        condition: critical,
+        else: [step('z')],
+      });
+
+      const run = await engine.run(workflow.id, {
+        payload: { title: 'Crash', labels: ['critical'] },
+      });
+
+      expect(calls.map((c) => c.step)).toEqual(['a', 'b']);
+      expect(run).toMatchObject({ status: 'succeeded', branch: 'then' });
+    });
+
+    it('runs the else branch when the condition is false', async () => {
+      const workflow = await saveWorkflow([step('a')], {
+        condition: critical,
+        else: [step('y'), step('z')],
+      });
+
+      const run = await engine.run(workflow.id, {
+        payload: { title: 'Typo', labels: ['docs'] },
+      });
+
+      expect(calls.map((c) => c.step)).toEqual(['y', 'z']);
+      expect(run).toMatchObject({ status: 'succeeded', branch: 'else' });
+      expect(stepsOf(run).map((s) => s.id)).toEqual(['y', 'z']);
+    });
+
+    it('calls no reaction when the condition is false and else is empty', async () => {
+      const workflow = await saveWorkflow([step('a')], {
+        condition: { left: '{{ trigger.count }}', operator: 'gt', right: 10 },
+      });
+
+      const run = await engine.run(workflow.id, { payload: { count: 3 } });
+
+      expect(calls).toEqual([]);
+      expect(run).toMatchObject({
+        status: 'succeeded',
+        branch: 'else',
+        steps: [],
+        error: null,
+      });
+      expect(run.finishedAt).toBeInstanceOf(Date);
+    });
+
+    it('takes else when the condition reads a missing field', async () => {
+      const workflow = await saveWorkflow([step('a')], {
+        condition: {
+          left: '{{ trigger.labels }}',
+          operator: 'contains',
+          right: 'x',
+        },
+      });
+
+      const run = await engine.run(workflow.id, { payload: {} });
+
+      expect(calls).toEqual([]);
+      expect(run).toMatchObject({ status: 'succeeded', branch: 'else' });
+    });
+  });
+
+  describe('key paths', () => {
+    it('passes trigger values and earlier outputs to reactions', async () => {
+      const workflow = await saveWorkflow([
+        step('alert', 'ok', {
+          content: 'Bug #{{ trigger.number }}: {{ trigger.title }}',
+          issue: '{{ trigger.number }}',
+          labels: ['{{ trigger.labels.0 }}'],
+        }),
+        step('ack', 'ok', { body: 'After {{ alert.done }}' }),
+      ]);
+
+      await engine.run(workflow.id, {
+        payload: { number: 7, title: 'Crash', labels: ['bug'] },
+      });
+
+      expect(calls.map((c) => c.params)).toEqual([
+        {
+          step: 'alert',
+          content: 'Bug #7: Crash',
+          issue: 7,
+          labels: ['bug'],
+        },
+        { step: 'ack', body: 'After alert' },
+      ]);
+    });
+
+    it('fails the step whose key path reads nothing', async () => {
+      const workflow = await saveWorkflow([
+        step('a'),
+        step('b', 'ok', { content: '{{ trigger.missing }}' }),
+        step('c'),
+      ]);
+
+      const run = await engine.run(workflow.id, { payload: {} });
+
+      expect(calls.map((c) => c.step)).toEqual(['a']);
+      expect(run.status).toBe('failed');
+      expect(run.error).toBe(
+        'Step b failed: Key path {{ trigger.missing }} resolves to nothing',
+      );
+      expect(stepsOf(run).map((s) => [s.id, s.status])).toEqual([
+        ['a', 'succeeded'],
+        ['b', 'failed'],
+        ['c', 'skipped'],
+      ]);
+    });
   });
 });
