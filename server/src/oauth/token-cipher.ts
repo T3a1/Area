@@ -1,21 +1,19 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+export type TokenKind = 'access' | 'refresh';
 
-export abstract class TokenCipher {
-  abstract encrypt(plaintext: string): string;
-  abstract decrypt(ciphertext: string): string;
+export interface TokenContext {
+  service: string;
+  userId: string;
+  kind: TokenKind;
 }
 
-@Injectable()
-export class UnavailableTokenCipher extends TokenCipher {
-  encrypt(): never {
-    throw new ServiceUnavailableException(
-      'Token encryption is not available yet.',
-    );
-  }
+export abstract class TokenCipher {
+  abstract encrypt(plaintext: string, context: TokenContext): string;
+  abstract decrypt(ciphertext: string, context: TokenContext): string;
+}
 
-  decrypt(): never {
-    throw new ServiceUnavailableException(
-      'Token encryption is not available yet.',
-    );
+export class TokenDecryptionError extends Error {
+  constructor() {
+    super('The stored token cannot be decrypted.');
+    this.name = 'TokenDecryptionError';
   }
 }

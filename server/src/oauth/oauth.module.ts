@@ -5,7 +5,8 @@ import { OauthCallbackController } from './oauth-callback.controller.js';
 import { OauthConfig } from './oauth-config.js';
 import { SubscriptionsController } from './subscriptions.controller.js';
 import { SubscriptionsService } from './subscriptions.service.js';
-import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
+import { AesGcmTokenCipher } from './aes-gcm-token-cipher.js';
+import { TokenCipher } from './token-cipher.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Subscription, Token])],
@@ -13,7 +14,7 @@ import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
   providers: [
     OauthConfig,
     SubscriptionsService,
-    { provide: TokenCipher, useClass: UnavailableTokenCipher },
+    { provide: TokenCipher, useClass: AesGcmTokenCipher },
   ],
   exports: [SubscriptionsService, TokenCipher],
 })

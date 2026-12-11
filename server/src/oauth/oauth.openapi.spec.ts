@@ -6,7 +6,8 @@ import { OauthCallbackController } from './oauth-callback.controller.js';
 import { OauthConfig } from './oauth-config.js';
 import { SubscriptionsController } from './subscriptions.controller.js';
 import { SubscriptionsService } from './subscriptions.service.js';
-import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
+import { AesGcmTokenCipher } from './aes-gcm-token-cipher.js';
+import { TokenCipher } from './token-cipher.js';
 
 describe('subscriptions in the OpenAPI description', () => {
   it('describes every endpoint and its bodies', async () => {
@@ -15,7 +16,7 @@ describe('subscriptions in the OpenAPI description', () => {
       providers: [
         OauthConfig,
         SubscriptionsService,
-        { provide: TokenCipher, useClass: UnavailableTokenCipher },
+        { provide: TokenCipher, useClass: AesGcmTokenCipher },
         { provide: getRepositoryToken(Subscription), useValue: {} },
         { provide: getRepositoryToken(Token), useValue: {} },
       ],

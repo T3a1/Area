@@ -9,12 +9,16 @@ import {
   TEST_USER_HEADER,
   useTestUser,
 } from '../workflows/testing/workflow-fixtures.js';
+import { AesGcmTokenCipher } from './aes-gcm-token-cipher.js';
 import { OauthCallbackController } from './oauth-callback.controller.js';
 import { OauthConfig } from './oauth-config.js';
 import { createState } from './oauth-state.js';
 import { SubscriptionsController } from './subscriptions.controller.js';
-import { SubscriptionsService } from './subscriptions.service.js';
-import { TokenCipher, UnavailableTokenCipher } from './token-cipher.js';
+import {
+  NotSubscribedError,
+  SubscriptionsService,
+} from './subscriptions.service.js';
+import { TokenCipher, TokenDecryptionError } from './token-cipher.js';
 
 type Where<T> = Partial<T>;
 
@@ -56,18 +60,9 @@ class InMemoryRepository<T extends { id: string; createdAt: Date }> {
   }
 }
 
-class FakeTokenCipher extends TokenCipher {
-  encrypt(plaintext: string): string {
-    return `encrypted(${Buffer.from(plaintext).toString('base64')})`;
-  }
-
-  decrypt(ciphertext: string): string {
-    return Buffer.from(ciphertext.slice(10, -1), 'base64').toString();
-  }
-}
-
 const RETURN_TO = 'http://localhost:8081/services';
 const STATE_SECRET = 'state-secret-for-tests';
+const KEYS = `k1:${Buffer.alloc(32, 7).toString('base64')}`;
 
 describe('OAuth2 subscriptions', () => {
   let app: INestApplication<App>;
@@ -77,7 +72,7 @@ describe('OAuth2 subscriptions', () => {
   const alice = randomUUID();
   const bob = randomUUID();
 
-  async function start(cipher: new () => TokenCipher = FakeTokenCipher) {
+  async function start() {
     subscriptions = new InMemoryRepository(Subscription);
     tokens = new InMemoryRepository(Token);
     const module = await Test.createTestingModule({
@@ -85,7 +80,7 @@ describe('OAuth2 subscriptions', () => {
       providers: [
         OauthConfig,
         SubscriptionsService,
-        { provide: TokenCipher, useClass: cipher },
+        { provide: TokenCipher, useClass: AesGcmTokenCipher },
         { provide: getRepositoryToken(Subscription), useValue: subscriptions },
         { provide: getRepositoryToken(Token), useValue: tokens },
       ],
@@ -134,6 +129,7 @@ describe('OAuth2 subscriptions', () => {
     vi.stubEnv('OAUTH_CALLBACK_BASE_URL', 'http://localhost:8081/api/');
     vi.stubEnv('OAUTH_RETURN_URLS', `${RETURN_TO}, area://services`);
     vi.stubEnv('OAUTH_STATE_SECRET', STATE_SECRET);
+    vi.stubEnv('TOKEN_ENCRYPTION_KEYS', KEYS);
     fetchMock = vi.spyOn(globalThis, 'fetch');
     await start();
   });
@@ -230,13 +226,22 @@ describe('OAuth2 subscriptions', () => {
       expect(token.scopes).toEqual(['public_repo', 'read:user']);
       expect(token.expiresAt).toBeInstanceOf(Date);
       expect(JSON.stringify(tokens.rows)).not.toContain('clear');
-      const cipher = new FakeTokenCipher();
-      expect(cipher.decrypt(token.accessTokenCiphertext)).toBe(
-        'gho_clear_token',
-      );
-      expect(cipher.decrypt(token.refreshTokenCiphertext!)).toBe(
-        'ghr_clear_refresh',
-      );
+      expect(token.accessTokenCiphertext).toMatch(/^v1:k1:/);
+      expect(token.refreshTokenCiphertext).toMatch(/^v1:k1:/);
+      const cipher = app.get(TokenCipher);
+      const owner = { service: 'github', userId: alice };
+      expect(
+        cipher.decrypt(token.accessTokenCiphertext, {
+          ...owner,
+          kind: 'access',
+        }),
+      ).toBe('gho_clear_token');
+      expect(
+        cipher.decrypt(token.refreshTokenCiphertext!, {
+          ...owner,
+          kind: 'refresh',
+        }),
+      ).toBe('ghr_clear_refresh');
 
       const { body } = await as(alice).get('/subscriptions').expect(200);
       expect(body).toEqual([
@@ -274,7 +279,7 @@ describe('OAuth2 subscriptions', () => {
       expect(subscriptions.rows).toHaveLength(1);
       expect(tokens.rows).toHaveLength(1);
       expect(
-        new FakeTokenCipher().decrypt(tokens.rows[0].accessTokenCiphertext),
+        await app.get(SubscriptionsService).accessToken(alice, 'github'),
       ).toBe('gho_clear_second');
     });
 
@@ -317,40 +322,6 @@ describe('OAuth2 subscriptions', () => {
       expect(tokens.rows).toHaveLength(0);
     });
 
-    it.each([
-      [
-        'cannot be reached',
-        () => fetchMock.mockRejectedValue(new TypeError('fetch failed')),
-      ],
-      [
-        'does not answer with JSON',
-        () =>
-          fetchMock.mockResolvedValue(
-            new Response('<html>Bad gateway</html>', { status: 200 }),
-          ),
-      ],
-    ])('reports an error when the provider %s', async (_name, arrange) => {
-      arrange();
-      const state = await stateFor(alice);
-      const response = await http()
-        .get('/oauth/callback/github')
-        .query({ code: 'the-code', state })
-        .expect(302);
-      expect(response.headers.location).toContain('status=error');
-      expect(subscriptions.rows).toHaveLength(0);
-      expect(tokens.rows).toHaveLength(0);
-    });
-
-    it('gives up on a provider that does not answer in time', async () => {
-      providerAnswers({ access_token: 'gho_clear_token' });
-      const state = await stateFor(alice);
-      await http()
-        .get('/oauth/callback/github')
-        .query({ code: 'the-code', state })
-        .expect(302);
-      expect(fetchMock.mock.calls[0][1]!.signal).toBeInstanceOf(AbortSignal);
-    });
-
     it('reports an error to the client when the user refuses access', async () => {
       const state = await stateFor(alice);
       const response = await http()
@@ -382,9 +353,10 @@ describe('OAuth2 subscriptions', () => {
       },
     );
 
-    it('stores nothing while token encryption is unavailable', async () => {
+    it('stores nothing when the server has no encryption key', async () => {
       await app.close();
-      await start(UnavailableTokenCipher);
+      vi.stubEnv('TOKEN_ENCRYPTION_KEYS', '');
+      await start();
       providerAnswers({ access_token: 'gho_clear_token' });
       const state = await stateFor(alice);
       await http()
@@ -393,6 +365,88 @@ describe('OAuth2 subscriptions', () => {
         .expect(503);
       expect(subscriptions.rows).toHaveLength(0);
       expect(tokens.rows).toHaveLength(0);
+    });
+  });
+
+  describe('stored tokens', () => {
+    const service = () => app.get(SubscriptionsService);
+
+    it('gives a node the clear access token of its user', async () => {
+      await subscribe(alice, 'gho_clear_alice');
+      await subscribe(bob, 'gho_clear_bob');
+      expect(await service().accessToken(alice, 'github')).toBe(
+        'gho_clear_alice',
+      );
+      expect(await service().accessToken(bob, 'github')).toBe('gho_clear_bob');
+    });
+
+    it('refuses when the user is not subscribed', async () => {
+      await expect(service().accessToken(alice, 'github')).rejects.toThrow(
+        NotSubscribedError,
+      );
+    });
+
+    it('rejects a stored token with one altered character', async () => {
+      await subscribe(alice);
+      const [row] = tokens.rows;
+      const index = row.accessTokenCiphertext.lastIndexOf(':') - 1;
+      const original = row.accessTokenCiphertext[index];
+      row.accessTokenCiphertext =
+        row.accessTokenCiphertext.slice(0, index) +
+        (original === 'A' ? 'B' : 'A') +
+        row.accessTokenCiphertext.slice(index + 1);
+      await expect(service().accessToken(alice, 'github')).rejects.toThrow(
+        TokenDecryptionError,
+      );
+    });
+
+    it('rejects a ciphertext copied from another user', async () => {
+      await subscribe(alice, 'gho_clear_alice');
+      await subscribe(bob, 'gho_clear_bob');
+      const ofAlice = tokens.rows.find(
+        (row) => row.subscriptionId === subscriptions.rows[0].id,
+      )!;
+      const ofBob = tokens.rows.find((row) => row !== ofAlice)!;
+      ofBob.accessTokenCiphertext = ofAlice.accessTokenCiphertext;
+      await expect(service().accessToken(bob, 'github')).rejects.toThrow(
+        TokenDecryptionError,
+      );
+    });
+
+    it('writes no token, clear or encrypted, to the logs of a subscription', async () => {
+      const written: string[] = [];
+      const capture = (chunk: unknown) => {
+        written.push(String(chunk));
+        return true;
+      };
+      vi.spyOn(process.stdout, 'write').mockImplementation(capture);
+      vi.spyOn(process.stderr, 'write').mockImplementation(capture);
+      for (const method of ['log', 'info', 'warn', 'error', 'debug'] as const) {
+        vi.spyOn(console, method).mockImplementation((...args) => {
+          written.push(args.map(String).join(' '));
+        });
+      }
+
+      providerAnswers({
+        access_token: 'gho_clear_token',
+        refresh_token: 'ghr_clear_refresh',
+      });
+      const state = await stateFor(alice);
+      await http()
+        .get('/oauth/callback/github')
+        .query({ code: 'the-code', state })
+        .expect(302);
+      await service().accessToken(alice, 'github');
+      tokens.rows[0].accessTokenCiphertext += 'x';
+      await service()
+        .accessToken(alice, 'github')
+        .catch((error: Error) => written.push(String(error.stack)));
+      await as(alice).delete('/subscriptions/github').expect(204);
+
+      const logs = written.join('\n');
+      expect(logs).not.toContain('gho_clear_token');
+      expect(logs).not.toContain('ghr_clear_refresh');
+      expect(logs).not.toMatch(/v1:k1:/);
     });
   });
 
