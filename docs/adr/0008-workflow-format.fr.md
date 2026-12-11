@@ -67,6 +67,7 @@ Preuves : le spike de persistance stockait des workflows de 2 à 7 nœuds sous f
 - Autorisés dans les valeurs texte de `params` et dans `left`/`right` d'une comparaison.
 - Portée : une étape peut référencer `trigger` et les étapes **qui la précèdent dans la même liste**. Une étape de `then` ne peut pas lire une étape de `else`, et inversement.
 - Substitution : si la chaîne entière est un seul placeholder, la valeur garde son type JSON (nombre, tableau, objet) ; sinon elle est convertie en texte dans la chaîne.
+- Dans une condition, un key path qui ne se résout pas ne fait pas échouer l'exécution : sa comparaison est fausse (`exists` indique si la valeur est présente). `gt` et `lt` comparent des nombres ; une chaîne contenant un nombre (`"42"`) compte comme tel, toute autre valeur rend la comparaison fausse.
 
 ### Validation à l'enregistrement (M10)
 Rejet en `400` avec le chemin JSON de chaque erreur :

@@ -30,5 +30,4 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0012](0012-mobile-testing.md) | Mobile test tooling | Accepted |
 | [0013](0013-web-router.md) | Web client router | Accepted |
 | [0014](0014-token-encryption.md) | OAuth token storage and encryption | Accepted |
-
-Planned before MVP: hook event deduplication.
+| [0015](0015-hook-polling-and-deduplication.md) | Hook polling and event deduplication | Proposed |

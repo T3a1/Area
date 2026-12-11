@@ -67,6 +67,7 @@ Evidence: the persistence spike stored 2 to 7 node workflows as a flat list of t
 - Allowed in string values of `params` and in `left`/`right` of a comparison.
 - Scope: a step can reference `trigger` and the steps **before it in the same list**. A `then` step cannot read an `else` step, and the reverse is also forbidden.
 - Substitution: if the whole string is one placeholder, the value keeps its JSON type (number, array, object); otherwise it is converted to text inside the string.
+- In a condition, a key path that resolves to nothing does not fail the run: its comparison is false (`exists` tells whether the value is there). `gt` and `lt` compare numbers; a string holding a number (`"42"`) counts as one, anything else makes the comparison false.
 
 ### Save-time validation (M10)
 Rejected with `400` and the JSON path of each error:
