@@ -31,3 +31,4 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0013](0013-web-router.md) | Web client router | Accepted |
 | [0014](0014-token-encryption.md) | OAuth token storage and encryption | Accepted |
 | [0015](0015-hook-polling-and-deduplication.md) | Hook polling and event deduplication | Proposed |
+| [0016](0016-local-auth.md) | Local authentication: password hashing, confirmation mail, session | Proposed |
