@@ -1,7 +1,12 @@
 import { useState } from 'react';
-import { Button, KeyboardAvoidingView, StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { AppButton } from '../components/AppButton';
+import { AppTextInput } from '../components/AppTextInput';
+import { ErrorMessage } from '../components/ErrorMessage';
+import { Screen } from '../components/Screen';
 import { normalizeServerAddress, saveServerAddress } from '../config/serverAddress';
 import { strings } from '../i18n';
+import { colors, fontSize, fontWeight } from '../theme';
 
 type Props = {
   initialAddress?: string;
@@ -36,16 +41,14 @@ export function ServerAddressScreen({ initialAddress = '', onSaved }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior="padding">
+    <Screen style={styles.centered}>
       <Text style={styles.title} accessibilityRole="header">
         {strings.serverAddressTitle}
       </Text>
       <Text style={styles.hint}>{strings.serverAddressHint}</Text>
-      <TextInput
-        style={styles.input}
-        accessibilityLabel={strings.serverAddressLabel}
+      <AppTextInput
+        label={strings.serverAddressLabel}
         placeholder="https://"
-        placeholderTextColor="#767676"
         value={value}
         onChangeText={setValue}
         onSubmitEditing={save}
@@ -54,30 +57,14 @@ export function ServerAddressScreen({ initialAddress = '', onSaved }: Props) {
         keyboardType="url"
         returnKeyType="done"
       />
-      {error !== null && (
-        <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {error}
-        </Text>
-      )}
-      <Button title={strings.save} onPress={save} disabled={saving} />
-    </KeyboardAvoidingView>
+      {error !== null && <ErrorMessage>{error}</ErrorMessage>}
+      <AppButton title={strings.save} onPress={save} loading={saving} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  // Explicit colors: the app is light-only, but Android dark mode would otherwise
-  // give the input white text on our white background.
-  container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: '#FFFFFF' },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#111111' },
-  hint: { fontSize: 16, color: '#111111' },
-  input: {
-    borderWidth: 1,
-    borderColor: '#767676',
-    borderRadius: 4,
-    padding: 12,
-    fontSize: 16,
-    color: '#111111',
-    backgroundColor: '#FFFFFF',
-  },
-  error: { color: '#B00020', fontSize: 16 },
+  centered: { justifyContent: 'center' },
+  title: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+  hint: { fontSize: fontSize.m, color: colors.text },
 });

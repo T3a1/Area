@@ -2,7 +2,7 @@
 export const en = {
   serverAddressTitle: 'Server address',
   serverAddressHint: 'The address of your AREA server, for example https://area.example.com',
-  serverAddressLabel: 'Server address',
+  serverAddressLabel: 'URL',
   serverAddressInvalid: 'Enter an address that starts with http:// or https://',
   serverAddressSaveFailed: 'The address could not be saved. Try again.',
   save: 'Save',
