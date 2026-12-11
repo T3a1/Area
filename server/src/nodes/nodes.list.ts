@@ -1,8 +1,13 @@
 import type { Type } from '@nestjs/common';
 import type { AreaNode } from './node.types.js';
+import { GithubCommentReaction } from './services/github/comment.reaction.js';
+import { GithubNewIssueAction } from './services/github/new-issue.action.js';
 
 /**
  * Every Action and REAction of the server. This is the only place a node is
  * registered: add the class here (see README.md). No code is loaded at runtime.
  */
-export const NODE_CLASSES: Type<AreaNode>[] = [];
+export const NODE_CLASSES: Type<AreaNode>[] = [
+  GithubNewIssueAction,
+  GithubCommentReaction,
+];
