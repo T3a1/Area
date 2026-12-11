@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/T3a1/Area/compare/v0.1.0...v0.2.0) (2026-12-11)
+
+
+### Features
+
+* **mobile:** server address screen with validation and storage ([#86](https://github.com/T3a1/Area/issues/86)) ([#165](https://github.com/T3a1/Area/issues/165)) ([1aa27cb](https://github.com/T3a1/Area/commit/1aa27cbcfc5419345a4ee86498def60b910892d4))
+* **server:** add the github service with new issue and comment ([#73](https://github.com/T3a1/Area/issues/73)) ([#163](https://github.com/T3a1/Area/issues/163)) ([f702db6](https://github.com/T3a1/Area/commit/f702db66b0239f9170106de8359c3615b9a842a1))
+* **server:** add the gmail, discord and timer services ([#74](https://github.com/T3a1/Area/issues/74)) ([#164](https://github.com/T3a1/Area/issues/164)) ([74af287](https://github.com/T3a1/Area/commit/74af2873bf50d34a2c4650a0b72eb2c436422744))
+* **server:** claim due hooks with SKIP LOCKED in a scheduler loop ([#71](https://github.com/T3a1/Area/issues/71)) ([#168](https://github.com/T3a1/Area/issues/168)) ([fca59c6](https://github.com/T3a1/Area/commit/fca59c63925660a668a10c71180a0e3157ad7e16))
+* **server:** encrypt stored OAuth tokens with AES-256-GCM ([#64](https://github.com/T3a1/Area/issues/64)) ([#153](https://github.com/T3a1/Area/issues/153)) ([980e468](https://github.com/T3a1/Area/commit/980e46871dff59ea332c732e1661852b4aea3660))
+* **server:** evaluate the workflow condition and resolve key paths ([#70](https://github.com/T3a1/Area/issues/70)) ([#162](https://github.com/T3a1/Area/issues/162)) ([a723bb7](https://github.com/T3a1/Area/commit/a723bb7a4c98fde85d2db54118ab4f3a43adcfde))
+* **server:** oauth2 subscribe and unsubscribe for gitHub ([#63](https://github.com/T3a1/Area/issues/63)) ([#152](https://github.com/T3a1/Area/issues/152)) ([519533f](https://github.com/T3a1/Area/commit/519533f089ba96846651f45afff8fc71e0e03e96))
+* **server:** poll hooks from their cursor and deduplicate events ([#72](https://github.com/T3a1/Area/issues/72)) ([#169](https://github.com/T3a1/Area/issues/169)) ([e30c9e9](https://github.com/T3a1/Area/commit/e30c9e9db2d8ae5495fbd7f70168b77dbf8ea56a))
+* **server:** run workflow reactions in order and record runs ([#69](https://github.com/T3a1/Area/issues/69)) ([#160](https://github.com/T3a1/Area/issues/160)) ([65b5674](https://github.com/T3a1/Area/commit/65b5674b803d708343d3237a0121c3d7b33182ef))
+* **server:** serve OpenAPI document and add contract test ([#75](https://github.com/T3a1/Area/issues/75)) ([#167](https://github.com/T3a1/Area/issues/167)) ([7af4790](https://github.com/T3a1/Area/commit/7af47908add38023593504e9315133d20323ae83))
+* **server:** validate workflows at save time ([#68](https://github.com/T3a1/Area/issues/68)) ([#156](https://github.com/T3a1/Area/issues/156)) ([5165e54](https://github.com/T3a1/Area/commit/5165e5464ad29502fcb9e1d5af09c343bc6888c5))
+* **web:** builder canvas with trigger and reaction nodes from about.json ([#82](https://github.com/T3a1/Area/issues/82)) ([#158](https://github.com/T3a1/Area/issues/158)) ([91d96bb](https://github.com/T3a1/Area/commit/91d96bbc8509c33d6fa043b95ca172f707268d81))
+* **web:** project setup, design tokens, app shell and i18n ([#77](https://github.com/T3a1/Area/issues/77)) ([#157](https://github.com/T3a1/Area/issues/157)) ([f613f3e](https://github.com/T3a1/Area/commit/f613f3ebf41c3aa194084a286e9bc2c26811440d))
+
 ## 0.1.0 (2026-12-09)
 
 
