@@ -14,8 +14,8 @@ import {
 
 /**
  * Workflow definition, format version 1 (ADR-0008). These classes check the
- * outline of the document; the full save-time validation (registry, params,
- * condition, key paths) is M10b (#68).
+ * outline of the document; `WorkflowValidator` then checks the registry,
+ * params, condition and key paths (M10b).
  */
 
 const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
