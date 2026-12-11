@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import App from './App';
 import { SERVER_ADDRESS_KEY } from './src/config/serverAddress';
-import { strings } from './src/strings';
+import { strings } from './src/i18n';
 
 describe('App', () => {
   beforeEach(() => AsyncStorage.clear());

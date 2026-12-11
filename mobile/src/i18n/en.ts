@@ -1,5 +1,5 @@
-// Temporary English strings. #87 (M21b) moves them into the per-language string tables.
-export const strings = {
+/** English string table; reference keys for every other language. */
+export const en = {
   serverAddressTitle: 'Server address',
   serverAddressHint: 'The address of your AREA server, for example https://area.example.com',
   serverAddressLabel: 'Server address',
@@ -9,3 +9,6 @@ export const strings = {
   connectedTo: 'Server',
   change: 'Change',
 };
+
+/** Type every string table must match. */
+export type Strings = typeof en;

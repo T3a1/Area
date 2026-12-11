@@ -18,6 +18,9 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.pz.thomas.area"
-    }
+    },
+    "plugins": [
+      "expo-localization"
+    ]
   }
 }

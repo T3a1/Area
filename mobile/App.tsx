@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 import { loadServerAddress } from './src/config/serverAddress';
 import { ServerAddressScreen } from './src/screens/ServerAddressScreen';
-import { strings } from './src/strings';
+import { strings } from './src/i18n';
 
 export default function App() {
   const [loading, setLoading] = useState(true);

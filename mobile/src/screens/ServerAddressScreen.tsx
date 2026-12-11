@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, KeyboardAvoidingView, StyleSheet, Text, TextInput } from 'react-native';
 import { normalizeServerAddress, saveServerAddress } from '../config/serverAddress';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 
 type Props = {
   initialAddress?: string;
