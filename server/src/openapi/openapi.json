@@ -1,0 +1,703 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/subscriptions": {
+      "get": {
+        "operationId": "SubscriptionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubscriptionDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          }
+        },
+        "summary": "Services the user is subscribed to.",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/subscriptions/{service}": {
+      "post": {
+        "description": "Returns the provider address to open in a browser. The subscription exists once the provider has sent the user back to the callback.",
+        "operationId": "SubscriptionsController_subscribe",
+        "parameters": [
+          {
+            "name": "service",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`returnTo` is not allowed."
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "Unknown service."
+          },
+          "503": {
+            "description": "The service is not configured on this server."
+          }
+        },
+        "summary": "Start the OAuth2 flow.",
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "delete": {
+        "operationId": "SubscriptionsController_unsubscribe",
+        "parameters": [
+          {
+            "name": "service",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No subscription to this service."
+          }
+        },
+        "summary": "Unsubscribe and delete the stored tokens.",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/oauth/callback/{service}": {
+      "get": {
+        "description": "Stores the tokens, then redirects to the client address chosen at subscribe time with `service` and `status` in the query. Without a client address, answers with JSON.",
+        "operationId": "OauthCallbackController_callback",
+        "parameters": [
+          {
+            "name": "service",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallbackResultDto"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Back to the client."
+          },
+          "400": {
+            "description": "Invalid or expired state."
+          }
+        },
+        "summary": "OAuth2 redirect address, called by the provider.",
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/about.json": {
+      "get": {
+        "operationId": "AboutController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "About"
+        ]
+      }
+    },
+    "/workflows": {
+      "get": {
+        "operationId": "WorkflowsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "operationId": "WorkflowsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workflow."
+          },
+          "401": {
+            "description": "No authenticated user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workflows/{id}": {
+      "get": {
+        "operationId": "WorkflowsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkflowsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workflow."
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkflowsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/enable": {
+      "post": {
+        "operationId": "WorkflowsController_enable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workflows/{id}/disable": {
+      "post": {
+        "operationId": "WorkflowsController_disable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "AREA API",
+    "description": "Accounts, services, subscriptions and workflows of the AREA platform.",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "SubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "example": "github"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "service",
+          "createdAt"
+        ]
+      },
+      "SubscribeDto": {
+        "type": "object",
+        "properties": {
+          "returnTo": {
+            "type": "string",
+            "description": "Client address to come back to after the provider. Must be one of the addresses the server allows; defaults to the first one.",
+            "example": "http://localhost:8081/services",
+            "maxLength": 2000
+          }
+        }
+      },
+      "AuthorizationDto": {
+        "type": "object",
+        "properties": {
+          "authorizeUrl": {
+            "type": "string",
+            "description": "Address to open in a browser to authorize the service.",
+            "example": "https://github.com/login/oauth/authorize?client_id=..."
+          }
+        },
+        "required": [
+          "authorizeUrl"
+        ]
+      },
+      "CallbackResultDto": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "example": "github"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "error"
+            ]
+          }
+        },
+        "required": [
+          "service",
+          "status"
+        ]
+      },
+      "TriggerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "trigger"
+            ],
+            "example": "trigger"
+          },
+          "service": {
+            "type": "string",
+            "example": "github"
+          },
+          "action": {
+            "type": "string",
+            "example": "issue_opened"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "repository": "team/area"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "service",
+          "action",
+          "params"
+        ]
+      },
+      "ReactionStepDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "example": "alert"
+          },
+          "service": {
+            "type": "string",
+            "example": "discord"
+          },
+          "reaction": {
+            "type": "string",
+            "example": "post_message"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "channel": "alerts",
+              "content": "Bug: {{ trigger.title }}"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "service",
+          "reaction",
+          "params"
+        ]
+      },
+      "WorkflowDefinitionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ],
+            "example": 1
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/TriggerDto"
+          },
+          "condition": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Null, one comparison `{ left, operator, right }`, or one group `{ all: [...] }` / `{ any: [...] }` (ADR-0008)."
+          },
+          "then": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionStepDto"
+            }
+          },
+          "else": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionStepDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "trigger",
+          "then"
+        ]
+      },
+      "WorkflowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/WorkflowDefinitionDto"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "definition",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Bug triage"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "definition": {
+            "$ref": "#/components/schemas/WorkflowDefinitionDto"
+          }
+        },
+        "required": [
+          "name",
+          "definition"
+        ]
+      },
+      "UpdateWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "definition": {
+            "$ref": "#/components/schemas/WorkflowDefinitionDto"
+          }
+        }
+      }
+    }
+  }
+}
