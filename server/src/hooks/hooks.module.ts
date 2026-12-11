@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
+import { EngineModule } from '../engine/engine.module.js';
 import { HookClaimer } from './hook-claimer.js';
-import { HOOK_HANDLER, LoggingHookHandler } from './hook-handler.js';
+import { HOOK_HANDLER } from './hook-handler.js';
+import { HookPoller } from './hook-poller.js';
 import {
   HOOK_SCHEDULER_CONFIG,
   hookSchedulerConfig,
@@ -8,14 +10,16 @@ import {
 import { HookScheduler } from './hook-scheduler.service.js';
 
 /**
- * The hook scheduler (M12). Needs `DatabaseModule` and
- * `ScheduleModule.forRoot()` in the root module.
+ * The hook scheduler and poller (M12). Needs `DatabaseModule`,
+ * `NodesModule.forRoot()` (global) and `ScheduleModule.forRoot()` in the
+ * root module.
  */
 @Module({
+  imports: [EngineModule],
   providers: [
     HookClaimer,
     HookScheduler,
-    { provide: HOOK_HANDLER, useClass: LoggingHookHandler },
+    { provide: HOOK_HANDLER, useClass: HookPoller },
     { provide: HOOK_SCHEDULER_CONFIG, useFactory: () => hookSchedulerConfig() },
   ],
   exports: [HookScheduler],

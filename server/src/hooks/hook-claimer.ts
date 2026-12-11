@@ -37,6 +37,16 @@ const CLAIM_DUE_HOOKS = `
   )
   SELECT * FROM claimed ORDER BY next_poll_at`;
 
+// Every enabled workflow gets its hook (one per workflow, ADR-0008), whether
+// it was created by the API or written directly to the database.
+const ENSURE_HOOKS = `
+  INSERT INTO hooks (workflow_id)
+  SELECT w.id
+    FROM workflows w
+   WHERE w.enabled
+     AND NOT EXISTS (SELECT 1 FROM hooks h WHERE h.workflow_id = w.id)
+  ON CONFLICT (workflow_id) DO NOTHING`;
+
 const RELEASE_HOOK = `
   UPDATE hooks
      SET lease_until = NULL,
@@ -53,6 +63,11 @@ const RELEASE_HOOK = `
 @Injectable()
 export class HookClaimer {
   constructor(private readonly db: DataSource) {}
+
+  /** Creates the missing hooks of enabled workflows (due at once). */
+  async ensureHooks(): Promise<void> {
+    await this.db.query(ENSURE_HOOKS);
+  }
 
   /**
    * Reserves up to `limit` hooks that are due, whose workflow is enabled and
