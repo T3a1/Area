@@ -30,5 +30,4 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0012](0012-mobile-testing.fr.md) | Outils de test du mobile | Accepté |
 | [0013](0013-web-router.fr.md) | Routeur du client web | Accepté |
 | [0014](0014-token-encryption.fr.md) | Stockage et chiffrement des jetons OAuth | Accepté |
-
-Prévus avant le MVP : déduplication des événements des hooks.
+| [0015](0015-hook-polling-and-deduplication.fr.md) | Polling des hooks et déduplication des événements | Proposé |
