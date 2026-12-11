@@ -16,6 +16,7 @@ function hook(id: string): Hook {
 }
 
 describe('HookScheduler', () => {
+  let ensureHooks: ReturnType<typeof vi.fn>;
   let claimDue: ReturnType<typeof vi.fn>;
   let release: ReturnType<typeof vi.fn>;
   let poll: ReturnType<typeof vi.fn>;
@@ -23,12 +24,13 @@ describe('HookScheduler', () => {
   let scheduler: HookScheduler;
 
   beforeEach(() => {
+    ensureHooks = vi.fn().mockResolvedValue(undefined);
     claimDue = vi.fn().mockResolvedValue([]);
     release = vi.fn().mockResolvedValue(undefined);
     poll = vi.fn().mockResolvedValue(undefined);
     registry = new SchedulerRegistry();
     scheduler = new HookScheduler(
-      { claimDue, release } as unknown as HookClaimer,
+      { ensureHooks, claimDue, release } as unknown as HookClaimer,
       registry,
       { poll } as HookHandler,
       CONFIG,
@@ -39,10 +41,14 @@ describe('HookScheduler', () => {
     scheduler.onApplicationShutdown();
   });
 
-  it('claims with the configured batch size and lease', async () => {
+  it('creates missing hooks, then claims with the configured batch and lease', async () => {
     await scheduler.tick();
 
+    expect(ensureHooks).toHaveBeenCalledOnce();
     expect(claimDue).toHaveBeenCalledWith(4, 5000);
+    expect(ensureHooks.mock.invocationCallOrder[0]).toBeLessThan(
+      claimDue.mock.invocationCallOrder[0],
+    );
   });
 
   it('polls every claimed hook, then releases it for the next interval', async () => {
@@ -105,15 +111,16 @@ describe('HookScheduler', () => {
       scheduler.onApplicationBootstrap();
       expect(registry.doesExist('interval', 'hook-scheduler')).toBe(true);
 
+      // A tick starts with `ensureHooks`, called synchronously.
       vi.advanceTimersByTime(999);
-      expect(claimDue).not.toHaveBeenCalled();
+      expect(ensureHooks).not.toHaveBeenCalled();
       vi.advanceTimersByTime(1);
-      expect(claimDue).toHaveBeenCalledTimes(1);
+      expect(ensureHooks).toHaveBeenCalledTimes(1);
 
       scheduler.onApplicationShutdown();
       expect(registry.doesExist('interval', 'hook-scheduler')).toBe(false);
       vi.advanceTimersByTime(5000);
-      expect(claimDue).toHaveBeenCalledTimes(1);
+      expect(ensureHooks).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }

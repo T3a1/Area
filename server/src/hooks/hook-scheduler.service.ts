@@ -58,13 +58,15 @@ export class HookScheduler
   }
 
   /**
-   * One pass: claims a batch of due hooks and polls them. Skipped when the
-   * previous pass is still running. Returns the number of hooks polled.
+   * One pass: creates the missing hooks, claims a batch of due hooks and
+   * polls them. Skipped when the previous pass is still running. Returns the
+   * number of hooks polled.
    */
   async tick(): Promise<number> {
     if (this.ticking) return 0;
     this.ticking = true;
     try {
+      await this.claimer.ensureHooks();
       const hooks = await this.claimer.claimDue(
         this.config.batchSize,
         this.config.leaseMs,
