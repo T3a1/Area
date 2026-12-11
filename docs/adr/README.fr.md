@@ -31,3 +31,4 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0013](0013-web-router.fr.md) | Routeur du client web | Accepté |
 | [0014](0014-token-encryption.fr.md) | Stockage et chiffrement des jetons OAuth | Accepté |
 | [0015](0015-hook-polling-and-deduplication.fr.md) | Polling des hooks et déduplication des événements | Proposé |
+| [0016](0016-local-auth.fr.md) | Authentification locale : hash des mots de passe, mail de confirmation, session | Proposé |
