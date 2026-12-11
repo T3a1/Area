@@ -21,6 +21,8 @@ describe('theme colors meet WCAG AA contrast', () => {
     ['text on background', colors.text, colors.background, 4.5],
     ['textMuted on background', colors.textMuted, colors.background, 4.5],
     ['text on surface', colors.text, colors.surface, 4.5],
+    ['textMuted on surface', colors.textMuted, colors.surface, 4.5],
+    ['placeholder (border) on background', colors.border, colors.background, 4.5],
     ['danger on background', colors.danger, colors.background, 4.5],
     ['success on background', colors.success, colors.background, 4.5],
     ['onPrimary on primary', colors.onPrimary, colors.primary, 4.5],
