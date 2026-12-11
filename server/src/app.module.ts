@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AboutModule } from './about/about.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EngineModule } from './engine/engine.module.js';
 import { HealthModule } from './health/health.module.js';
+import { HooksModule } from './hooks/hooks.module.js';
 import { NodesModule } from './nodes/nodes.module.js';
 import { NODE_CLASSES } from './nodes/nodes.list.js';
 import { SERVICE_PROVIDERS } from './nodes/services/service-providers.js';
@@ -21,6 +23,8 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     AboutModule,
     WorkflowsModule,
     EngineModule,
+    ScheduleModule.forRoot(),
+    HooksModule,
   ],
 })
 export class AppModule {}
