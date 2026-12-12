@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, fontWeight, minTouchSize, radius, spacing } from '../theme';
+import { colors, controlHeight, fontSize, fontWeight, radius, spacing } from '../theme';
 
 type Props = {
   title: string;
@@ -9,7 +9,7 @@ type Props = {
 };
 
 /**
- * Primary button, at least `minTouchSize` high.
+ * Primary button, `controlHeight.button` high.
  * @param props.title Label, also the accessible name.
  * @param props.onPress Called on press.
  * @param props.disabled Greys out the button and ignores presses.
@@ -42,14 +42,14 @@ export function AppButton({ title, onPress, disabled = false, loading = false }:
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: minTouchSize,
+    minHeight: controlHeight.button,
     paddingHorizontal: spacing.xl,
-    borderRadius: radius.m,
+    borderRadius: radius.l,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
   inactive: { backgroundColor: colors.disabled },
   pressed: { opacity: 0.8 },
-  title: { color: colors.onPrimary, fontSize: fontSize.m, fontWeight: fontWeight.bold },
+  title: { color: colors.onPrimary, fontSize: fontSize.ml, fontWeight: fontWeight.bold },
 });
