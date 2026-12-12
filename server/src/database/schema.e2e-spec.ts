@@ -1,13 +1,15 @@
 import { Test, type TestingModule } from '@nestjs/testing';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { DatabaseModule } from './database.module.js';
 import {
   EVENT_DEDUP_CONSTRAINT,
+  EmailConfirmation,
   Event,
   Hook,
   Identity,
   Run,
+  Session,
   Subscription,
   Token,
   User,
@@ -50,7 +52,16 @@ const tables = [
   'hooks',
   'events',
   'runs',
+  'email_confirmations',
+  'sessions',
 ];
+
+/** What the auth module stores: the SHA-256 of a random token. */
+function tokenHash(): Buffer {
+  return createHash('sha256').update(randomBytes(32)).digest();
+}
+
+const inOneDay = () => new Date(Date.now() + 24 * 3600 * 1000);
 
 describe('database schema (e2e)', () => {
   let moduleRef: TestingModule;
@@ -158,6 +169,16 @@ describe('database schema (e2e)', () => {
     await db
       .getRepository(Run)
       .save({ workflowId: workflow.id, eventId: event.id });
+    await db.getRepository(EmailConfirmation).insert({
+      tokenHash: tokenHash(),
+      userId: user.id,
+      expiresAt: inOneDay(),
+    });
+    await db.getRepository(Session).insert({
+      userId: user.id,
+      tokenHash: tokenHash(),
+      expiresAt: inOneDay(),
+    });
 
     await db.getRepository(User).delete(user.id);
 
@@ -173,5 +194,63 @@ describe('database schema (e2e)', () => {
     await expect(
       db.getRepository(User).insert({ email: 'Ada@Example.com' }),
     ).rejects.toMatchObject({ driverError: { code: '23514' } });
+  });
+
+  it('finds a session by its token hash and refuses a duplicate hash', async () => {
+    const { user } = await seedHook();
+    const sessions = db.getRepository(Session);
+    const hash = tokenHash();
+    const session = { userId: user.id, tokenHash: hash, expiresAt: inOneDay() };
+
+    await sessions.insert({ ...session });
+    const found = await sessions.findOneBy({ tokenHash: hash });
+    expect(found?.userId).toBe(user.id);
+    expect(found?.tokenHash.equals(hash)).toBe(true);
+
+    await expect(sessions.insert({ ...session })).rejects.toMatchObject({
+      driverError: { code: '23505', constraint: 'sessions_token_hash_key' },
+    });
+  });
+
+  it('refuses a confirmation token hash used twice', async () => {
+    const { user } = await seedHook();
+    const confirmations = db.getRepository(EmailConfirmation);
+    const row = {
+      tokenHash: tokenHash(),
+      userId: user.id,
+      expiresAt: inOneDay(),
+    };
+
+    await confirmations.insert({ ...row });
+    await expect(confirmations.insert({ ...row })).rejects.toMatchObject({
+      driverError: { code: '23505', constraint: 'email_confirmations_pkey' },
+    });
+  });
+
+  it('stores only 32-byte SHA-256 digests as token hashes', async () => {
+    const { user } = await seedHook();
+    const notADigest = Buffer.from('raw-token');
+
+    await expect(
+      db.getRepository(Session).insert({
+        userId: user.id,
+        tokenHash: notADigest,
+        expiresAt: inOneDay(),
+      }),
+    ).rejects.toMatchObject({
+      driverError: { code: '23514', constraint: 'sessions_token_hash_check' },
+    });
+    await expect(
+      db.getRepository(EmailConfirmation).insert({
+        tokenHash: notADigest,
+        userId: user.id,
+        expiresAt: inOneDay(),
+      }),
+    ).rejects.toMatchObject({
+      driverError: {
+        code: '23514',
+        constraint: 'email_confirmations_token_hash_check',
+      },
+    });
   });
 });
