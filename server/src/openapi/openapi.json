@@ -252,7 +252,14 @@
             }
           },
           "400": {
-            "description": "Invalid workflow."
+            "description": "Invalid workflow: bad structure, unknown node, params or key path (ADR-0008).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidWorkflowDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "No authenticated user."
@@ -332,7 +339,14 @@
             }
           },
           "400": {
-            "description": "Invalid workflow."
+            "description": "Invalid workflow: bad structure, unknown node, params or key path (ADR-0008).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidWorkflowDto"
+                }
+              }
+            }
           },
           "401": {
             "description": "No authenticated user."
@@ -683,6 +697,48 @@
         "required": [
           "name",
           "definition"
+        ]
+      },
+      "FieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Dot path from the request body root.",
+            "example": "definition.then.0.params.channel"
+          },
+          "message": {
+            "type": "string",
+            "example": "is required"
+          }
+        },
+        "required": [
+          "path",
+          "message"
+        ]
+      },
+      "InvalidWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid workflow"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorDto"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "errors"
         ]
       },
       "UpdateWorkflowDto": {
