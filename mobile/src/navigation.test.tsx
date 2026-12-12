@@ -43,7 +43,7 @@ function renderApp() {
 describe('navigation', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
-    fakeServer(() => ({ status: 200, body: {} }));
+    fakeServer((path) => ({ status: 200, body: path === '/workflows' ? [] : {} }));
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -70,27 +70,33 @@ describe('navigation', () => {
     expect(app.getPathname()).toBe('/login');
   });
 
-  test('opens home directly with a stored session', async () => {
+  test('opens the workflows directly with a stored session', async () => {
     await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
     await saveSession(SESSION);
     const app = await renderApp();
 
-    expect(await screen.findByText(strings.homeTitle)).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: strings.workflowsTitle })).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/');
   });
 
-  test('goes to home after login, and back to login after sign-out', async () => {
+  test('goes to the workflows after login, and back to login after sign-out', async () => {
     await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
-    fakeServer((path) =>
-      path === '/auth/login' ? { status: 200, body: SESSION } : { status: 204 },
-    );
+    fakeServer((path) => {
+      if (path === '/auth/login')
+        return { status: 200, body: SESSION };
+      return path === '/workflows' ? { status: 200, body: [] } : { status: 204 };
+    });
     const user = userEvent.setup();
     await renderApp();
 
     await user.type(await screen.findByLabelText(strings.emailLabel), EMAIL);
     await user.type(screen.getByLabelText(strings.passwordLabel), PASSWORD);
     await user.press(screen.getByRole('button', { name: strings.signIn }));
-    expect(await screen.findByText(strings.homeTitle)).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: strings.workflowsTitle })).toBeOnTheScreen();
+    expect(await screen.findByText(strings.workflowsEmptyTitle)).toBeOnTheScreen();
+    // The first request after login already carries the new token.
+    const list = requests.find((request) => request.url.endsWith('/workflows'));
+    expect(list?.headers.get('Authorization')).toBe(`Bearer ${SESSION.token}`);
 
     await user.press(screen.getByRole('button', { name: strings.signOut }));
 

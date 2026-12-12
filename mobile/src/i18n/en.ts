@@ -37,8 +37,14 @@ export const en = {
   loginInvalidCredentials: 'Wrong email or password.',
   loginNotConfirmed: 'Confirm your email first: open the link we sent you.',
   sessionSaveFailed: 'The session could not be saved. Try again.',
-  homeTitle: 'You are signed in',
   signOut: 'Sign out',
+  loading: 'Loading',
+  retry: 'Try again',
+  workflowsTitle: 'Workflows',
+  workflowsLoadFailed: 'Your workflows could not be loaded. Try again.',
+  workflowsEmptyTitle: 'No workflow yet',
+  workflowsEmptyText: 'A workflow connects two services: when something happens in one, AREA acts in the other.',
+  workflowToggleFailed: 'The change could not be saved. Try again.',
 };
 
 /** Type every string table must match. */
