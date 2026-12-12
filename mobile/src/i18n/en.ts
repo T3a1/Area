@@ -10,6 +10,7 @@ export const en = {
   change: 'Change',
   back: 'Back',
   emailLabel: 'Email',
+  emailPlaceholder: 'you@example.com',
   passwordLabel: 'Password',
   emailInvalid: 'Enter a valid email address.',
   serverUnreachable: 'The server cannot be reached. Try again.',
@@ -30,6 +31,12 @@ export const en = {
   verifyEmailAfter: '. Open it to activate your account.',
   verifyEmailConfirmed: "I've confirmed, sign in",
   verifyEmailWrongAddress: 'Wrong address? Change it',
+  loginTitle: 'Sign in',
+  noAccount: 'No account yet?',
+  passwordRequired: 'Enter your password.',
+  loginInvalidCredentials: 'Wrong email or password.',
+  loginNotConfirmed: 'Confirm your email first: open the link we sent you.',
+  sessionSaveFailed: 'The session could not be saved. Try again.',
 };
 
 /** Type every string table must match. */

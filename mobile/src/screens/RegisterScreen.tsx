@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ApiClient } from '../api/client';
+import { EMAIL_MAX_LENGTH, isValidEmail } from '../auth/email';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../auth/password';
 import { AppButton } from '../components/AppButton';
 import { AppTextInput } from '../components/AppTextInput';
@@ -11,12 +12,6 @@ import { Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import { strings } from '../i18n';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
-
-/** Longest email the server accepts (`RegisterDto`). */
-const EMAIL_MAX_LENGTH = 254;
-
-/** Loose email check: the server validates the address itself. */
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 
 type Props = {
   api: ApiClient;
@@ -46,7 +41,7 @@ export function RegisterScreen({ api, initialEmail = '', onRegistered, onGoToLog
    */
   async function submit() {
     const address = email.trim();
-    if (!EMAIL_PATTERN.test(address)) {
+    if (!isValidEmail(address)) {
       setError(strings.emailInvalid);
       return;
     }

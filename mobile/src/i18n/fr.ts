@@ -12,6 +12,7 @@ export const fr: Strings = {
   change: 'Modifier',
   back: 'Retour',
   emailLabel: 'E-mail',
+  emailPlaceholder: 'vous@exemple.fr',
   passwordLabel: 'Mot de passe',
   emailInvalid: 'Saisissez une adresse e-mail valide.',
   serverUnreachable: 'Le serveur est injoignable. Réessayez.',
@@ -32,4 +33,10 @@ export const fr: Strings = {
   verifyEmailAfter: '. Ouvrez-le pour activer votre compte.',
   verifyEmailConfirmed: "J'ai confirmé, me connecter",
   verifyEmailWrongAddress: 'Mauvaise adresse ? La modifier',
+  loginTitle: 'Connexion',
+  noAccount: 'Pas encore de compte ?',
+  passwordRequired: 'Saisissez votre mot de passe.',
+  loginInvalidCredentials: 'E-mail ou mot de passe incorrect.',
+  loginNotConfirmed: "Confirmez d'abord votre e-mail : ouvrez le lien reçu par mail.",
+  sessionSaveFailed: "La session n'a pas pu être enregistrée. Réessayez.",
 };
