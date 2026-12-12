@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { AccountStore } from './account-store.js';
 import { Mailer } from './mailer.js';
@@ -6,6 +11,12 @@ import { PasswordHasher } from './password-hasher.js';
 
 const CONFIRMATION_TTL_MS = 24 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface LoginResult {
+  token: string;
+  expiresAt: Date;
+}
 
 /** SHA-256 of a token, as stored in the database (32 raw bytes). */
 export function hashToken(token: string): Buffer {
@@ -15,6 +26,8 @@ export function hashToken(token: string): Buffer {
 @Injectable()
 export class AuthService {
   private readonly hasher = new PasswordHasher();
+  /** Verified when the email is unknown, so timing does not reveal accounts. */
+  private dummyHash: Promise<string> | null = null;
 
   constructor(
     private readonly accounts: AccountStore,
@@ -43,6 +56,49 @@ export class AuthService {
     if (!done) {
       throw new BadRequestException('The confirmation link is not valid.');
     }
+  }
+
+  /**
+   * Wrong email or password: one 401. "Not confirmed" is only revealed after
+   * a correct password.
+   */
+  async login(rawEmail: string, password: string): Promise<LoginResult> {
+    const email = rawEmail.trim().toLowerCase();
+    const credentials = await this.accounts.findCredentials(email);
+    const hash = credentials?.passwordHash ?? (await this.dummy());
+    const valid = await this.hasher.verify(password, hash);
+    if (!credentials?.passwordHash || !valid) {
+      throw new UnauthorizedException('Wrong email or password.');
+    }
+    if (!credentials.emailVerifiedAt) {
+      throw new ForbiddenException('The email address is not confirmed.');
+    }
+    const token = randomBytes(TOKEN_BYTES).toString('base64url');
+    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
+    await this.accounts.createSession(
+      credentials.id,
+      hashToken(token),
+      expiresAt,
+    );
+    return { token, expiresAt };
+  }
+
+  async logout(token: string): Promise<void> {
+    await this.accounts.deleteSession(hashToken(token));
+  }
+
+  /** The user of a bearer token, or null if it is unknown or expired. */
+  async authenticate(
+    token: string,
+    now = new Date(),
+  ): Promise<{ id: string } | null> {
+    const session = await this.accounts.findSession(hashToken(token), now);
+    return session ? { id: session.userId } : null;
+  }
+
+  private dummy(): Promise<string> {
+    this.dummyHash ??= this.hasher.hash(randomBytes(16).toString('hex'));
+    return this.dummyHash;
   }
 
   private async sendConfirmation(userId: string, email: string): Promise<void> {

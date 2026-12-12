@@ -1,8 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { EmailConfirmation, User } from '../database/entities/index.js';
-import { AccountStore, type AccountRecord } from './account-store.js';
+import {
+  EmailConfirmation,
+  Session,
+  User,
+} from '../database/entities/index.js';
+import {
+  AccountStore,
+  type AccountRecord,
+  type Credentials,
+} from './account-store.js';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -60,5 +68,42 @@ export class TypeormAccountStore extends AccountStore {
         .update({ id: row.user_id }, { emailVerifiedAt: now });
       return true;
     });
+  }
+
+  async findCredentials(email: string): Promise<Credentials | null> {
+    const user = await this.dataSource.getRepository(User).findOneBy({ email });
+    return user
+      ? {
+          id: user.id,
+          emailVerifiedAt: user.emailVerifiedAt,
+          passwordHash: user.passwordHash,
+        }
+      : null;
+  }
+
+  async createSession(
+    userId: string,
+    tokenHash: Buffer,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.dataSource
+      .getRepository(Session)
+      .insert({ userId, tokenHash, expiresAt });
+  }
+
+  async findSession(
+    tokenHash: Buffer,
+    now: Date,
+  ): Promise<{ userId: string } | null> {
+    const session = await this.dataSource
+      .getRepository(Session)
+      .findOneBy({ tokenHash });
+    return session && session.expiresAt > now
+      ? { userId: session.userId }
+      : null;
+  }
+
+  async deleteSession(tokenHash: Buffer): Promise<void> {
+    await this.dataSource.getRepository(Session).delete({ tokenHash });
   }
 }

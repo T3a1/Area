@@ -2,63 +2,12 @@ import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { AccountStore, type AccountRecord } from './account-store.js';
+import { AccountStore } from './account-store.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { Mailer } from './mailer.js';
 import { PasswordHasher } from './password-hasher.js';
-
-interface FakeUser extends AccountRecord {
-  email: string;
-  passwordHash: string;
-}
-
-class FakeStore extends AccountStore {
-  users: FakeUser[] = [];
-  confirmations = new Map<string, { userId: string; expiresAt: Date }>();
-
-  static key(hash: Buffer): string {
-    return hash.toString('hex');
-  }
-
-  async findByEmail(email: string) {
-    return this.users.find((u) => u.email === email) ?? null;
-  }
-  async createUser(email: string, passwordHash: string) {
-    const user = {
-      id: `u${this.users.length + 1}`,
-      email,
-      passwordHash,
-      emailVerifiedAt: null,
-    };
-    this.users.push(user);
-    return user;
-  }
-  async saveConfirmation(userId: string, tokenHash: Buffer, expiresAt: Date) {
-    for (const [hash, c] of this.confirmations) {
-      if (c.userId === userId) this.confirmations.delete(hash);
-    }
-    this.confirmations.set(FakeStore.key(tokenHash), { userId, expiresAt });
-  }
-  async consumeConfirmation(tokenHash: Buffer, now: Date) {
-    const key = FakeStore.key(tokenHash);
-    const found = this.confirmations.get(key);
-    if (!found || found.expiresAt <= now) return false;
-    this.confirmations.delete(key);
-    const user = this.users.find((u) => u.id === found.userId);
-    if (user) user.emailVerifiedAt = now;
-    return true;
-  }
-}
-
-class FakeMailer extends Mailer {
-  sent: { to: string; token: string }[] = [];
-  async sendConfirmation(to: string, token: string) {
-    this.sent.push({ to, token });
-  }
-}
-
-const PASSWORD = 'correct horse battery';
+import { FakeMailer, FakeStore, PASSWORD } from './testing.js';
 
 describe('PasswordHasher', () => {
   const hasher = new PasswordHasher();

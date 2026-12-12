@@ -2,7 +2,11 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { DatabaseModule } from '../database/database.module.js';
-import { EmailConfirmation, User } from '../database/entities/index.js';
+import {
+  EmailConfirmation,
+  Session,
+  User,
+} from '../database/entities/index.js';
 import { AuthService, hashToken } from './auth.service.js';
 import { AccountStore } from './account-store.js';
 import { Mailer } from './mailer.js';
@@ -114,5 +118,44 @@ describe('auth against PostgreSQL (e2e)', () => {
       auth.register(email, 'correct horse battery'),
     ]);
     expect(await db.getRepository(User).countBy({ email })).toBe(1);
+  });
+
+  it('logs in after confirmation, authenticates the token and revokes it', async () => {
+    const email = `${randomUUID()}@example.com`;
+    await auth.register(email, 'correct horse battery');
+    await expect(auth.login(email, 'correct horse battery')).rejects.toThrow(
+      'not confirmed',
+    );
+    await auth.confirm(mailer.sent.at(-1)!.token);
+
+    const { token, expiresAt } = await auth.login(
+      email,
+      'correct horse battery',
+    );
+    const user = await userByEmail(email);
+    expect(await auth.authenticate(token)).toEqual({ id: user.id });
+    const row = await db
+      .getRepository(Session)
+      .findOneByOrFail({ userId: user.id });
+    expect(row.tokenHash).toEqual(hashToken(token));
+    expect(row.expiresAt.getTime()).toBe(expiresAt.getTime());
+
+    expect(
+      await auth.authenticate(token, new Date(expiresAt.getTime() + 1)),
+    ).toBeNull();
+    await auth.logout(token);
+    expect(await auth.authenticate(token)).toBeNull();
+  });
+
+  it('deletes the sessions of a deleted user', async () => {
+    const email = `${randomUUID()}@example.com`;
+    await auth.register(email, 'correct horse battery');
+    await auth.confirm(mailer.sent.at(-1)!.token);
+    await auth.login(email, 'correct horse battery');
+    const user = await userByEmail(email);
+    await db.getRepository(User).delete({ id: user.id });
+    expect(await db.getRepository(Session).countBy({ userId: user.id })).toBe(
+      0,
+    );
   });
 });
