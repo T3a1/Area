@@ -20,11 +20,32 @@ services:
     environment:
       PORT: 8080
       DATABASE_URL: postgres://${POSTGRES_USER:-area}:${POSTGRES_PASSWORD:-area}@db:5432/${POSTGRES_DB:-area}
+      # Confirmation mails (ADR-0016). Mailpit by default; empty user and
+      # password mean no SMTP auth. No depends_on: the server starts without
+      # Mailpit, which is only needed when a mail is sent.
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@area.local}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     ports:
       - "8080:8080"
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Development mail catcher: SMTP on mailpit:1025 inside the network, web UI
+  # on http://localhost:8025 to read the mails the server sends.
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    ports:
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 
   client_mobile:
