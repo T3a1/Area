@@ -60,6 +60,7 @@ Cette commande construit et lance tout le produit :
 |---|---|
 | `db` | PostgreSQL 18, données conservées dans le volume nommé `db-data` |
 | `server` | Serveur d'application, attend que la base soit en bonne santé |
+| `mailpit` | Capture des mails en développement : reçoit les mails envoyés par le serveur (confirmation de compte) |
 | `client_mobile` | Construit l'APK Android de release (`expo prebuild` + Gradle `assembleRelease`, sans EAS), le copie dans le volume partagé `apk`, puis s'arrête |
 | `client_web` | Client web, servi une fois le serveur en bonne santé et l'APK construit |
 
@@ -69,10 +70,11 @@ Cette commande construit et lance tout le produit :
 | APK Android | <http://localhost:8081/client.apk> |
 | Serveur via le client web | <http://localhost:8081/api/> (par exemple <http://localhost:8081/api/health>) et <http://localhost:8081/about.json> |
 | Serveur | <http://localhost:8080> (health check : <http://localhost:8080/health>) |
+| Mails envoyés par le serveur (Mailpit) | <http://localhost:8025> |
 
 Le premier build télécharge le SDK Android et prend plusieurs minutes ; les suivants réutilisent le cache Docker. Docker a besoin d'environ 6 Go de mémoire pour ce build (Docker Desktop : Settings > Resources > Memory). Pour démarrer sans l'APK : `docker compose up --build db server`.
 
-La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer. `docker compose down -v` supprime aussi les volumes de la base et de l'APK.
+La base n'est pas publiée sur l'hôte. Les identifiants par défaut (`area`/`area`) servent uniquement au développement local : définir `POSTGRES_DB`, `POSTGRES_USER` et `POSTGRES_PASSWORD` dans un fichier `.env` pour les remplacer (partir de `.env.example`, qui liste toutes les variables). Les variables `MAIL_*` dirigent le serveur vers un autre serveur SMTP que Mailpit. `docker compose down -v` supprime aussi les volumes de la base et de l'APK.
 
 Pour travailler sur une partie sans Docker, voir son dossier :
 

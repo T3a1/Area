@@ -60,6 +60,7 @@ This builds and starts the whole product:
 |---|---|
 | `db` | PostgreSQL 18, data kept in the named volume `db-data` |
 | `server` | Application server, waits for the database to be healthy |
+| `mailpit` | Development mail catcher: receives the mails the server sends (account confirmation) |
 | `client_mobile` | Builds the Android release APK (`expo prebuild` + Gradle `assembleRelease`, no EAS), copies it into the shared volume `apk`, then exits |
 | `client_web` | Web client, served once the server is healthy and the APK is built |
 
@@ -69,10 +70,11 @@ This builds and starts the whole product:
 | Android APK | <http://localhost:8081/client.apk> |
 | Server through the web client | <http://localhost:8081/api/> (for example <http://localhost:8081/api/health>) and <http://localhost:8081/about.json> |
 | Server | <http://localhost:8080> (health check: <http://localhost:8080/health>) |
+| Mails sent by the server (Mailpit) | <http://localhost:8025> |
 
 The first build downloads the Android SDK and takes several minutes; later builds reuse the Docker cache. Docker needs about 6 GB of memory for this build (Docker Desktop: Settings > Resources > Memory). To start without the APK: `docker compose up --build db server`.
 
-The database is not published on the host. Default credentials (`area`/`area`) are for local development only: set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a `.env` file to override them. `docker compose down -v` also deletes the database and APK volumes.
+The database is not published on the host. Default credentials (`area`/`area`) are for local development only: set `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD` in a `.env` file to override them (start from `.env.example`, which lists every variable). The `MAIL_*` variables point the server to another SMTP server than Mailpit. `docker compose down -v` also deletes the database and APK volumes.
 
 To work on a part without Docker, see its folder:
 
