@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AboutModule } from './about/about.module.js';
+import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EngineModule } from './engine/engine.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -15,6 +16,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
   imports: [
     DatabaseModule,
     HealthModule,
+    AuthModule,
     OauthModule,
     NodesModule.forRoot(NODE_CLASSES, {
       imports: [OauthModule],

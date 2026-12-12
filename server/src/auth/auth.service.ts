@@ -7,8 +7,9 @@ import { PasswordHasher } from './password-hasher.js';
 const CONFIRMATION_TTL_MS = 24 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
 
-export function hashToken(token: string): string {
-  return createHash('sha256').update(token).digest('hex');
+/** SHA-256 of a token, as stored in the database (32 raw bytes). */
+export function hashToken(token: string): Buffer {
+  return createHash('sha256').update(token).digest();
 }
 
 @Injectable()

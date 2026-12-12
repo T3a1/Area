@@ -19,7 +19,7 @@ export abstract class AccountStore {
   /** Replaces any pending confirmation of this user. */
   abstract saveConfirmation(
     userId: string,
-    tokenHash: string,
+    tokenHash: Buffer,
     expiresAt: Date,
   ): Promise<void>;
 
@@ -27,5 +27,5 @@ export abstract class AccountStore {
    * In one transaction: deletes the confirmation if it exists and has not
    * expired, and sets `email_verified_at`. False if there was nothing to use.
    */
-  abstract consumeConfirmation(tokenHash: string, now: Date): Promise<boolean>;
+  abstract consumeConfirmation(tokenHash: Buffer, now: Date): Promise<boolean>;
 }

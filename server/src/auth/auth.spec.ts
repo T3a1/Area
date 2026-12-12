@@ -17,6 +17,10 @@ class FakeStore extends AccountStore {
   users: FakeUser[] = [];
   confirmations = new Map<string, { userId: string; expiresAt: Date }>();
 
+  static key(hash: Buffer): string {
+    return hash.toString('hex');
+  }
+
   async findByEmail(email: string) {
     return this.users.find((u) => u.email === email) ?? null;
   }
@@ -30,16 +34,17 @@ class FakeStore extends AccountStore {
     this.users.push(user);
     return user;
   }
-  async saveConfirmation(userId: string, tokenHash: string, expiresAt: Date) {
+  async saveConfirmation(userId: string, tokenHash: Buffer, expiresAt: Date) {
     for (const [hash, c] of this.confirmations) {
       if (c.userId === userId) this.confirmations.delete(hash);
     }
-    this.confirmations.set(tokenHash, { userId, expiresAt });
+    this.confirmations.set(FakeStore.key(tokenHash), { userId, expiresAt });
   }
-  async consumeConfirmation(tokenHash: string, now: Date) {
-    const found = this.confirmations.get(tokenHash);
+  async consumeConfirmation(tokenHash: Buffer, now: Date) {
+    const key = FakeStore.key(tokenHash);
+    const found = this.confirmations.get(key);
     if (!found || found.expiresAt <= now) return false;
-    this.confirmations.delete(tokenHash);
+    this.confirmations.delete(key);
     const user = this.users.find((u) => u.id === found.userId);
     if (user) user.emailVerifiedAt = now;
     return true;
