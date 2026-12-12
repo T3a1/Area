@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { SERVER_ADDRESS_KEY } from '../config/serverAddress';
-import { strings } from '../strings';
+import { strings } from '../i18n';
 import { ServerAddressScreen } from './ServerAddressScreen';
 
 describe('ServerAddressScreen', () => {
