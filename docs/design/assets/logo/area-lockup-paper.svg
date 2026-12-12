@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 100" width="334" height="100"><title>AREA</title><g transform="translate(0 0) scale(0.833333)"><rect width="120" height="120" rx="32" fill="#111111"/><g transform="translate(14 14) scale(0.7667)"><path fill="#FFE58A" d="M10 60A50 50 0 0 1 110 60H74A14 14 0 0 0 46 60Z"/><rect x="10" y="66" width="36" height="44" rx="10" fill="#E4DEFF"/><rect x="74" y="66" width="36" height="44" rx="10" fill="#D3F3E3"/></g></g><g fill="#FFFFFF" fill-rule="evenodd" transform="translate(124 22) scale(0.56)">
+  <path transform="translate(0 0)" d="M0 100V46A46 46 0 0 1 92 46V100H68V72H24V100Z M24 48V46A22 22 0 0 1 68 46V48Z"/>
+  <path transform="translate(104 0)" d="M0 0H49A31 31 0 0 1 49 62H0Z M24 24H49A7 7 0 0 1 49 38H24Z"/>
+  <path transform="translate(104 0)" d="M0 62H24V100H0Z M31 50H55L84 100H60Z"/>
+  <path transform="translate(200 0)" d="M0 0H68V24H24V38H60V62H24V76H68V100H0Z"/>
+  <path transform="translate(280 0)" d="M0 100V46A46 46 0 0 1 92 46V100H68V72H24V100Z M24 48V46A22 22 0 0 1 68 46V48Z"/>
+</g></svg>

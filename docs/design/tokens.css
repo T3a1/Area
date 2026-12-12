@@ -1,0 +1,91 @@
+/* AREA Blocs design tokens, generated from tokens.json. Do not edit by hand: change tokens.json, then regenerate. */
+
+:root {
+  /* Colour */
+  --ink: #111111;
+  --paper: #ffffff;
+  --surface: #f1f1f3;
+  --text-secondary: #333333;
+  --text-muted: #555555;
+  --icon-idle: #444444;
+  --control-off: #767676;
+  --line: #e0e0e4;
+  --line-soft: #ececef;
+  --line-divider: #dddddd;
+  --track: #e3e3e6;
+  --handle: #d0d0d4;
+  --violet: #e4deff;
+  --yellow: #ffe58a;
+  --mint: #d3f3e3;
+  --pink: #ffd6d1;
+  --blue: #d6e8ff;
+  --success: #1b7a43;
+  --danger: #b3261e;
+  --warning-ink: #7a4e00;
+  --accent: #4b3bd6;
+  --strength-medium: #c26a00;
+  --alert-icon: #ffb4a8;
+  --overlay: rgba(17,17,17,0.45);
+  --glass: rgba(255,255,255,0.7);
+  --glass-strong: rgba(255,255,255,0.75);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-1\.5: 6px;
+  --space-2: 8px;
+  --space-2\.5: 10px;
+  --space-3: 12px;
+  --space-3\.5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-9: 36px;
+  --space-10: 40px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-s: 12px;
+  --radius-m: 14px;
+  --radius-l: 16px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+  --radius-3xl: 22px;
+  --radius-4xl: 24px;
+  --radius-5xl: 28px;
+  --radius-full: 999px;
+
+  /* Size */
+  --control-xl: 56px;
+  --control-l: 52px;
+  --control-field: 54px;
+  --control-m: 48px;
+  --control-s: 44px;
+  --chip-height: 40px;
+  --tabbar-height: 64px;
+  --row-min: 64px;
+  --card-min: 176px;
+  --tile-min: 112px;
+  --border-strong: 2px;
+
+  /* Font */
+  --font-sans: Manrope, system-ui, sans-serif;
+}
+
+/* Text styles: one class per style. */
+.text-screen-title { font-family: var(--font-sans); font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -1px; }
+.text-block-label { font-family: var(--font-sans); font-size: 34px; line-height: 36px; font-weight: 800; }
+.text-hero-title { font-family: var(--font-sans); font-size: 32px; line-height: 38px; font-weight: 800; letter-spacing: -1px; }
+.text-detail-title { font-family: var(--font-sans); font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -1px; }
+.text-section-title { font-family: var(--font-sans); font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.5px; }
+.text-stat { font-family: var(--font-sans); font-size: 24px; line-height: 30px; font-weight: 800; }
+.text-sheet-title { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 800; }
+.text-card-title { font-family: var(--font-sans); font-size: 18px; line-height: 22px; font-weight: 800; }
+.text-tile-title { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 800; }
+.text-button-l { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 700; }
+.text-body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.text-row-title { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 700; }
+.text-body-s { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.text-label { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 700; }
+.text-caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.text-overline { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.text-badge { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 800; }
