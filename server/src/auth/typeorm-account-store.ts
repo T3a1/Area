@@ -1,0 +1,109 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import {
+  EmailConfirmation,
+  Session,
+  User,
+} from '../database/entities/index.js';
+import {
+  AccountStore,
+  type AccountRecord,
+  type Credentials,
+} from './account-store.js';
+
+const UNIQUE_VIOLATION = '23505';
+
+@Injectable()
+export class TypeormAccountStore extends AccountStore {
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {
+    super();
+  }
+
+  async findByEmail(email: string): Promise<AccountRecord | null> {
+    const user = await this.dataSource.getRepository(User).findOneBy({ email });
+    return user ? { id: user.id, emailVerifiedAt: user.emailVerifiedAt } : null;
+  }
+
+  async createUser(
+    email: string,
+    passwordHash: string,
+  ): Promise<AccountRecord | null> {
+    try {
+      const users = this.dataSource.getRepository(User);
+      const user = await users.save(users.create({ email, passwordHash }));
+      return { id: user.id, emailVerifiedAt: user.emailVerifiedAt };
+    } catch (error) {
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) return null;
+      throw error;
+    }
+  }
+
+  async saveConfirmation(
+    userId: string,
+    tokenHash: Buffer,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.dataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(EmailConfirmation);
+      await repo.delete({ userId });
+      await repo.insert({ userId, tokenHash, expiresAt });
+    });
+  }
+
+  async consumeConfirmation(tokenHash: Buffer, now: Date): Promise<boolean> {
+    return this.dataSource.transaction(async (manager) => {
+      const deleted = await manager
+        .createQueryBuilder()
+        .delete()
+        .from(EmailConfirmation)
+        .where('token_hash = :tokenHash', { tokenHash })
+        .andWhere('expires_at > :now', { now })
+        .returning('user_id')
+        .execute();
+      const row = (deleted.raw as { user_id: string }[])[0];
+      if (!row) return false;
+      await manager
+        .getRepository(User)
+        .update({ id: row.user_id }, { emailVerifiedAt: now });
+      return true;
+    });
+  }
+
+  async findCredentials(email: string): Promise<Credentials | null> {
+    const user = await this.dataSource.getRepository(User).findOneBy({ email });
+    return user
+      ? {
+          id: user.id,
+          emailVerifiedAt: user.emailVerifiedAt,
+          passwordHash: user.passwordHash,
+        }
+      : null;
+  }
+
+  async createSession(
+    userId: string,
+    tokenHash: Buffer,
+    expiresAt: Date,
+  ): Promise<void> {
+    await this.dataSource
+      .getRepository(Session)
+      .insert({ userId, tokenHash, expiresAt });
+  }
+
+  async findSession(
+    tokenHash: Buffer,
+    now: Date,
+  ): Promise<{ userId: string } | null> {
+    const session = await this.dataSource
+      .getRepository(Session)
+      .findOneBy({ tokenHash });
+    return session && session.expiresAt > now
+      ? { userId: session.userId }
+      : null;
+  }
+
+  async deleteSession(tokenHash: Buffer): Promise<void> {
+    await this.dataSource.getRepository(Session).delete({ tokenHash });
+  }
+}
