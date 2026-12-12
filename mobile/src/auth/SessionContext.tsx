@@ -42,13 +42,21 @@ type Props = { children: ReactNode };
 export function SessionProvider({ children }: Props) {
   const [ready, setReady] = useState(false);
   const [serverAddress, setAddress] = useState<string | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSessionState] = useState<Session | null>(null);
   // Read by the API client before each request, without recreating the client.
   const tokenRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    tokenRef.current = session?.token ?? null;
-  }, [session]);
+  /**
+   * Changes the session and the token the client sends. The token is set at once, not in an
+   * effect: the screen opened by the new session sends its first request before the effects of
+   * this provider run.
+   *
+   * @param next New session, or `null` when signed out.
+   */
+  const setSession = useCallback((next: Session | null) => {
+    tokenRef.current = next?.token ?? null;
+    setSessionState(next);
+  }, []);
 
   useEffect(() => {
     Promise.all([loadServerAddress(), loadSession()])
@@ -58,13 +66,13 @@ export function SessionProvider({ children }: Props) {
       })
       .catch(() => {})
       .finally(() => setReady(true));
-  }, []);
+  }, [setSession]);
 
   /** Forgets the session, in storage and in memory. */
   const forgetSession = useCallback(async () => {
     setSession(null);
     await clearSession().catch(() => {});
-  }, []);
+  }, [setSession]);
 
   const api = useMemo(
     () =>
@@ -103,7 +111,7 @@ export function SessionProvider({ children }: Props) {
 
   const value = useMemo(
     () => ({ ready, serverAddress, session, api, setServerAddress, signIn: setSession, signOut }),
-    [ready, serverAddress, session, api, setServerAddress, signOut],
+    [ready, serverAddress, session, api, setServerAddress, setSession, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
