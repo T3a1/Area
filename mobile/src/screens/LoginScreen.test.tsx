@@ -28,7 +28,7 @@ function fakeServer(status: number | null) {
       headers: { 'Content-Type': 'application/json' },
     });
   };
-  return { requests, api: createApiClient(BASE_URL, () => null, fetchImpl) };
+  return { requests, api: createApiClient(BASE_URL, () => null, { fetchImpl }) };
 }
 
 /**

@@ -1,0 +1,156 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { screen, userEvent } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
+import { loadSession, saveSession } from './auth/session';
+import { SERVER_ADDRESS_KEY } from './config/serverAddress';
+import { strings } from './i18n';
+
+const ADDRESS = 'https://area.example.com';
+const EMAIL = 'ada@example.com';
+const PASSWORD = 'correct-horse-1';
+const SESSION = { token: 'abc', expiresAt: '2999-01-01T00:00:00.000Z' };
+
+/** Requests seen by the fake server, in order. */
+let requests: Request[];
+
+/**
+ * Replaces the global `fetch` with a fake server.
+ *
+ * @param answer Returns the status and JSON body for a request path.
+ */
+function fakeServer(answer: (path: string) => { status: number; body?: unknown }) {
+  requests = [];
+  jest.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+    const request = input as Request;
+    requests.push(request);
+    const { status, body } = answer(new URL(request.url).pathname);
+    return new Response(body === undefined ? null : JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+}
+
+/**
+ * Renders the real `app/` routes.
+ *
+ * @returns The router test helpers.
+ */
+function renderApp() {
+  return renderRouter('./app');
+}
+
+describe('navigation', () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    fakeServer(() => ({ status: 200, body: {} }));
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test('asks for the server address on first start, then shows login', async () => {
+    const user = userEvent.setup();
+    const app = await renderApp();
+
+    expect(await screen.findByLabelText(strings.serverAddressLabel)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/server');
+
+    await user.type(screen.getByLabelText(strings.serverAddressLabel), ADDRESS);
+    await user.press(screen.getByRole('button', { name: strings.save }));
+
+    expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/login');
+  });
+
+  test('shows login when a server is set but no session', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    const app = await renderApp();
+
+    expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/login');
+  });
+
+  test('opens home directly with a stored session', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    await saveSession(SESSION);
+    const app = await renderApp();
+
+    expect(await screen.findByText(strings.homeTitle)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/');
+  });
+
+  test('goes to home after login, and back to login after sign-out', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    fakeServer((path) =>
+      path === '/auth/login' ? { status: 200, body: SESSION } : { status: 204 },
+    );
+    const user = userEvent.setup();
+    await renderApp();
+
+    await user.type(await screen.findByLabelText(strings.emailLabel), EMAIL);
+    await user.type(screen.getByLabelText(strings.passwordLabel), PASSWORD);
+    await user.press(screen.getByRole('button', { name: strings.signIn }));
+    expect(await screen.findByText(strings.homeTitle)).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: strings.signOut }));
+
+    expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
+    const logout = requests.find((request) => request.url.endsWith('/auth/logout'));
+    expect(logout?.headers.get('Authorization')).toBe(`Bearer ${SESSION.token}`);
+    expect(await loadSession()).toBeNull();
+  });
+
+  test('signs out locally when the server cannot be reached', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    await saveSession(SESSION);
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    const user = userEvent.setup();
+    await renderApp();
+
+    await user.press(await screen.findByRole('button', { name: strings.signOut }));
+
+    expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
+    expect(await loadSession()).toBeNull();
+  });
+
+  test('goes from login to register, to "check your inbox", then back to login', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    fakeServer(() => ({ status: 202 }));
+    const user = userEvent.setup();
+    const app = await renderApp();
+
+    await user.press(await screen.findByRole('button', { name: strings.registerTitle }));
+    expect(app.getPathname()).toBe('/register');
+
+    await user.type(screen.getByLabelText(strings.emailLabel), EMAIL);
+    await user.type(screen.getByLabelText(strings.passwordLabel), PASSWORD);
+    await user.press(screen.getByRole('button', { name: strings.registerSubmit }));
+    expect(await screen.findByText(EMAIL)).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/verify-email');
+
+    await user.press(screen.getByRole('button', { name: strings.verifyEmailConfirmed }));
+
+    expect(app.getPathname()).toBe('/login');
+    expect(await screen.findByLabelText(strings.emailLabel)).toHaveDisplayValue(EMAIL);
+  });
+
+  test('forgets the session when the server address changes', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    const user = userEvent.setup();
+    const app = await renderApp();
+
+    await user.press(
+      await screen.findByRole('button', { name: `area.example.com · ${strings.change}` }),
+    );
+    expect(app.getPathname()).toBe('/server');
+    await saveSession(SESSION);
+
+    const field = screen.getByLabelText(strings.serverAddressLabel);
+    await user.clear(field);
+    await user.type(field, 'https://other.example.com');
+    await user.press(screen.getByRole('button', { name: strings.save }));
+
+    expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
+    expect(await loadSession()).toBeNull();
+  });
+});

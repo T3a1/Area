@@ -39,4 +39,6 @@ export const fr: Strings = {
   loginInvalidCredentials: 'E-mail ou mot de passe incorrect.',
   loginNotConfirmed: "Confirmez d'abord votre e-mail : ouvrez le lien reçu par mail.",
   sessionSaveFailed: "La session n'a pas pu être enregistrée. Réessayez.",
+  homeTitle: 'Vous êtes connecté',
+  signOut: 'Se déconnecter',
 };

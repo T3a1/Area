@@ -21,7 +21,7 @@ function fakeServer(status: number | null) {
       throw new TypeError('Network request failed');
     return new Response(null, { status });
   };
-  return { requests, api: createApiClient(BASE_URL, () => null, fetchImpl) };
+  return { requests, api: createApiClient(BASE_URL, () => null, { fetchImpl }) };
 }
 
 /**

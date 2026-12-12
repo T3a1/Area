@@ -37,6 +37,8 @@ export const en = {
   loginInvalidCredentials: 'Wrong email or password.',
   loginNotConfirmed: 'Confirm your email first: open the link we sent you.',
   sessionSaveFailed: 'The session could not be saved. Try again.',
+  homeTitle: 'You are signed in',
+  signOut: 'Sign out',
 };
 
 /** Type every string table must match. */
