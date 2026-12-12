@@ -15,6 +15,63 @@
         ]
       }
     },
+    "/auth/register": {
+      "post": {
+        "description": "Answers the same way whether the address is new or already used, so it does not reveal who has an account.",
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Request accepted."
+          },
+          "400": {
+            "description": "Invalid email or password."
+          }
+        },
+        "summary": "Create an account and send a confirmation mail",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/confirm": {
+      "post": {
+        "operationId": "AuthController_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Account activated."
+          },
+          "400": {
+            "description": "The token is unknown, expired or already used."
+          }
+        },
+        "summary": "Confirm an email address with the mailed token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/subscriptions": {
       "get": {
         "operationId": "SubscriptionsController_list",
@@ -477,6 +534,39 @@
       }
     },
     "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ada@example.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "description": "Between 12 and 128 characters.",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ConfirmDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the confirmation mail.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "SubscriptionDto": {
         "type": "object",
         "properties": {
