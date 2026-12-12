@@ -1,0 +1,18 @@
+<!-- @dsCard group="Forms" height=190 -->
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:var(--font-sans,Manrope,system-ui,sans-serif);color:var(--ink,#111111);background:var(--paper,#ffffff)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px}
+.col{display:flex;flex-direction:column;gap:12px;padding:16px;max-width:358px}
+.mark{flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--glass,rgba(255,255,255,0.7))}
+button{font:inherit;cursor:pointer}
+</style>
+</head><body>
+<div class="col"><section style="background:var(--surface,#f1f1f3);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:800">Seulement si…</span><button style="border:none;background:none;font-size:14px;font-weight:700;text-decoration:underline">Retirer</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select aria-label="Champ" style="height:48px;padding:0 10px;border-radius:14px;border:2px solid #111;background:#fff;font:inherit;font-size:15px"><option>le titre</option></select><select aria-label="Comparaison" style="height:48px;padding:0 10px;border-radius:14px;border:2px solid #111;background:#fff;font:inherit;font-size:15px"><option>contient</option></select></div>
+<input aria-label="Valeur" value="critical" style="height:48px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:2px solid #111;font:inherit;font-size:16px">
+</section></div>
+</body></html>
