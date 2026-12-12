@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/T3a1/Area/compare/v0.2.0...v0.3.0) (2026-12-12)
+
+
+### Features
+
+* **mobile:** i18n string tables and base components ([#87](https://github.com/T3a1/Area/issues/87)) ([#175](https://github.com/T3a1/Area/issues/175)) ([cb7886d](https://github.com/T3a1/Area/commit/cb7886d6411cb38ea820a6b9cd2555ce2f682625))
+* **server:** add email_confirmations and sessions tables ([#172](https://github.com/T3a1/Area/issues/172)) ([#178](https://github.com/T3a1/Area/issues/178)) ([1c4be49](https://github.com/T3a1/Area/commit/1c4be4993cdc73d5ba5ad2deb69bfc459c21730d))
+* **server:** complete register and add login with sessions ([#61](https://github.com/T3a1/Area/issues/61)) ([#180](https://github.com/T3a1/Area/issues/180)) ([1029edf](https://github.com/T3a1/Area/commit/1029edf78559773c37db268eaa11d531fff7017e))
+* **server:** register and confirm email ([#60](https://github.com/T3a1/Area/issues/60)) ([#174](https://github.com/T3a1/Area/issues/174)) ([7431c81](https://github.com/T3a1/Area/commit/7431c812f0683f9c1e859884d9637951d941fa43))
+
+
+### Bug fixes
+
+* **server:** sync openapi.json with workflow validation errors ([#75](https://github.com/T3a1/Area/issues/75)) ([#176](https://github.com/T3a1/Area/issues/176)) ([1accf21](https://github.com/T3a1/Area/commit/1accf21eac790c8d9d066536c31d4910ff82bbc4))
+
 ## [0.2.0](https://github.com/T3a1/Area/compare/v0.1.0...v0.2.0) (2026-12-11)
 
 
