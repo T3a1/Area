@@ -47,6 +47,7 @@ export const fr: Strings = {
   workflowsEmptyTitle: 'Pas encore de workflow',
   workflowsEmptyText: "Un workflow relie deux services : quand quelque chose arrive dans l'un, AREA agit dans l'autre.",
   workflowToggleFailed: "Le changement n'a pas pu être enregistré. Réessayez.",
+  servicesLoadFailed: "Les services n'ont pas pu être chargés. Réessayez.",
   workflowPaused: 'en pause',
   workflowNeverRun: 'jamais exécuté',
   workflowRunning: 'en cours',

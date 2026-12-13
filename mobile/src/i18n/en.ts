@@ -45,6 +45,7 @@ export const en = {
   workflowsEmptyTitle: 'No workflow yet',
   workflowsEmptyText: 'A workflow connects two services: when something happens in one, AREA acts in the other.',
   workflowToggleFailed: 'The change could not be saved. Try again.',
+  servicesLoadFailed: 'The services could not be loaded. Try again.',
   workflowPaused: 'paused',
   workflowNeverRun: 'never run',
   workflowRunning: 'running',
