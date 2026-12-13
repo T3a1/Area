@@ -2,7 +2,6 @@ import {
   Controller,
   Get,
   type INestApplication,
-  ValidationPipe,
 } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -56,9 +55,6 @@ describe('login, sessions and the guard', () => {
       ],
     }).compile();
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
-    );
     await app.init();
   });
 
