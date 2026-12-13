@@ -16,7 +16,12 @@ import {
 } from './testing/workflow-fixtures.js';
 import { WorkflowsController } from './workflows.controller.js';
 import { WorkflowValidator } from './workflow-validator.js';
-import { WorkflowsService } from './workflows.service.js';
+import {
+  LAST_RUNS_SQL,
+  RUNS_PAGE_SQL,
+  WorkflowsService,
+} from './workflows.service.js';
+import type { StepRecord } from '../engine/run-step.js';
 
 /** The repository methods the service uses, over an array. */
 class InMemoryWorkflows {
@@ -56,34 +61,74 @@ class InMemoryWorkflows {
   }
 }
 
+interface FakeRun {
+  id: string;
+  workflowId: string;
+  status: RunStatus;
+  branch?: 'then' | 'else' | null;
+  steps?: StepRecord[];
+  error?: string | null;
+  startedAt: Date;
+  finishedAt: Date | null;
+}
+
 /**
- * Stands in for `runs`: answers the last-run query of the service from an
+ * Stands in for `runs`: answers the two run queries of the service from an
  * array. The SQL itself is tested against PostgreSQL in the e2e test.
  */
 class InMemoryRuns {
-  rows: {
-    workflowId: string;
-    status: RunStatus;
-    startedAt: Date;
-    finishedAt: Date | null;
-  }[] = [];
+  rows: FakeRun[] = [];
 
-  async query(_sql: string, [ids]: [string[]]) {
-    return ids.flatMap((id) => {
-      const latest = this.rows
-        .filter((r) => r.workflowId === id)
-        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
-      return latest
-        ? [
-            {
-              workflow_id: id,
-              status: latest.status,
-              started_at: latest.startedAt,
-              finished_at: latest.finishedAt,
-            },
-          ]
-        : [];
-    });
+  addAll(...runs: (Omit<FakeRun, 'id'> & { id?: string })[]) {
+    for (const run of runs) this.rows.push({ id: randomUUID(), ...run });
+  }
+
+  /** Newest first, ties broken by id, like the SQL. */
+  private of(workflowId: string) {
+    return this.rows
+      .filter((r) => r.workflowId === workflowId)
+      .sort(
+        (a, b) =>
+          b.startedAt.getTime() - a.startedAt.getTime() ||
+          (b.id > a.id ? 1 : -1),
+      );
+  }
+
+  async query(sql: string, params: unknown[]) {
+    if (sql === LAST_RUNS_SQL) {
+      const [ids] = params as [string[]];
+      return ids.flatMap((id) => {
+        const latest = this.of(id)[0];
+        return latest
+          ? [
+              {
+                workflow_id: id,
+                status: latest.status,
+                started_at: latest.startedAt,
+                finished_at: latest.finishedAt,
+              },
+            ]
+          : [];
+      });
+    }
+    if (sql === RUNS_PAGE_SQL) {
+      const [id, before, size] = params as [string, string | null, number];
+      let runs = this.of(id);
+      if (before) {
+        const at = runs.findIndex((r) => r.id === before);
+        runs = at === -1 ? [] : runs.slice(at + 1);
+      }
+      return runs.slice(0, size).map((r) => ({
+        id: r.id,
+        status: r.status,
+        branch: r.branch ?? null,
+        steps: r.steps ?? [],
+        error: r.error ?? null,
+        started_at: r.startedAt,
+        finished_at: r.finishedAt,
+      }));
+    }
+    throw new Error(`unexpected SQL: ${sql}`);
   }
 }
 
@@ -343,7 +388,7 @@ describe('/workflows', () => {
 
     it('is the latest run by start time, on every endpoint that returns a workflow', async () => {
       const { id } = await createFor(alice);
-      runs.rows.push(
+      runs.addAll(
         {
           workflowId: id,
           status: 'succeeded',
@@ -389,7 +434,7 @@ describe('/workflows', () => {
       const ran = await createFor(alice, 'Ran');
       const running = await createFor(alice, 'Running');
       const never = await createFor(alice, 'Never');
-      runs.rows.push(
+      runs.addAll(
         {
           workflowId: ran.id,
           status: 'succeeded',
@@ -419,5 +464,147 @@ describe('/workflows', () => {
       });
       expect(byId.get(never.id)).toBeNull();
     });
+  });
+
+  describe('GET /workflows/:id/runs', () => {
+    const step = (
+      id: string,
+      status: StepRecord['status'],
+      extra: Partial<StepRecord> = {},
+    ): StepRecord => ({
+      id,
+      service: 'github',
+      reaction: 'comment',
+      status,
+      startedAt: status === 'skipped' ? null : '2026-12-12T08:00:00.000Z',
+      finishedAt: status === 'skipped' ? null : '2026-12-12T08:00:01.000Z',
+      ...extra,
+    });
+
+    it('is an empty page for a workflow that never ran', async () => {
+      const { id } = await createFor(alice);
+      const { body } = await as(alice).get(`/workflows/${id}/runs`).expect(200);
+      expect(body).toEqual({ runs: [], nextBefore: null });
+    });
+
+    it('returns runs newest first with their steps, without step outputs', async () => {
+      const { id } = await createFor(alice);
+      runs.addAll(
+        {
+          workflowId: id,
+          status: 'succeeded',
+          branch: 'then',
+          steps: [step('notify', 'succeeded', { output: { secret: 'x' } })],
+          startedAt: new Date('2026-12-10T10:00:00Z'),
+          finishedAt: new Date('2026-12-10T10:00:02Z'),
+        },
+        {
+          workflowId: id,
+          status: 'failed',
+          branch: 'then',
+          steps: [
+            step('notify', 'failed', { error: 'Discord answered 401' }),
+            step('log', 'skipped'),
+          ],
+          startedAt: new Date('2026-12-12T08:00:00Z'),
+          finishedAt: new Date('2026-12-12T08:00:01Z'),
+        },
+      );
+
+      const { body } = await as(alice).get(`/workflows/${id}/runs`).expect(200);
+      expect(body.nextBefore).toBeNull();
+      expect(body.runs.map((r: { status: string }) => r.status)).toEqual([
+        'failed',
+        'succeeded',
+      ]);
+      expect(body.runs[0]).toMatchObject({
+        branch: 'then',
+        startedAt: '2026-12-12T08:00:00.000Z',
+        finishedAt: '2026-12-12T08:00:01.000Z',
+        error: null,
+      });
+      expect(body.runs[0].steps).toEqual([
+        {
+          id: 'notify',
+          service: 'github',
+          reaction: 'comment',
+          status: 'failed',
+          startedAt: '2026-12-12T08:00:00.000Z',
+          finishedAt: '2026-12-12T08:00:01.000Z',
+          error: 'Discord answered 401',
+        },
+        {
+          id: 'log',
+          service: 'github',
+          reaction: 'comment',
+          status: 'skipped',
+          startedAt: null,
+          finishedAt: null,
+          error: null,
+        },
+      ]);
+      expect(JSON.stringify(body)).not.toContain('secret');
+    });
+
+    it('pages through every run once, with nextBefore', async () => {
+      const { id } = await createFor(alice);
+      for (let i = 0; i < 5; i++) {
+        runs.addAll({
+          workflowId: id,
+          status: 'succeeded',
+          startedAt: new Date(Date.UTC(2026, 11, 1 + i)),
+          finishedAt: null,
+        });
+      }
+
+      const seen: string[] = [];
+      let before: string | null = null;
+      let pages = 0;
+      do {
+        const url: string =
+          `/workflows/${id}/runs?limit=2` + (before ? `&before=${before}` : '');
+        const { body } = await as(alice).get(url).expect(200);
+        seen.push(...body.runs.map((r: { id: string }) => r.id));
+        before = body.nextBefore;
+        pages++;
+      } while (before);
+
+      expect(pages).toBe(3);
+      expect(seen).toHaveLength(5);
+      expect(new Set(seen).size).toBe(5);
+      const starts = runs.rows
+        .slice()
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+        .map((r) => r.id);
+      expect(seen).toEqual(starts);
+    });
+
+    it('defaults to 20 runs per page', async () => {
+      const { id } = await createFor(alice);
+      for (let i = 0; i < 21; i++) {
+        runs.addAll({
+          workflowId: id,
+          status: 'succeeded',
+          startedAt: new Date(Date.UTC(2026, 11, 1, i)),
+          finishedAt: null,
+        });
+      }
+      const { body } = await as(alice).get(`/workflows/${id}/runs`).expect(200);
+      expect(body.runs).toHaveLength(20);
+      expect(body.nextBefore).toBe(body.runs[19].id);
+    });
+
+    it("answers 404 on another user's workflow", async () => {
+      const { id } = await createFor(bob);
+      await as(alice).get(`/workflows/${id}/runs`).expect(404);
+    });
+
+    it.each(['limit=0', 'limit=101', 'limit=abc', 'before=not-a-uuid'])(
+      'answers 400 on %s',
+      async (query) => {
+        const { id } = await createFor(alice);
+        await as(alice).get(`/workflows/${id}/runs?${query}`).expect(400);
+      },
+    );
   });
 });

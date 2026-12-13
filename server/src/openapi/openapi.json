@@ -794,6 +794,73 @@
           "workflows"
         ]
       }
+    },
+    "/workflows/{id}/runs": {
+      "get": {
+        "operationId": "WorkflowsController_runs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Returns the runs older than this one: pass `nextBefore` of the previous page.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid `limit` or `before`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidWorkflowDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No workflow with this id for this user."
+          }
+        },
+        "tags": [
+          "workflows"
+        ]
+      }
     }
   },
   "info": {
@@ -1456,6 +1523,148 @@
             "$ref": "#/components/schemas/WorkflowDefinitionDto"
           }
         }
+      },
+      "RunBranch": {
+        "type": "string",
+        "enum": [
+          "then",
+          "else"
+        ],
+        "description": "Branch taken after the condition; null until evaluated."
+      },
+      "StepStatus": {
+        "type": "string",
+        "enum": [
+          "succeeded",
+          "failed",
+          "skipped"
+        ]
+      },
+      "RunStepDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Step id from the workflow definition."
+          },
+          "service": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StepStatus"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null for a skipped step."
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null for a skipped step."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the step failed; null unless it failed."
+          }
+        },
+        "required": [
+          "id",
+          "service",
+          "reaction",
+          "status",
+          "startedAt",
+          "finishedAt",
+          "error"
+        ]
+      },
+      "RunDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              }
+            ]
+          },
+          "branch": {
+            "nullable": true,
+            "description": "Branch taken after the condition; null until evaluated.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunBranch"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null while the run is still running."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the run failed, if it failed before or outside a step."
+          },
+          "steps": {
+            "description": "Steps of the branch taken, in execution order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunStepDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "branch",
+          "startedAt",
+          "finishedAt",
+          "error",
+          "steps"
+        ]
+      },
+      "RunPageDto": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunDto"
+            }
+          },
+          "nextBefore": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Pass it as `before` to load the next page; null when there is none."
+          }
+        },
+        "required": [
+          "runs",
+          "nextBefore"
+        ]
       }
     }
   }

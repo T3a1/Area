@@ -33,6 +33,7 @@ describe('workflows in the OpenAPI description', () => {
       '/workflows/{id}',
       '/workflows/{id}/disable',
       '/workflows/{id}/enable',
+      '/workflows/{id}/runs',
     ]);
     expect(Object.keys(document.paths['/workflows/{id}']).sort()).toEqual([
       'delete',
@@ -46,6 +47,9 @@ describe('workflows in the OpenAPI description', () => {
         'UpdateWorkflowDto',
         'WorkflowDto',
         'LastRunDto',
+        'RunPageDto',
+        'RunDto',
+        'RunStepDto',
         'WorkflowDefinitionDto',
         'TriggerDto',
         'ReactionStepDto',
