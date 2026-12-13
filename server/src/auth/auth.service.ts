@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import { AccountStore } from './account-store.js';
+import { AccountStore, type Profile } from './account-store.js';
 import { Mailer } from './mailer.js';
 import { PasswordHasher } from './password-hasher.js';
 
@@ -94,6 +94,16 @@ export class AuthService {
   ): Promise<{ id: string } | null> {
     const session = await this.accounts.findSession(hashToken(token), now);
     return session ? { id: session.userId } : null;
+  }
+
+  /**
+   * The signed-in user's own account. 401 if the user no longer exists, so a
+   * token left from a deleted account opens nothing.
+   */
+  async profile(userId: string): Promise<Profile> {
+    const profile = await this.accounts.findProfile(userId);
+    if (!profile) throw new UnauthorizedException();
+    return profile;
   }
 
   private dummy(): Promise<string> {

@@ -4,6 +4,7 @@ import { Mailer } from './mailer.js';
 interface FakeUser extends AccountRecord {
   email: string;
   passwordHash: string | null;
+  createdAt: Date;
 }
 
 export class FakeStore extends AccountStore {
@@ -24,6 +25,7 @@ export class FakeStore extends AccountStore {
       email,
       passwordHash,
       emailVerifiedAt: null,
+      createdAt: new Date(),
     };
     this.users.push(user);
     return user;
@@ -40,6 +42,12 @@ export class FakeStore extends AccountStore {
   }
   async deleteSession(tokenHash: Buffer) {
     this.sessions.delete(FakeStore.key(tokenHash));
+  }
+  async findProfile(userId: string) {
+    const user = this.users.find((u) => u.id === userId);
+    return user
+      ? { id: user.id, email: user.email, createdAt: user.createdAt }
+      : null;
   }
   async saveConfirmation(userId: string, tokenHash: Buffer, expiresAt: Date) {
     for (const [hash, c] of this.confirmations) {

@@ -52,3 +52,14 @@ export class SessionDto {
   @ApiProperty({ format: 'date-time' })
   expiresAt: string;
 }
+
+export class UserDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ example: 'ada@example.com' })
+  email: string;
+
+  @ApiProperty({ format: 'date-time' })
+  createdAt: string;
+}

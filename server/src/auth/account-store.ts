@@ -3,6 +3,12 @@ export interface AccountRecord {
   emailVerifiedAt: Date | null;
 }
 
+export interface Profile {
+  id: string;
+  email: string;
+  createdAt: Date;
+}
+
 export interface Credentials extends AccountRecord {
   /** Null for accounts created only through an OAuth identity. */
   passwordHash: string | null;
@@ -50,4 +56,7 @@ export abstract class AccountStore {
   ): Promise<{ userId: string } | null>;
 
   abstract deleteSession(tokenHash: Buffer): Promise<void>;
+
+  /** What the user may see of their own account. Null for an unknown id. */
+  abstract findProfile(userId: string): Promise<Profile | null>;
 }

@@ -14,6 +14,7 @@ import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { CurrentUser, type AuthenticatedUser } from './current-user.js';
 import { Mailer } from './mailer.js';
+import { MeController } from './me.controller.js';
 import { Public } from './public.js';
 import { FakeMailer, FakeStore, PASSWORD } from './testing.js';
 
@@ -46,7 +47,7 @@ describe('login, sessions and the guard', () => {
     store = new FakeStore();
     mailer = new FakeMailer();
     const moduleRef = await Test.createTestingModule({
-      controllers: [AuthController, ProbeController],
+      controllers: [AuthController, MeController, ProbeController],
       providers: [
         AuthService,
         { provide: APP_GUARD, useClass: AuthGuard },
@@ -124,6 +125,7 @@ describe('login, sessions and the guard', () => {
       email: 'g@example.com',
       passwordHash: null,
       emailVerifiedAt: new Date(),
+      createdAt: new Date(),
     });
     await login('g@example.com', PASSWORD).expect(401);
   });
@@ -186,5 +188,50 @@ describe('login, sessions and the guard', () => {
       .get('/private')
       .set('Authorization', `Bearer ${b}`)
       .expect(200);
+  });
+
+  describe('GET /me', () => {
+    const me = (token?: string) => {
+      const req = request(server()).get('/me');
+      return token ? req.set('Authorization', `Bearer ${token}`) : req;
+    };
+
+    it('returns the account of the session, and nothing else', async () => {
+      await confirmedUser();
+      const { body } = await login().expect(200);
+      const res = await me(body.token).expect(200);
+      const user = store.users[0];
+      expect(res.body).toEqual({
+        id: user.id,
+        email: 'ada@example.com',
+        createdAt: user.createdAt.toISOString(),
+      });
+    });
+
+    it('answers 401 without a session, with a bad token or an expired one', async () => {
+      await confirmedUser();
+      const { body } = await login().expect(200);
+      await me().expect(401);
+      await me('not-a-token').expect(401);
+      for (const s of store.sessions.values()) s.expiresAt = new Date(0);
+      await me(body.token).expect(401);
+    });
+
+    it('answers 401 after logout', async () => {
+      await confirmedUser();
+      const { body } = await login().expect(200);
+      await request(server())
+        .post('/auth/logout')
+        .set('Authorization', `Bearer ${body.token}`)
+        .expect(204);
+      await me(body.token).expect(401);
+    });
+
+    it('answers 401 when the user no longer exists', async () => {
+      await confirmedUser();
+      const { body } = await login().expect(200);
+      store.users = [];
+      await me(body.token).expect(401);
+    });
   });
 });
