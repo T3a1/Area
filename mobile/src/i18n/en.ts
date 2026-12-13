@@ -45,6 +45,14 @@ export const en = {
   workflowsEmptyTitle: 'No workflow yet',
   workflowsEmptyText: 'A workflow connects two services: when something happens in one, AREA acts in the other.',
   workflowToggleFailed: 'The change could not be saved. Try again.',
+  workflowPaused: 'paused',
+  workflowNeverRun: 'never run',
+  workflowRunning: 'running',
+  workflowFailed: 'failed',
+  justNow: 'just now',
+  minutesAgo: '{n} min ago',
+  hoursAgo: '{n} h ago',
+  yesterdayAt: 'yesterday, {time}',
 };
 
 /** Type every string table must match. */

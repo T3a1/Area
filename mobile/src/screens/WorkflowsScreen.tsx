@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type { ApiClient } from '../api/client';
 import { AppButton } from '../components/AppButton';
 import { ErrorMessage } from '../components/ErrorMessage';
@@ -8,10 +16,15 @@ import { TextLink } from '../components/TextLink';
 import { WorkflowCard } from '../components/WorkflowCard';
 import { strings } from '../i18n';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
-import type { Workflow } from '../workflows/describe';
+import type { Service, Workflow } from '../workflows/describe';
+import { workflowStatus } from '../workflows/status';
 
 type Props = {
   api: ApiClient;
+  /** Address of the server, to load the service logos from. */
+  serverAddress: string;
+  /** Session token, sent with the logo requests: the server protects them. */
+  token: string;
   signingOut: boolean;
   /** Temporary: sign-out moves to the settings screen with the tab bar. */
   onSignOut: () => void;
@@ -21,23 +34,29 @@ type Props = {
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; workflows: Workflow[] };
+  | { status: 'ready'; workflows: Workflow[]; services: ReadonlyMap<string, Service> };
 
 /**
- * Lists the user's workflows as a column of cards and lets them enable or disable each
- * one. The switch changes at once; if the server refuses or cannot be reached, it goes back and
- * an error is shown.
+ * Lists the user's workflows as a grid of cards and lets them enable or disable each
+ * one. Each card shows the logo of its trigger service (from `GET /about.json`) and the status
+ * of its last run. The switch changes at once; if the server refuses or cannot be reached, it
+ * goes back and an error is shown.
  *
  * @param props.api Client of the configured server, with the session token.
+ * @param props.serverAddress Address of the configured server.
+ * @param props.token Session token, for the logo requests.
  * @param props.signingOut `true` while the sign-out request runs.
  * @param props.onSignOut Called by the sign-out link.
  * @returns The workflows screen.
  */
-export function WorkflowsScreen({ api, signingOut, onSignOut }: Props) {
+export function WorkflowsScreen({ api, serverAddress, token, signingOut, onSignOut }: Props) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
   const [toggleError, setToggleError] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  const cardWidth = (width - 2 * spacing.l - spacing.m) / 2;
+  const logoHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
   /**
    * Fetches the list and shows it.
@@ -46,10 +65,10 @@ export function WorkflowsScreen({ api, signingOut, onSignOut }: Props) {
    */
   const fetchWorkflows = useCallback(async (): Promise<string | null> => {
     try {
-      const { data } = await api.GET('/workflows');
+      const [{ data }, services] = await Promise.all([api.GET('/workflows'), loadServices(api)]);
       if (data === undefined)
         return strings.workflowsLoadFailed;
-      setLoad({ status: 'ready', workflows: data });
+      setLoad({ status: 'ready', workflows: data, services });
       return null;
     } catch {
       return strings.serverUnreachable;
@@ -155,21 +174,67 @@ export function WorkflowsScreen({ api, signingOut, onSignOut }: Props) {
         <FlatList
           data={load.workflows}
           keyExtractor={(w) => w.id}
+          numColumns={2}
           contentContainerStyle={styles.list}
+          columnWrapperStyle={styles.row}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
           renderItem={({ item, index }) => (
-            <WorkflowCard
-              workflow={item}
-              index={index}
-              saving={saving.has(item.id)}
-              onToggle={(enabled) => void toggle(item, enabled)}
-            />
+            <View style={{ width: cardWidth }}>
+              <WorkflowCard
+                workflow={item}
+                index={index}
+                logo={{ ...triggerLogo(item, load.services, serverAddress), headers: logoHeaders }}
+                status={workflowStatus(item)}
+                saving={saving.has(item.id)}
+                onToggle={(enabled) => void toggle(item, enabled)}
+              />
+            </View>
           )}
           ListEmptyComponent={<EmptyState />}
         />
       )}
     </Screen>
   );
+}
+
+/**
+ * Loads the services from `GET /about.json`. The list works without them: on failure the
+ * cards show the service ids and no logo.
+ *
+ * @param api Client of the configured server.
+ * @returns The services by id, empty if they cannot be loaded.
+ */
+async function loadServices(api: ApiClient): Promise<ReadonlyMap<string, Service>> {
+  try {
+    const { data } = await api.GET('/about.json');
+    return new Map((data?.server.services ?? []).map((s) => [s.name, s]));
+  } catch {
+    return new Map();
+  }
+}
+
+/**
+ * Logo of the trigger service of a workflow.
+ *
+ * @param workflow Workflow of the card.
+ * @param services Services by id.
+ * @param serverAddress Address of the server, for logo paths like `/static/services/github.png`.
+ * @returns The service human name (its id if unknown) and the full logo address, if any.
+ */
+function triggerLogo(
+  workflow: Workflow,
+  services: ReadonlyMap<string, Service>,
+  serverAddress: string,
+): { name: string; uri: string | null } {
+  const id = workflow.definition.trigger.service;
+  const service = services.get(id);
+  if (service === undefined)
+    return { name: id, uri: null };
+  const path = service.icon_url;
+  const uri = /^https?:\/\//.test(path)
+    ? path
+    : `${serverAddress.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
+  return { name: service.display_name, uri };
 }
 
 /**
@@ -210,6 +275,7 @@ const styles = StyleSheet.create({
   },
   center: { flex: 1, justifyContent: 'center', gap: spacing.m },
   list: { gap: spacing.m, paddingBottom: spacing.xl, flexGrow: 1 },
+  row: { gap: spacing.m },
   empty: { gap: 10 },
   shapes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.m, marginBottom: 18 },
   shape: { width: '47%', flexGrow: 1, height: SHAPE_HEIGHT },

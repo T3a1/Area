@@ -94,6 +94,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The account of the signed-in user */
+        get: operations["MeController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subscriptions": {
         parameters: {
             query?: never;
@@ -160,6 +177,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AboutController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/static/services/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AboutController_icon"];
         put?: never;
         post?: never;
         delete?: never;
@@ -257,6 +290,14 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
+        UserDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example ada@example.com */
+            email: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         SubscriptionDto: {
             /** @example github */
             service: string;
@@ -282,6 +323,63 @@ export interface components {
             service: string;
             /** @enum {string} */
             status: "connected" | "error";
+        };
+        AboutClientDto: {
+            /**
+             * @description IP address of the client that made the request
+             * @example 10.0.0.1
+             */
+            host: string;
+        };
+        AboutNodeDto: {
+            /**
+             * @description Action or REAction id
+             * @example new_issue
+             */
+            name: string;
+            /**
+             * @description Human name
+             * @example New issue
+             */
+            display_name: string;
+            /** @example A new issue is opened in a repository. */
+            description: string;
+        };
+        AboutServiceDto: {
+            /**
+             * @description Service id
+             * @example github
+             */
+            name: string;
+            /**
+             * @description Human name
+             * @example GitHub
+             */
+            display_name: string;
+            /**
+             * @description Path of the 128×128 PNG logo, on this server
+             * @example /static/services/github.png
+             */
+            icon_url: string;
+            /**
+             * @description Brand color, `#rrggbb`
+             * @example #181717
+             */
+            color?: string;
+            actions: components["schemas"]["AboutNodeDto"][];
+            reactions: components["schemas"]["AboutNodeDto"][];
+        };
+        AboutServerDto: {
+            /**
+             * @description Server time, in seconds since the Unix epoch
+             * @example 1796810400
+             */
+            current_time: number;
+            services: components["schemas"]["AboutServiceDto"][];
+        };
+        AboutDto: {
+            client: components["schemas"]["AboutClientDto"];
+            server: components["schemas"]["AboutServerDto"];
         };
         TriggerDto: {
             /**
@@ -334,6 +432,18 @@ export interface components {
             /** @default [] */
             else?: components["schemas"]["ReactionStepDto"][];
         };
+        /** @enum {string} */
+        RunStatus: "running" | "succeeded" | "failed";
+        LastRunDto: {
+            status: components["schemas"]["RunStatus"];
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Null while the run is still running.
+             */
+            finishedAt: string | null;
+        };
         WorkflowDto: {
             /** Format: uuid */
             id: string;
@@ -344,6 +454,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description The latest run, by start time. Null if it never ran. */
+            lastRun: components["schemas"]["LastRunDto"] | null;
         };
         CreateWorkflowDto: {
             /** @example Bug triage */
@@ -520,6 +632,32 @@ export interface operations {
             };
         };
     };
+    MeController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDto"];
+                };
+            };
+            /** @description No valid session. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SubscriptionsController_list: {
         parameters: {
             query?: never;
@@ -681,6 +819,37 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AboutDto"];
+                };
+            };
+        };
+    };
+    AboutController_icon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PNG logo, 128×128 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description No service has this logo */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

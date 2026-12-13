@@ -2,13 +2,24 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { workflow } from '../workflows/fixtures';
 import { WorkflowCard } from './WorkflowCard';
 
+const LOGO = { name: 'GitHub', uri: null };
+
 describe('WorkflowCard', () => {
-  test('shows the name and the state of an enabled workflow', async () => {
+  test('shows the name, status, logo initials and state of an enabled workflow', async () => {
     await render(
-      <WorkflowCard workflow={workflow()} index={0} saving={false} onToggle={jest.fn()} />,
+      <WorkflowCard
+        workflow={workflow()}
+        index={0}
+        logo={LOGO}
+        status="12 min ago"
+        saving={false}
+        onToggle={jest.fn()}
+      />,
     );
 
     expect(screen.getByText('Bug triage')).toBeOnTheScreen();
+    expect(screen.getByText('12 min ago')).toBeOnTheScreen();
+    expect(screen.getByText('GH', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Bug triage' })).toBeChecked();
   });
 
@@ -17,6 +28,8 @@ describe('WorkflowCard', () => {
       <WorkflowCard
         workflow={workflow({ enabled: false })}
         index={0}
+        logo={LOGO}
+        status="paused"
         saving={false}
         onToggle={jest.fn()}
       />,
@@ -29,7 +42,14 @@ describe('WorkflowCard', () => {
     const user = userEvent.setup();
     const onToggle = jest.fn();
     await render(
-      <WorkflowCard workflow={workflow()} index={0} saving={false} onToggle={onToggle} />,
+      <WorkflowCard
+        workflow={workflow()}
+        index={0}
+        logo={LOGO}
+        status="12 min ago"
+        saving={false}
+        onToggle={onToggle}
+      />,
     );
 
     await user.press(screen.getByRole('switch', { name: 'Bug triage' }));
@@ -38,7 +58,16 @@ describe('WorkflowCard', () => {
   });
 
   test('disables the switch while saving', async () => {
-    await render(<WorkflowCard workflow={workflow()} index={0} saving onToggle={jest.fn()} />);
+    await render(
+      <WorkflowCard
+        workflow={workflow()}
+        index={0}
+        logo={LOGO}
+        status="12 min ago"
+        saving
+        onToggle={jest.fn()}
+      />,
+    );
 
     expect(screen.getByRole('switch', { name: 'Bug triage' })).toBeDisabled();
   });

@@ -1,4 +1,4 @@
-import { FALLBACK_LANGUAGE, pickLanguage, tables } from '.';
+import { FALLBACK_LANGUAGE, format, pickLanguage, tables } from '.';
 
 const reference = Object.keys(tables[FALLBACK_LANGUAGE]).sort();
 
@@ -13,6 +13,31 @@ describe('string tables', () => {
     for (const [key, value] of Object.entries(table)) {
       expect({ key, value: value.trim() }).not.toEqual({ key, value: '' });
     }
+  });
+});
+
+describe('placeholders', () => {
+  /**
+   * Lists the `{name}` placeholders of a string.
+   *
+   * @param value String from a table.
+   * @returns Placeholder names, sorted.
+   */
+  const placeholders = (value: string) => (value.match(/\{\w+\}/g) ?? []).sort();
+
+  test.each(Object.keys(tables))('%s has the placeholders of the reference table', (language) => {
+    const table = tables[language as keyof typeof tables];
+    const reference = tables[FALLBACK_LANGUAGE];
+    for (const key of Object.keys(reference) as (keyof typeof reference)[]) {
+      expect({ key, found: placeholders(table[key]) }).toEqual({
+        key,
+        found: placeholders(reference[key]),
+      });
+    }
+  });
+
+  test('format replaces known placeholders and keeps the others', () => {
+    expect(format('{n} min ago, {x}', { n: 5 })).toBe('5 min ago, {x}');
   });
 });
 

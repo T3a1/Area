@@ -1,7 +1,8 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { createApiClient } from '../api/client';
+import { LOGO_TEST_ID } from '../components/ServiceLogo';
 import { strings } from '../i18n';
-import { workflow } from '../workflows/fixtures';
+import { service, workflow } from '../workflows/fixtures';
 import { WorkflowsScreen } from './WorkflowsScreen';
 
 const BASE_URL = 'https://area.example.com';
@@ -20,7 +21,9 @@ function fakeServer(answer: (method: string, path: string) => Answer) {
   const requests: Request[] = [];
   const fetchImpl: typeof fetch = async (input) => {
     const request = input as Request;
-    requests.push(request);
+    // The services request is not counted: the tests check the workflow requests.
+    if (!request.url.endsWith('/about.json'))
+      requests.push(request);
     const result = answer(request.method, new URL(request.url).pathname);
     if (result === null)
       throw new TypeError('Network request failed');
@@ -35,14 +38,38 @@ function fakeServer(answer: (method: string, path: string) => Answer) {
 /**
  * Renders the screen.
  *
- * @param answer Answers of the fake server.
+ * @param answer Answers of the fake server, except `GET /about.json`.
+ * @param about Answer to `GET /about.json`; the server knows no service by default.
  * @returns The recorded requests and the sign-out mock.
  */
-async function renderScreen(answer: (method: string, path: string) => Answer) {
-  const { requests, api } = fakeServer(answer);
+async function renderScreen(
+  answer: (method: string, path: string) => Answer,
+  about: Answer = { status: 200, body: aboutBody([]) },
+) {
+  const { requests, api } = fakeServer((method, path) =>
+    path === '/about.json' ? about : answer(method, path),
+  );
   const onSignOut = jest.fn();
-  await render(<WorkflowsScreen api={api} signingOut={false} onSignOut={onSignOut} />);
+  await render(
+    <WorkflowsScreen
+      api={api}
+      serverAddress={BASE_URL}
+      token={TOKEN}
+      signingOut={false}
+      onSignOut={onSignOut}
+    />,
+  );
   return { requests, onSignOut };
+}
+
+/**
+ * Body of `GET /about.json`.
+ *
+ * @param services Services the server knows.
+ * @returns The body.
+ */
+function aboutBody(services: ReturnType<typeof service>[]) {
+  return { client: { host: '10.0.0.1' }, server: { current_time: 0, services } };
 }
 
 const TRIAGE = workflow({ id: 'w1', name: 'Bug triage', enabled: true });
@@ -144,5 +171,33 @@ describe('WorkflowsScreen', () => {
     await user.press(screen.getByRole('button', { name: strings.signOut }));
 
     expect(onSignOut).toHaveBeenCalledTimes(1);
+  });
+
+  test('shows the trigger service logo from the server', async () => {
+    await renderScreen(
+      () => ({ status: 200, body: [TRIAGE] }),
+      { status: 200, body: aboutBody([service('github', 'GitHub')]) },
+    );
+
+    expect(await screen.findByText('Bug triage')).toBeOnTheScreen();
+    const logo = screen.getByTestId(LOGO_TEST_ID, { includeHiddenElements: true });
+    expect(logo.props.source).toEqual({
+      uri: `${BASE_URL}/static/services/github.png`,
+      headers: { Authorization: `Bearer ${TOKEN}` },
+    });
+  });
+
+  test('shows the list with initials when the services cannot be loaded', async () => {
+    await renderScreen(() => ({ status: 200, body: [TRIAGE] }), null);
+
+    expect(await screen.findByText('Bug triage')).toBeOnTheScreen();
+    expect(screen.getByText('GI', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  test('shows the status of each workflow', async () => {
+    await renderScreen(() => ({ status: 200, body: [TRIAGE, BRIEF] }));
+
+    expect(await screen.findByText(strings.workflowNeverRun)).toBeOnTheScreen();
+    expect(screen.getByText(strings.workflowPaused)).toBeOnTheScreen();
   });
 });

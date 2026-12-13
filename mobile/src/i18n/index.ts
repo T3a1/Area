@@ -28,3 +28,16 @@ export const language: Language = pickLanguage(getLocales()[0]?.languageCode);
 
 /** String table of the current language. */
 export const strings: Strings = tables[language];
+
+/**
+ * Puts values into a string that has `{name}` placeholders.
+ *
+ * @param template String from a table, e.g. `{n} min ago`.
+ * @param values Value of each placeholder, by name.
+ * @returns The string with every known placeholder replaced.
+ */
+export function format(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
+  );
+}
