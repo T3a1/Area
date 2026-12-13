@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
+import { servicePastel } from '../components/servicePastel'
 import { useDateFormat, useDocumentTitle } from './hooks'
 import { LoadError, StatusBadge } from './shared'
 import { loadErrorKey, setEnabled, type LoadErrorKey, type Workflow } from './workflowState'
@@ -84,7 +85,7 @@ export function WorkflowsPage() {
           <h1 id="page-title">{title}</h1>
           <p className="workflows__description">{t('pages.workflows.description')}</p>
         </div>
-        <a className="primary-link" href="/workflows/new">
+        <a className="button button--primary" href="/workflows/new">
           {t('workflows.new')}
         </a>
       </header>
@@ -131,7 +132,11 @@ function WorkflowItem({ workflow, busy, onToggle }: WorkflowItemProps) {
   const { lastRun } = workflow
 
   return (
-    <li className="workflow-item" aria-labelledby={nameId}>
+    // Blocs workflow card: the pastel of the trigger service, surface when paused.
+    <li
+      className={`workflow-item workflow-item--${workflow.enabled ? servicePastel(workflow.definition.trigger.service) : 'paused'}`}
+      aria-labelledby={nameId}
+    >
       <div className="workflow-item__main">
         <h2 id={nameId} className="workflow-item__name">
           {workflow.name}

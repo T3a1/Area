@@ -19,7 +19,7 @@ import { StepNodeView } from './StepNodeView'
 const nodeTypes: NodeTypes = { step: StepNodeView }
 
 // The arrow shows which way the workflow runs.
-const linkOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--color-border-strong)' } }
+const linkOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--icon-idle)' } }
 
 // Delete is what React Flow's own description announces, but its default is Backspace only (ADR-0005).
 const deleteKeys = ['Delete', 'Backspace']

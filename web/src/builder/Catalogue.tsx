@@ -28,7 +28,7 @@ export function Catalogue({ services, triggerTaken, conditionTaken, onAdd, onAdd
         )}
         <button
           type="button"
-          className="catalogue__entry"
+          className="catalogue__entry catalogue__entry--condition"
           aria-disabled={conditionTaken || undefined}
           aria-describedby={conditionTaken ? 'catalogue-condition-taken' : undefined}
           onClick={onAddCondition}
@@ -46,6 +46,7 @@ export function Catalogue({ services, triggerTaken, conditionTaken, onAdd, onAdd
         <section key={service.name} className="catalogue__service" aria-labelledby={`catalogue-service-${index}`}>
           <h3 id={`catalogue-service-${index}`}>{service.name}</h3>
           <EntryList
+            kind="trigger"
             title={t('builder.catalogue.triggers')}
             entries={service.actions}
             action={t('builder.catalogue.addTrigger')}
@@ -54,6 +55,7 @@ export function Catalogue({ services, triggerTaken, conditionTaken, onAdd, onAdd
             onPick={(entry) => onAdd('trigger', service.name, entry)}
           />
           <EntryList
+            kind="reaction"
             title={t('builder.catalogue.reactions')}
             entries={service.reactions}
             action={t('builder.catalogue.addReaction')}
@@ -67,6 +69,8 @@ export function Catalogue({ services, triggerTaken, conditionTaken, onAdd, onAdd
 }
 
 type EntryListProps = {
+  // Gives the entries the colour of the step they add: violet trigger, mint reaction (Blocs).
+  kind: NodeKind
   title: string
   entries: CatalogueEntry[]
   action: string
@@ -74,13 +78,13 @@ type EntryListProps = {
   onPick: (entry: CatalogueEntry) => void
 }
 
-function EntryList({ title, entries, action, disabled, onPick }: EntryListProps) {
+function EntryList({ kind, title, entries, action, disabled, onPick }: EntryListProps) {
   if (entries.length === 0) return null
 
   return (
     <>
       <h4 className="catalogue__kind">{title}</h4>
-      <ul className="catalogue__list">
+      <ul className={`catalogue__list catalogue__list--${kind}`}>
         {entries.map((entry) => (
           <li key={entry.name}>
             <button

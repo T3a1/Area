@@ -142,9 +142,9 @@ export function WorkflowBuilderPage() {
             </p>
           )}
           {catalogue.status === 'error' && (
-            <div className="catalogue__error" role="alert">
+            <div className="alert" role="alert">
               <p>{t('builder.catalogue.error')}</p>
-              <button type="button" className="builder__button" onClick={retry}>
+              <button type="button" className="button button--secondary" onClick={retry}>
                 {t('builder.catalogue.retry')}
               </button>
             </div>

@@ -37,7 +37,7 @@ export function ConfirmPage() {
           <h2>{t('auth.confirm.doneTitle')}</h2>
           <p>{t('auth.confirm.doneBody')}</p>
         </div>
-        <a className="auth__action" href="/login">
+        <a className="button button--primary" href="/login">
           {t('auth.confirm.logInLink')}
         </a>
       </AuthPage>
@@ -52,7 +52,7 @@ export function ConfirmPage() {
         {state.step === 'error' && t(`auth.errors.${state.error}`)}
       </div>
       {canRetry ? (
-        <button className="auth-form__submit" type="button" aria-disabled={state.step === 'busy' || undefined} onClick={confirm}>
+        <button className="button button--primary" type="button" aria-disabled={state.step === 'busy' || undefined} onClick={confirm}>
           {t(state.step === 'busy' ? 'auth.confirm.busy' : 'auth.confirm.submit')}
         </button>
       ) : (

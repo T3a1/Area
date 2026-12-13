@@ -6,91 +6,46 @@
 }
 
 .auth__description {
-  font-size: var(--text-lg);
-  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-muted);
 }
 
+/* Blocs forms: gap 18 between blocks, fields full width. */
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 18px;
 }
 
-.auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.auth-form .field {
+  max-width: none;
 }
 
-.auth-field label {
-  font-weight: var(--weight-medium);
-}
-
-.auth-field input {
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.auth-field input[aria-invalid='true'] {
-  border-color: var(--color-danger);
-  border-width: 2px;
-}
-
-.auth-field__hint {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.auth-field__error {
-  font-size: var(--text-sm);
-  color: var(--color-danger);
+.auth-form .button--primary {
+  align-self: stretch;
 }
 
 /* Empty until there is an error: kept in the page so readers announce its text. */
 .auth-alert:not(:empty) {
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: var(--pink);
+  color: var(--ink);
 }
 
-.auth-form__submit,
-.auth__action {
-  align-self: start;
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.auth-form__submit:hover,
-.auth__action:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
-.auth-form__submit[aria-disabled='true'] {
-  cursor: progress;
-}
-
+/* Success: a mint block. */
 .auth-notice {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border-left: var(--space-1) solid var(--color-success);
-  background: var(--color-surface);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-4xl);
+  background: var(--mint);
+  color: var(--ink);
 }
 
-.auth-notice h2 {
-  font-size: var(--text-lg);
+.auth-notice p {
+  color: var(--text-secondary);
 }

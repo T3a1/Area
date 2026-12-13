@@ -61,7 +61,7 @@ export function CredentialsForm({ mode, onSubmit }: CredentialsFormProps) {
         {serverError && t(`auth.errors.${serverError}`)}
       </div>
 
-      <div className="auth-field">
+      <div className="field">
         <label htmlFor={`${id}-email`}>{t('auth.email')}</label>
         <input
           ref={emailRef}
@@ -75,16 +75,16 @@ export function CredentialsForm({ mode, onSubmit }: CredentialsFormProps) {
           aria-describedby={fieldErrors.email ? emailErrorId : undefined}
         />
         {fieldErrors.email && (
-          <p id={emailErrorId} className="auth-field__error">
+          <p id={emailErrorId} className="field__error">
             {t(`auth.errors.${fieldErrors.email}`)}
           </p>
         )}
       </div>
 
-      <div className="auth-field">
+      <div className="field">
         <label htmlFor={`${id}-password`}>{t('auth.password')}</label>
         {newPassword && (
-          <p id={passwordHintId} className="auth-field__hint">
+          <p id={passwordHintId} className="field__hint">
             {t('auth.passwordHint')}
           </p>
         )}
@@ -103,13 +103,13 @@ export function CredentialsForm({ mode, onSubmit }: CredentialsFormProps) {
           }
         />
         {fieldErrors.password && (
-          <p id={passwordErrorId} className="auth-field__error">
+          <p id={passwordErrorId} className="field__error">
             {t(`auth.errors.${fieldErrors.password}`)}
           </p>
         )}
       </div>
 
-      <button className="auth-form__submit" type="submit" aria-disabled={busy || undefined}>
+      <button className="button button--primary" type="submit" aria-disabled={busy || undefined}>
         {t(busy ? `auth.${mode}.busy` : `auth.${mode}.submit`)}
       </button>
     </form>

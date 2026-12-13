@@ -7,12 +7,13 @@
 .builder__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .builder__description {
-  font-size: var(--text-lg);
-  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-muted);
 }
 
 .builder__layout {
@@ -36,136 +37,133 @@
   min-width: 0;
 }
 
-.builder__catalogue h2,
-.builder__workflow h2 {
-  font-size: var(--text-lg);
-}
-
 .builder__help,
 .catalogue__note {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.builder__button {
-  align-self: start;
-  padding: var(--space-2) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  font-weight: var(--weight-medium);
-  cursor: pointer;
-}
-
-.builder__button:hover {
-  background: var(--color-accent-hover);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
 }
 
 /* Catalogue */
-
-.catalogue__error {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
 
 .catalogue__service {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding-block: var(--space-3);
-  border-top: var(--border-width) solid var(--color-border);
 }
 
 .catalogue__service h3 {
-  font-size: var(--text-base);
+  font-size: 16px;
+  line-height: 22px;
   text-transform: capitalize;
 }
 
+/* overline */
 .catalogue__kind {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .catalogue__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.catalogue__list--trigger {
+  --entry-fill: var(--violet);
+}
+
+.catalogue__list--reaction {
+  --entry-fill: var(--mint);
+}
+
+/* A Blocs reaction row: pastel of the step it adds, radius 18, at least 64 high. */
 .catalogue__entry {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: start;
   gap: var(--space-1);
   width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
+  min-height: var(--row-min);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--entry-fill, var(--surface));
+  color: var(--ink);
   font: inherit;
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
   text-align: start;
   cursor: pointer;
 }
 
 .catalogue__entry:hover {
-  background: var(--color-bg);
+  box-shadow: inset 0 0 0 var(--border-strong) var(--ink);
 }
 
+/* Taken: back to surface with a grey outline; the note above says why, so colour is not the only cue. */
 .catalogue__entry[aria-disabled='true'] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--border-strong) var(--control-off);
   cursor: not-allowed;
-  border-style: dashed;
 }
 
 .catalogue__name {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 /* Canvas */
 
 .builder-canvas {
   height: min(36rem, 70svh);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-node);
-  background: var(--color-surface);
+  border-radius: var(--radius-5xl);
+  background: var(--surface);
   overflow: hidden;
 }
 
 .builder-canvas .react-flow {
-  --xy-background-color: var(--color-surface);
-  --xy-background-pattern-color: var(--color-border);
-  --xy-controls-button-background-color: var(--color-surface);
-  --xy-controls-button-background-color-hover: var(--color-bg);
-  --xy-controls-button-color: var(--color-text);
-  --xy-controls-button-color-hover: var(--color-text);
-  --xy-controls-button-border-color: var(--color-border-strong);
-  --xy-attribution-background-color: var(--color-surface);
+  --xy-background-color: var(--surface);
+  --xy-background-pattern-color: var(--handle);
+  --xy-controls-button-background-color: var(--paper);
+  --xy-controls-button-background-color-hover: var(--line-soft);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-color-hover: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-attribution-background-color: var(--surface);
   /* Links are the only thing showing the order: 3:1 like other graphics (WCAG 1.4.11). */
-  --xy-edge-stroke: var(--color-border-strong);
+  --xy-edge-stroke: var(--icon-idle);
   --xy-edge-stroke-width: 2;
-  --xy-edge-stroke-selected: var(--color-focus);
+  --xy-edge-stroke-selected: var(--accent);
+}
+
+.builder-canvas .react-flow__controls {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  box-shadow: none;
 }
 
 .builder-canvas .react-flow__attribution a {
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
 
-/* Our node draws its own box: React Flow's default one only adds padding and a border. */
+/* Our node draws its own block: React Flow's default box only adds padding and a border. */
 .builder-canvas .react-flow__node-step {
-  border-radius: var(--radius-node);
+  border-radius: var(--radius-4xl);
 }
 
 .builder-canvas .react-flow__node-step:focus-visible {
@@ -173,84 +171,90 @@
   outline-offset: var(--focus-offset);
 }
 
+/* Blocs creation block: "If" violet, "Then" mint, the condition a surface filter box. */
 .step {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-1\.5);
   width: 16rem;
-  padding: var(--space-3);
-  border: 2px solid var(--step-color);
-  border-radius: var(--radius-node);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-sm);
+  padding: var(--space-3\.5) var(--space-4);
+  border-radius: var(--radius-4xl);
+  background: var(--step-fill);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .step--trigger {
-  --step-color: var(--color-trigger);
-  --step-soft: var(--color-trigger-soft);
+  --step-fill: var(--violet);
 }
 
 .step--condition {
-  --step-color: var(--color-condition);
-  --step-soft: var(--color-condition-soft);
+  --step-fill: var(--paper);
+  border-radius: var(--radius-3xl);
 }
 
 .step--reaction {
-  --step-color: var(--color-reaction);
-  --step-soft: var(--color-reaction-soft);
+  --step-fill: var(--mint);
 }
 
+/* Selected: a 2px ink ring (an outline of the block, not a shadow). */
 .react-flow__node-step.selected .step {
-  background: var(--step-soft);
-  box-shadow: 0 0 0 2px var(--step-color);
+  box-shadow: 0 0 0 var(--border-strong) var(--ink);
 }
 
 .step__kind {
-  align-self: start;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-control);
-  background: var(--step-soft);
-  color: var(--step-color);
-  font-weight: var(--weight-bold);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
 }
 
 .step__title {
-  font-size: var(--text-base);
-  font-weight: var(--weight-medium);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
 }
 
 .step__meta {
-  color: var(--color-text-muted);
+  color: var(--text-secondary);
 }
 
+/* Blocs text danger button. */
 .step__remove {
   align-self: end;
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-danger);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--danger);
   font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .step__remove:hover {
-  background: var(--color-danger-soft);
+  text-decoration: underline;
 }
 
-/* Side forms: condition parameters and links */
+/* Side forms (condition, links): Blocs filter box, surface, radius 22. */
 
 .builder-panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-block: var(--space-3);
-  border-top: var(--border-width) solid var(--color-border);
+  padding: var(--space-4);
+  border-radius: var(--radius-3xl);
+  background: var(--surface);
 }
 
 .builder-panel h3 {
-  font-size: var(--text-base);
+  font-size: 18px;
+  line-height: 22px;
 }
 
 .link-form {
@@ -260,36 +264,15 @@
   gap: var(--space-3);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: min(100%, 16rem);
-  max-width: 32rem;
+/* In the filter box, selects and fields are 48 high, radius 14. */
+.builder-panel .field input,
+.builder-panel .field select {
+  min-height: var(--control-m);
+  border-radius: var(--radius-m);
 }
 
-.field label {
-  font-weight: var(--weight-medium);
-}
-
-.field input,
-.field select {
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.field__hint {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
-.field__error {
+.builder-panel .field__error {
   flex-basis: 100%;
-  color: var(--color-danger);
 }
 
 .link-list {
@@ -306,4 +289,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  min-height: var(--control-m);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
+  font-weight: 700;
 }

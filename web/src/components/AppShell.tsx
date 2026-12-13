@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import lockupUrl from '../assets/area-lockup.svg'
 import { LanguageSwitch } from './LanguageSwitch'
 import './AppShell.css'
 
@@ -31,12 +32,8 @@ export function AppShell({ currentPath, children }: AppShellProps) {
       </a>
       <header className="app-shell__sidebar">
         <a className="brand" href="/" aria-label={t('app.homeLink')}>
-          <svg className="brand__mark" viewBox="0 0 32 16" aria-hidden="true">
-            <circle cx="4" cy="8" r="3.5" className="brand__trigger" />
-            <path d="M8 8 H24" className="brand__wire" />
-            <circle cx="28" cy="8" r="3.5" className="brand__reaction" />
-          </svg>
-          <span className="brand__name">AREA</span>
+          {/* The link's label names it: the logo itself is decorative. */}
+          <img className="brand__lockup" src={lockupUrl} alt="" width="134" height="40" />
         </a>
         <nav aria-label={t('app.mainNav')}>
           <ul className="nav">

@@ -3,53 +3,35 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+}
+
+.runs {
   max-width: 48rem;
 }
 
 .workflows__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
+  align-items: end;
   justify-content: space-between;
   gap: var(--space-4);
 }
 
+.workflows__header > div,
+.runs > header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .workflows__description {
-  font-size: var(--text-lg);
-  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-muted);
 }
 
 .workflows__empty {
-  color: var(--color-text-muted);
-}
-
-.primary-link {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-}
-
-.primary-link:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
-.secondary-button {
-  align-self: start;
-  padding: var(--space-2) var(--space-4);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.secondary-button[aria-disabled='true'] {
-  cursor: progress;
+  color: var(--text-muted);
 }
 
 /* Empty until there is an error: kept in the page so readers announce its text. */
@@ -57,22 +39,15 @@
   display: contents;
 }
 
-.toggle-error:not(:empty),
-.load-error {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+.toggle-error:not(:empty) {
+  padding: var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: var(--pink);
+  color: var(--ink);
 }
 
-.workflow-list,
 .run-list,
-.step-list,
-.picker-list {
+.step-list {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -81,48 +56,92 @@
   list-style: none;
 }
 
+/* Workflow cards: Blocs grid, the web adaptation of the 2-column mobile grid. */
+.workflow-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .workflow-item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  min-height: var(--card-min);
+  padding: var(--space-3\.5);
+  border-radius: var(--radius-4xl);
+  background: var(--card-fill);
+  color: var(--ink);
+}
+
+.workflow-item--violet {
+  --card-fill: var(--violet);
+}
+
+.workflow-item--mint {
+  --card-fill: var(--mint);
+}
+
+.workflow-item--yellow {
+  --card-fill: var(--yellow);
+}
+
+.workflow-item--pink {
+  --card-fill: var(--pink);
+}
+
+.workflow-item--blue {
+  --card-fill: var(--blue);
+}
+
+.workflow-item--paused {
+  --card-fill: var(--surface);
 }
 
 .workflow-item__main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-1\.5);
 }
 
 .workflow-item__name {
-  font-size: var(--text-lg);
+  font-size: 18px;
+  line-height: 22px;
 }
 
+/* On a pastel, secondary text is text-secondary, never text-muted. */
 .workflow-item__last-run,
 .workflow-item__reconnect {
-  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
 }
 
 .workflow-item__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
+/* Blocs switch: 48x28, ink when on, control-off when off, white knob. */
 .switch {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-1);
+  min-height: var(--control-m);
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--color-text);
+  color: var(--ink);
   font: inherit;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -132,73 +151,90 @@
 
 .switch__track {
   display: inline-flex;
-  width: 2.5rem;
-  height: 1.5rem;
-  padding: 2px;
-  border: 2px solid var(--color-border-strong);
-  border-radius: 999px;
-  background: var(--color-surface);
+  align-items: center;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--control-off);
   transition: background 120ms;
 }
 
 .switch__thumb {
-  width: 1rem;
-  height: 1rem;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--color-border-strong);
+  background: var(--paper);
   transition: transform 120ms;
 }
 
 .switch[aria-checked='true'] .switch__track {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
+  background: var(--ink);
 }
 
 .switch[aria-checked='true'] .switch__thumb {
-  background: var(--color-on-accent);
-  transform: translateX(1rem);
+  transform: translateX(20px);
 }
 
+/* Blocs status badge: an icon square on its pastel, then the word. The icon is CSS
+   content with empty alternative text, so readers and tests only get the word. */
 .run-status {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border: var(--border-width) solid currentColor;
-  border-radius: var(--radius-control);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1\.5);
+  vertical-align: middle;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.run-status--succeeded {
-  color: var(--color-success);
+.run-status::before {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  content: '…' / '';
 }
 
-.run-status--failed {
-  color: var(--color-danger);
+.run-status--succeeded::before {
+  background: var(--mint);
+  color: var(--success);
+  content: '✓' / '';
 }
 
+.run-status--failed::before {
+  background: var(--pink);
+  color: var(--danger);
+  content: '!' / '';
+}
+
+/* Runs: one surface block per run. */
 .run-item {
-  border: var(--border-width) solid var(--color-border);
-  border-left: var(--space-1) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-}
-
-.run-item--succeeded {
-  border-left-color: var(--color-success);
-}
-
-.run-item--failed {
-  border-left-color: var(--color-danger);
+  border-radius: var(--radius-4xl);
+  background: var(--surface);
 }
 
 .run-item summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row-min);
   padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-4xl);
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .run-item__branch {
-  color: var(--color-text-muted);
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 .run-item__details {
@@ -209,19 +245,33 @@
 }
 
 .run-item__steps-title {
-  font-size: var(--text-base);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .run-item__error {
-  color: var(--color-danger);
+  color: var(--danger);
   overflow-wrap: anywhere;
 }
 
+/* A white row on the surface block, like a reaction row. */
 .step-item {
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--paper);
 }
 
 .step-item__name {
-  font-weight: var(--weight-medium);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.step-item .run-item__error {
+  flex-basis: 100%;
 }
