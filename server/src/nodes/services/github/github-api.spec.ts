@@ -1,5 +1,6 @@
 import { NotSubscribedError } from '../../../oauth/subscriptions.service.js';
 import type { SubscriptionsService } from '../../../oauth/subscriptions.service.js';
+import { ReconnectRequiredError } from '../../node.types.js';
 import { GithubApi, GithubApiError, assertRepo } from './github-api.js';
 
 const TOKEN = 'gho_secret_token';
@@ -61,10 +62,23 @@ describe('GithubApi', () => {
       Promise.reject(new NotSubscribedError('github')),
     );
 
-    await expect(github.get('u1', '/user')).rejects.toMatchObject({
-      status: 401,
-    });
+    const error = await github.get('u1', '/user').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ReconnectRequiredError);
+    expect(error).toMatchObject({ service: 'github', status: 401 });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('asks to reconnect when GitHub refuses the token (expired or revoked)', async () => {
+    respond(401, { message: `bad credentials ${TOKEN}` });
+
+    const error = await api()
+      .api.get('u1', '/user')
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ReconnectRequiredError);
+    expect(error).toMatchObject({ service: 'github', status: 401 });
+    expect((error as Error).message).not.toContain(TOKEN);
   });
 
   it('fails with the status when GitHub refuses, and never leaks the token', async () => {

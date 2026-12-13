@@ -3,6 +3,7 @@ import {
   NotSubscribedError,
   SubscriptionsService,
 } from '../../../oauth/subscriptions.service.js';
+import { ReconnectRequiredError } from '../../node.types.js';
 
 const API_URL = 'https://api.github.com';
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -74,6 +75,13 @@ export class GithubApi {
       throw new GithubApiError(502, 'GitHub did not answer');
     }
     if (!response.ok) {
+      // An expired or revoked token: only reconnecting can fix it.
+      if (response.status === 401) {
+        throw new ReconnectRequiredError(
+          'github',
+          `GitHub refused the token of the user (401)`,
+        );
+      }
       throw new GithubApiError(
         response.status,
         `GitHub answered ${response.status} on ${init.method} ${url.pathname}`,
@@ -87,7 +95,7 @@ export class GithubApi {
       return await this.subscriptions.accessToken(userId, 'github');
     } catch (error) {
       if (error instanceof NotSubscribedError) {
-        throw new GithubApiError(401, 'The user is not subscribed to github');
+        throw new ReconnectRequiredError('github');
       }
       throw error;
     }

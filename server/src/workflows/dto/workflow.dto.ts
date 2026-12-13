@@ -55,6 +55,7 @@ export interface LastRun {
   status: RunStatus;
   startedAt: Date;
   finishedAt: Date | null;
+  needsReconnect: string | null;
 }
 
 export class LastRunDto {
@@ -71,6 +72,16 @@ export class LastRunDto {
     description: 'Null while the run is still running.',
   })
   finishedAt: Date | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'github',
+    description:
+      'Service whose connection is missing or expired, when that is why the ' +
+      'run failed: clients offer to reconnect it. Null otherwise.',
+  })
+  needsReconnect: string | null;
 }
 
 export class WorkflowDto {
@@ -111,6 +122,7 @@ export class WorkflowDto {
         status: lastRun.status,
         startedAt: lastRun.startedAt,
         finishedAt: lastRun.finishedAt,
+        needsReconnect: lastRun.needsReconnect,
       },
     };
   }

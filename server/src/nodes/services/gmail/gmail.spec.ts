@@ -1,6 +1,7 @@
 import { NotSubscribedError } from '../../../oauth/subscriptions.service.js';
 import type { SubscriptionsService } from '../../../oauth/subscriptions.service.js';
 import { checkSchema, validateValue } from '../../node-schema.js';
+import { ReconnectRequiredError } from '../../node.types.js';
 import { GmailApi, GmailApiError } from './gmail-api.js';
 import { GmailSendReaction } from './send.reaction.js';
 
@@ -114,10 +115,25 @@ describe('gmail.send', () => {
       Promise.reject(new NotSubscribedError('gmail')),
     );
 
-    await expect(
-      node.execute({ to: 'a@b.fr', subject: 's', body: 'b' }, context),
-    ).rejects.toMatchObject({ status: 401 });
+    const error = await node
+      .execute({ to: 'a@b.fr', subject: 's', body: 'b' }, context)
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ReconnectRequiredError);
+    expect(error).toMatchObject({ service: 'gmail', status: 401 });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('asks to reconnect when Gmail refuses the token (expired or revoked)', async () => {
+    stubFetch(401, { error: { message: `invalid ${TOKEN}` } });
+
+    const error = await setup()
+      .node.execute({ to: 'a@b.fr', subject: 's', body: 'b' }, context)
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ReconnectRequiredError);
+    expect(error).toMatchObject({ service: 'gmail', status: 401 });
+    expect((error as Error).message).not.toContain(TOKEN);
   });
 
   it('fails the step with the status, never leaking the token', async () => {

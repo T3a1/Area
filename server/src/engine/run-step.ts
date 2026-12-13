@@ -21,4 +21,6 @@ export interface StepRecord {
   output?: unknown;
   /** Why the step failed; only on a failed step. */
   error?: string;
+  /** Service to reconnect, when the step failed on a missing or expired connection. */
+  needsReconnect?: string;
 }

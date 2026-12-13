@@ -72,3 +72,21 @@ export interface ReactionNode<
 
 export type AreaNode = ActionNode<any, any> | ReactionNode<any, any>;
 export type NodeKind = AreaNode['kind'];
+
+/**
+ * Thrown by a node when the user's connection to its service is missing,
+ * expired or revoked: only reconnecting the service can fix it. The engine
+ * records `service` on the run so clients can offer to reconnect (#190).
+ */
+export class ReconnectRequiredError extends Error {
+  /** HTTP-like status, like the services' own API errors. */
+  readonly status = 401;
+
+  constructor(
+    readonly service: string,
+    message = `The connection to ${service} is missing or expired`,
+  ) {
+    super(message);
+    this.name = 'ReconnectRequiredError';
+  }
+}

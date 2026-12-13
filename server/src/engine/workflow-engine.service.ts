@@ -3,7 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { Run, Workflow, type RunBranch } from '../database/entities/index.js';
 import { NodeRegistry } from '../nodes/node-registry.service.js';
-import type { NodeContext } from '../nodes/node.types.js';
+import {
+  ReconnectRequiredError,
+  type NodeContext,
+} from '../nodes/node.types.js';
 import type {
   StepDefinition,
   WorkflowDefinition,
@@ -74,6 +77,7 @@ export class WorkflowEngine {
         status: 'running',
         branch,
         steps: [],
+        needsReconnect: null,
       }),
     );
 
@@ -88,6 +92,7 @@ export class WorkflowEngine {
       records.push(record);
       if (record.status === 'failed') {
         failure = `Step ${step.id} failed: ${record.error}`;
+        run.needsReconnect = record.needsReconnect ?? null;
       } else {
         outputs[step.id] = record.output;
         // Saved after each step so a long run shows its progress.
@@ -128,6 +133,9 @@ export class WorkflowEngine {
     } catch (error) {
       record.status = 'failed';
       record.error = errorMessage(error);
+      if (error instanceof ReconnectRequiredError) {
+        record.needsReconnect = error.service;
+      }
     }
     record.finishedAt = new Date().toISOString();
     return record;
