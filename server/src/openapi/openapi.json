@@ -173,6 +173,143 @@
         ]
       }
     },
+    "/auth/google": {
+      "get": {
+        "description": "Redirects to Google. The browser comes back to `redirect_uri` with `state` and either `code` or `error` (`access_denied`, `account_exists`, `email_not_verified`, `server_error`).",
+        "operationId": "GoogleController_start",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "required": true,
+            "in": "query",
+            "description": "Where to come back; must be in the server allow list.",
+            "schema": {
+              "example": "area://auth/google",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "description": "Random value, returned unchanged; check it on return.",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge",
+            "required": true,
+            "in": "query",
+            "description": "base64url SHA-256 of the code verifier (PKCE, RFC 7636).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "S256"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To Google."
+          },
+          "400": {
+            "description": "Invalid query or redirect_uri not allowed."
+          },
+          "503": {
+            "description": "Google sign-in is not configured."
+          }
+        },
+        "summary": "Start a Google sign-in (open it in a browser)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/google/callback": {
+      "get": {
+        "operationId": "GoogleController_callback",
+        "parameters": [
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Back to the client."
+          },
+          "400": {
+            "description": "Invalid or expired state."
+          },
+          "503": {
+            "description": "Google sign-in is not configured."
+          }
+        },
+        "summary": "Redirect URI registered at Google",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/google/session": {
+      "post": {
+        "description": "The code works once and for one minute.",
+        "operationId": "GoogleController_session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is not valid."
+          }
+        },
+        "summary": "Trade a Google sign-in code for a session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/subscriptions": {
       "get": {
         "operationId": "SubscriptionsController_list",
@@ -764,6 +901,25 @@
           "id",
           "email",
           "createdAt"
+        ]
+      },
+      "GoogleSessionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The `code` received on the return address."
+          },
+          "codeVerifier": {
+            "type": "string",
+            "description": "The secret behind the `code_challenge` sent at the start.",
+            "minLength": 43,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
         ]
       },
       "SubscriptionDto": {

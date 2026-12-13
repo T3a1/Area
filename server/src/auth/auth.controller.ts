@@ -1,4 +1,12 @@
-import { Body, Controller, Headers, HttpCode, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  HttpCode,
+  Post,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
@@ -22,6 +30,9 @@ import { Public } from './public.js';
 
 @ApiTags('auth')
 @Controller('auth')
+// Declared here: the application has no global pipe, so without it no DTO
+// rule of these routes would run.
+@UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 

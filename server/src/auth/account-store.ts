@@ -9,6 +9,17 @@ export interface Profile {
   createdAt: Date;
 }
 
+export interface ExternalIdentity {
+  /** Provider key, e.g. `google`. */
+  provider: string;
+  /** The user's stable id at the provider (OIDC `sub`). */
+  subject: string;
+  /** Lower-cased, and verified by the provider. */
+  email: string;
+  /** The provider hosts this mailbox, so it may take over an existing account. */
+  ownsEmail: boolean;
+}
+
 export interface Credentials extends AccountRecord {
   /** Null for accounts created only through an OAuth identity. */
   passwordHash: string | null;
@@ -56,6 +67,17 @@ export abstract class AccountStore {
   ): Promise<{ userId: string } | null>;
 
   abstract deleteSession(tokenHash: Buffer): Promise<void>;
+
+  /**
+   * The user of an external identity, in one transaction. A known identity
+   * gives its user. A new one creates a user, or links to the user with the
+   * same email if `ownsEmail`; linking to an unconfirmed account removes its
+   * password. Null when the email is taken and may not be linked.
+   */
+  abstract resolveIdentity(
+    identity: ExternalIdentity,
+    now: Date,
+  ): Promise<string | null>;
 
   /** What the user may see of their own account. Null for an unknown id. */
   abstract findProfile(userId: string): Promise<Profile | null>;
