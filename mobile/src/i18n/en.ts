@@ -53,6 +53,9 @@ export const en = {
   minutesAgo: '{n} min ago',
   hoursAgo: '{n} h ago',
   yesterdayAt: 'yesterday, {time}',
+  settingsTitle: 'Settings',
+  appVersion: 'AREA for Android · version',
+  accountLoadFailed: 'Your account could not be loaded.',
 };
 
 /** Type every string table must match. */

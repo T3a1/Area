@@ -34,3 +34,4 @@ Format (adapted from Michael Nygard's template and MADR):
 | [0016](0016-local-auth.md) | Local authentication: password hashing, confirmation mail, session | Proposed |
 | [0017](0017-mobile-navigation.md) | Mobile navigation | Accepted |
 | [0018](0018-google-sign-in.md) | Google sign-in (OIDC) brokered by the server | Proposed |
+| [0019](0019-mobile-vector-icons.md) | Mobile vector icons | Accepted |
