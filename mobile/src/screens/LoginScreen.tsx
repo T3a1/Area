@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ApiClient } from '../api/client';
 import { EMAIL_MAX_LENGTH, isValidEmail } from '../auth/email';
+import { signInWithGoogle } from '../auth/googleSignIn';
 import { PASSWORD_MAX_LENGTH } from '../auth/password';
 import { saveSession, type Session } from '../auth/session';
 import { AppButton } from '../components/AppButton';
 import { AppTextInput } from '../components/AppTextInput';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { GoogleLogo } from '../components/GoogleLogo';
+import { ProviderButton } from '../components/ProviderButton';
 import { Screen } from '../components/Screen';
 import { ServerChip } from '../components/ServerChip';
 import { TextLink } from '../components/TextLink';
@@ -30,7 +33,8 @@ type Props = {
 };
 
 /**
- * Sign-in form. On success the session is stored, so it survives a restart.
+ * Sign-in form, then "Continue with Google". On success the session is stored, so it survives
+ * a restart.
  *
  * @param props.api Client of the configured server.
  * @param props.serverAddress Server address, shown in the chip at the top.
@@ -52,6 +56,7 @@ export function LoginScreen({
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   /**
    * Checks the form, then signs in. Sets an error message if anything fails.
@@ -101,6 +106,23 @@ export function LoginScreen({
     return null;
   }
 
+  /**
+   * Signs in with Google in a Custom Tab. A cancel leaves the screen as it was.
+   */
+  async function continueWithGoogle() {
+    setError(null);
+    setGoogleBusy(true);
+    try {
+      const result = await signInWithGoogle(api, serverAddress);
+      if (result.type === 'success')
+        onLoggedIn(result.session);
+      else if (result.type === 'error')
+        setError(result.message);
+    } finally {
+      setGoogleBusy(false);
+    }
+  }
+
   return (
     <Screen>
       <ScrollView
@@ -140,7 +162,25 @@ export function LoginScreen({
           />
         </View>
         {error !== null && <ErrorMessage>{error}</ErrorMessage>}
-        <AppButton title={strings.signIn} onPress={submit} loading={submitting} />
+        <AppButton
+          title={strings.signIn}
+          onPress={submit}
+          loading={submitting}
+          disabled={googleBusy}
+        />
+        <View style={styles.divider}>
+          <View style={styles.line} />
+          <Text style={styles.dividerText}>{strings.or}</Text>
+          <View style={styles.line} />
+        </View>
+        <ProviderButton
+          title={strings.continueWithGoogle}
+          logo={<GoogleLogo />}
+          color={colors.yellow}
+          onPress={continueWithGoogle}
+          loading={googleBusy}
+          disabled={submitting}
+        />
         <View style={styles.spacer} />
         <View style={styles.footer}>
           <Text style={styles.footerText}>{strings.noAccount}</Text>
@@ -161,6 +201,9 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   form: { gap: spacing.m },
+  divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
+  line: { flex: 1, height: 1, backgroundColor: colors.track },
+  dividerText: { color: colors.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
   spacer: { flex: 1 },
   footer: {
     flexDirection: 'row',
