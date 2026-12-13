@@ -22,6 +22,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { type AuthenticatedUser, CurrentUser } from './current-user.js';
+import type { Workflow } from '../database/entities/index.js';
 import {
   CreateWorkflowDto,
   UpdateWorkflowDto,
@@ -52,7 +53,11 @@ export class WorkflowsController {
   @Get()
   @ApiOkResponse({ type: [WorkflowDto] })
   async list(@CurrentUser() user: AuthenticatedUser): Promise<WorkflowDto[]> {
-    return (await this.workflows.list(user.id)).map((w) => WorkflowDto.from(w));
+    const workflows = await this.workflows.list(user.id);
+    const lastRuns = await this.workflows.lastRuns(workflows.map((w) => w.id));
+    return workflows.map((w) =>
+      WorkflowDto.from(w, lastRuns.get(w.id) ?? null),
+    );
   }
 
   @Post()
@@ -66,7 +71,8 @@ export class WorkflowsController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: CreateWorkflowDto,
   ): Promise<WorkflowDto> {
-    return WorkflowDto.from(await this.workflows.create(user.id, body));
+    // A new workflow has never run.
+    return WorkflowDto.from(await this.workflows.create(user.id, body), null);
   }
 
   @Get(':id')
@@ -78,7 +84,7 @@ export class WorkflowsController {
     @CurrentUser() user: AuthenticatedUser,
     @Id() id: string,
   ): Promise<WorkflowDto> {
-    return WorkflowDto.from(await this.workflows.get(user.id, id));
+    return this.withLastRun(await this.workflows.get(user.id, id));
   }
 
   @Patch(':id')
@@ -96,7 +102,7 @@ export class WorkflowsController {
     @Id() id: string,
     @Body() body: UpdateWorkflowDto,
   ): Promise<WorkflowDto> {
-    return WorkflowDto.from(await this.workflows.update(user.id, id, body));
+    return this.withLastRun(await this.workflows.update(user.id, id, body));
   }
 
   @Delete(':id')
@@ -122,7 +128,7 @@ export class WorkflowsController {
     @CurrentUser() user: AuthenticatedUser,
     @Id() id: string,
   ): Promise<WorkflowDto> {
-    return WorkflowDto.from(await this.workflows.setEnabled(user.id, id, true));
+    return this.withLastRun(await this.workflows.setEnabled(user.id, id, true));
   }
 
   @Post(':id/disable')
@@ -135,8 +141,13 @@ export class WorkflowsController {
     @CurrentUser() user: AuthenticatedUser,
     @Id() id: string,
   ): Promise<WorkflowDto> {
-    return WorkflowDto.from(
+    return this.withLastRun(
       await this.workflows.setEnabled(user.id, id, false),
     );
+  }
+
+  private async withLastRun(workflow: Workflow): Promise<WorkflowDto> {
+    const lastRuns = await this.workflows.lastRuns([workflow.id]);
+    return WorkflowDto.from(workflow, lastRuns.get(workflow.id) ?? null);
   }
 }

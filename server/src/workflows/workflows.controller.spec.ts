@@ -6,7 +6,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { Workflow } from '../database/entities/index.js';
+import { Run, type RunStatus, Workflow } from '../database/entities/index.js';
 import { NodesModule } from '../nodes/nodes.module.js';
 import { DEMO_NODES } from './testing/demo-nodes.js';
 import {
@@ -56,12 +56,45 @@ class InMemoryWorkflows {
   }
 }
 
+/**
+ * Stands in for `runs`: answers the last-run query of the service from an
+ * array. The SQL itself is tested against PostgreSQL in the e2e test.
+ */
+class InMemoryRuns {
+  rows: {
+    workflowId: string;
+    status: RunStatus;
+    startedAt: Date;
+    finishedAt: Date | null;
+  }[] = [];
+
+  async query(_sql: string, [ids]: [string[]]) {
+    return ids.flatMap((id) => {
+      const latest = this.rows
+        .filter((r) => r.workflowId === id)
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())[0];
+      return latest
+        ? [
+            {
+              workflow_id: id,
+              status: latest.status,
+              started_at: latest.startedAt,
+              finished_at: latest.finishedAt,
+            },
+          ]
+        : [];
+    });
+  }
+}
+
 describe('/workflows', () => {
   let app: INestApplication<App>;
   const alice = randomUUID();
   const bob = randomUUID();
+  let runs: InMemoryRuns;
 
   beforeEach(async () => {
+    runs = new InMemoryRuns();
     const module = await Test.createTestingModule({
       imports: [NodesModule.forRoot(DEMO_NODES)],
       controllers: [WorkflowsController],
@@ -72,6 +105,7 @@ describe('/workflows', () => {
           provide: getRepositoryToken(Workflow),
           useValue: new InMemoryWorkflows(),
         },
+        { provide: getRepositoryToken(Run), useValue: runs },
       ],
     }).compile();
     app = module.createNestApplication();
@@ -289,5 +323,101 @@ describe('/workflows', () => {
 
   it('answers 400 on an id that is not a UUID', async () => {
     await as(alice).get('/workflows/not-a-uuid').expect(400);
+  });
+
+  describe('lastRun', () => {
+    const at = (iso: string) => new Date(iso);
+
+    it('is null on a new workflow and on one that never ran', async () => {
+      const { body: created } = await as(alice)
+        .post('/workflows')
+        .send({ name: 'New', definition: demoDefinition() })
+        .expect(201);
+      expect(created.lastRun).toBeNull();
+
+      const { body } = await as(alice)
+        .get(`/workflows/${created.id}`)
+        .expect(200);
+      expect(body.lastRun).toBeNull();
+    });
+
+    it('is the latest run by start time, on every endpoint that returns a workflow', async () => {
+      const { id } = await createFor(alice);
+      runs.rows.push(
+        {
+          workflowId: id,
+          status: 'succeeded',
+          startedAt: at('2026-12-10T10:00:00Z'),
+          finishedAt: at('2026-12-10T10:00:02Z'),
+        },
+        {
+          workflowId: id,
+          status: 'failed',
+          startedAt: at('2026-12-12T08:00:00Z'),
+          finishedAt: at('2026-12-12T08:00:01Z'),
+        },
+        {
+          workflowId: id,
+          status: 'running',
+          startedAt: at('2026-12-11T09:00:00Z'),
+          finishedAt: null,
+        },
+      );
+      const expected = {
+        status: 'failed',
+        startedAt: '2026-12-12T08:00:00.000Z',
+        finishedAt: '2026-12-12T08:00:01.000Z',
+      };
+
+      const url = `/workflows/${id}`;
+      expect((await as(alice).get(url).expect(200)).body.lastRun).toEqual(
+        expected,
+      );
+      expect(
+        (await as(alice).patch(url).send({ name: 'Renamed' }).expect(200)).body
+          .lastRun,
+      ).toEqual(expected);
+      expect(
+        (await as(alice).post(`${url}/disable`).expect(200)).body.lastRun,
+      ).toEqual(expected);
+      expect(
+        (await as(alice).post(`${url}/enable`).expect(200)).body.lastRun,
+      ).toEqual(expected);
+    });
+
+    it('gives each workflow of the list its own last run', async () => {
+      const ran = await createFor(alice, 'Ran');
+      const running = await createFor(alice, 'Running');
+      const never = await createFor(alice, 'Never');
+      runs.rows.push(
+        {
+          workflowId: ran.id,
+          status: 'succeeded',
+          startedAt: at('2026-12-10T10:00:00Z'),
+          finishedAt: at('2026-12-10T10:00:02Z'),
+        },
+        {
+          workflowId: running.id,
+          status: 'running',
+          startedAt: at('2026-12-13T10:00:00Z'),
+          finishedAt: null,
+        },
+      );
+
+      const { body } = await as(alice).get('/workflows').expect(200);
+      const byId = new Map(
+        (body as { id: string; lastRun: unknown }[]).map((w) => [
+          w.id,
+          w.lastRun,
+        ]),
+      );
+      expect(byId.get(ran.id)).toMatchObject({ status: 'succeeded' });
+      expect(byId.get(running.id)).toEqual({
+        status: 'running',
+        startedAt: '2026-12-13T10:00:00.000Z',
+        finishedAt: null,
+      });
+      expect(byId.get(never.id)).toBeNull();
+    });
   });
 });
