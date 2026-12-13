@@ -3,28 +3,44 @@ import { useTranslation } from 'react-i18next'
 import {
   Background,
   Controls,
+  MarkerType,
   ReactFlow,
   useReactFlow,
+  type EdgeChangeset,
   type NodeChangeset,
   type NodeTypes,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import type { StepNode } from './builderState'
+import type { Link, StepNode } from './builderState'
 import { RemoveStepContext } from './removeStepContext'
+import { stepLabel } from './stepText'
 import { StepNodeView } from './StepNodeView'
 
 const nodeTypes: NodeTypes = { step: StepNodeView }
+
+// The arrow shows which way the workflow runs.
+const linkOptions = { markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--color-border-strong)' } }
 
 // Delete is what React Flow's own description announces, but its default is Backspace only (ADR-0005).
 const deleteKeys = ['Delete', 'Backspace']
 
 type BuilderCanvasProps = {
   nodes: StepNode[]
+  links: Link[]
   onNodesChange: (update: (nodes: StepNode[]) => StepNode[]) => void
+  onLinksChange: (update: (links: Link[]) => Link[]) => void
   onRemove: (ids: string[]) => void
+  onDisconnect: (ids: string[]) => void
 }
 
-export function BuilderCanvas({ nodes, onNodesChange, onRemove }: BuilderCanvasProps) {
+export function BuilderCanvas({
+  nodes,
+  links,
+  onNodesChange,
+  onLinksChange,
+  onRemove,
+  onDisconnect,
+}: BuilderCanvasProps) {
   const { t } = useTranslation()
 
   const ariaLabelConfig = useMemo(() => {
@@ -47,13 +63,13 @@ export function BuilderCanvas({ nodes, onNodesChange, onRemove }: BuilderCanvasP
   }, [t])
 
   // Each node is named by its role and step, not by its internal id.
-  const labelledNodes: StepNode[] = nodes.map((node) => ({
-    ...node,
-    ariaLabel: t('builder.node.label', {
-      kind: t(`builder.kind.${node.data.kind}`),
-      description: node.data.description,
-      service: node.data.service,
-    }),
+  const labelledNodes: StepNode[] = nodes.map((node) => ({ ...node, ariaLabel: stepLabel(t, node.data) }))
+
+  // React Flow's default edge name is its English id: name each link by the two steps instead.
+  const labelOf = new Map(labelledNodes.map((node) => [node.id, node.ariaLabel]))
+  const labelledLinks: Link[] = links.map((link) => ({
+    ...link,
+    ariaLabel: t('builder.links.label', { source: labelOf.get(link.source), target: labelOf.get(link.target) }),
   }))
 
   function handleNodesChange(changes: NodeChangeset<StepNode>) {
@@ -64,14 +80,23 @@ export function BuilderCanvas({ nodes, onNodesChange, onRemove }: BuilderCanvasP
     if (removed.length > 0) onRemove(removed.map((change) => change.id))
   }
 
+  function handleEdgesChange(changes: EdgeChangeset<Link>) {
+    const removed = changes.getByType('remove')
+    for (const change of removed) changes.remove(change)
+    if (!changes.isEmpty()) onLinksChange((current) => changes.applyTo(current))
+    if (removed.length > 0) onDisconnect(removed.map((change) => change.id))
+  }
+
   return (
     <RemoveStepContext.Provider value={(id) => onRemove([id])}>
       <div className="builder-canvas">
         <ReactFlow
           nodes={labelledNodes}
-          edges={[]}
+          edges={labelledLinks}
           nodeTypes={nodeTypes}
           onNodesChange={handleNodesChange}
+          onEdgesChange={handleEdgesChange}
+          defaultEdgeOptions={linkOptions}
           deleteKeyCode={deleteKeys}
           nodesConnectable={false}
           ariaLabelConfig={ariaLabelConfig}

@@ -53,7 +53,8 @@
   "builder": {
     "kind": {
       "trigger": "Déclencheur",
-      "reaction": "Réaction"
+      "reaction": "Réaction",
+      "condition": "Condition"
     },
     "catalogue": {
       "title": "Ajouter une étape",
@@ -65,7 +66,11 @@
       "reactions": "Réactions",
       "addTrigger": "Ajouter le déclencheur :",
       "addReaction": "Ajouter la réaction :",
-      "triggerTaken": "Ce workflow a déjà un déclencheur. Retirez-le pour en choisir un autre."
+      "triggerTaken": "Ce workflow a déjà un déclencheur. Retirez-le pour en choisir un autre.",
+      "logic": "Logique",
+      "addCondition": "Ajouter une condition",
+      "conditionHint": "Lancer les réactions seulement si un test réussit",
+      "conditionTaken": "Ce workflow a déjà une condition. Retirez-la pour en créer une autre."
     },
     "canvas": {
       "title": "Workflow",
@@ -79,7 +84,10 @@
     },
     "announce": {
       "added": "Étape ajoutée ({{kind}}) : {{description}}.",
-      "removed": "Étape retirée : {{description}}."
+      "removed": "Étape retirée : {{description}}.",
+      "conditionAdded": "Condition ajoutée. Réglez-la dans la section Condition sous le canevas.",
+      "linked": "Lien créé : {{source}} puis {{target}}.",
+      "unlinked": "Lien retiré : {{source}} puis {{target}}."
     },
     "flow": {
       "nodeDescription": "Appuyez sur Entrée ou Espace pour sélectionner cette étape, puis utilisez les flèches pour la déplacer. Suppr la retire, Échap annule.",
@@ -98,6 +106,44 @@
       "interactive": "Verrouiller ou déverrouiller le canevas",
       "minimap": "Vue d’ensemble du workflow",
       "handle": "Point de connexion"
+    },
+    "condition": {
+      "title": "Condition",
+      "help": "Les réactions ne se lancent que si ce test est vrai.",
+      "label": "Condition : {{description}}",
+      "unset": "Pas encore définie",
+      "summary": "{{left}} {{operator}} {{right}}",
+      "summaryExists": "{{left}} {{operator}}",
+      "left": "Valeur à tester",
+      "right": "Comparée à",
+      "operatorLabel": "Comparaison",
+      "keyPathHint": "Une valeur fixe, ou une valeur du déclencheur comme {{example}}.",
+      "operator": {
+        "equals": "est égal à",
+        "not_equals": "est différent de",
+        "contains": "contient",
+        "exists": "existe",
+        "gt": "est supérieur à",
+        "lt": "est inférieur à"
+      }
+    },
+    "links": {
+      "title": "Liens",
+      "help": "Reliez chaque étape à celle qui se lance juste après, en partant du déclencheur.",
+      "source": "Depuis",
+      "target": "Puis lancer",
+      "connect": "Relier les étapes",
+      "empty": "Aucun lien pour l’instant.",
+      "label": "{{source}} puis {{target}}",
+      "remove": "Retirer le lien {{link}}",
+      "error": {
+        "same": "Une étape ne peut pas être reliée à elle-même.",
+        "intoTrigger": "Rien ne se lance avant le déclencheur : il ne peut pas être l’étape suivante.",
+        "conditionAfterTrigger": "La condition doit venir juste après le déclencheur.",
+        "sourceTaken": "Cette étape a déjà une étape suivante. Retirez d’abord ce lien.",
+        "targetTaken": "Cette étape se lance déjà après une autre. Retirez d’abord ce lien.",
+        "cycle": "Ce lien ferait revenir le workflow à une étape précédente."
+      }
     }
   }
 }

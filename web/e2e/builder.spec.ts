@@ -36,7 +36,8 @@ async function useLanguage(page: Page, language: string) {
 }
 
 const canvas = (page: Page) => page.locator('.react-flow')
-const step = (page: Page, name: string) => canvas(page).getByRole('group', { name })
+// Exact: a link is a group too, and its name contains the names of both its steps.
+const step = (page: Page, name: string) => canvas(page).getByRole('group', { name, exact: true })
 
 test.describe('builder', () => {
   test.beforeEach(({ page }) => serveAbout(page))
@@ -107,6 +108,69 @@ test.describe('builder', () => {
     await expect(reaction).toHaveClass(/selected/)
   })
 
+  test('sets a condition and links the steps with the keyboard alone', async ({ page }) => {
+    await page.goto('/workflows/new')
+    const add = async (name: string) => {
+      await page.getByRole('button', { name }).focus()
+      await page.keyboard.press('Enter')
+    }
+    await add('Add trigger: An issue is opened')
+    await add('Add a condition')
+    await expect(page.getByRole('status').filter({ hasText: en.builder.announce.conditionAdded })).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Add a condition' })).toHaveAttribute('aria-disabled', 'true')
+    await add('Add reaction: Post a message in a channel')
+
+    // The condition's parameters, typed into plain fields.
+    const form = page.getByRole('region', { name: 'Condition' })
+    await form.getByLabel('Value to test').focus()
+    await page.keyboard.type('{{ trigger.title }}')
+    await form.getByLabel('Comparison').selectOption('contains')
+    await form.getByLabel('Compared with').fill('critical')
+    const conditionStep = step(page, 'Condition: {{ trigger.title }} contains critical')
+    await expect(conditionStep).toBeVisible()
+    await form.getByLabel('Comparison').selectOption('exists')
+    await expect(form.getByLabel('Compared with')).toHaveCount(0)
+    await expect(step(page, 'Condition: {{ trigger.title }} exists')).toBeVisible()
+
+    // Trigger, then condition, then reaction.
+    const links = page.getByRole('region', { name: 'Links' })
+    const trigger = 'Trigger: An issue is opened (github)'
+    const conditionName = 'Condition: {{ trigger.title }} exists'
+    const reaction = 'Reaction: Post a message in a channel (discord)'
+    await links.getByLabel('From').selectOption({ label: trigger })
+    await links.getByLabel('Then run').selectOption({ label: conditionName })
+    await links.getByRole('button', { name: 'Link the steps' }).focus()
+    await page.keyboard.press('Enter')
+    await links.getByLabel('From').selectOption({ label: conditionName })
+    await links.getByLabel('Then run').selectOption({ label: reaction })
+    await page.keyboard.press('Enter')
+    await expect(links.getByRole('listitem')).toHaveText([
+      `${trigger} then ${conditionName}Remove`,
+      `${conditionName} then ${reaction}Remove`,
+    ])
+    await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(2)
+    await expect(step(page, `${trigger} then ${conditionName}`)).toBeAttached()
+
+    // A refused link says why, next to the field and out loud.
+    await links.getByLabel('From').selectOption({ label: reaction })
+    await links.getByLabel('Then run').selectOption({ label: trigger })
+    await links.getByRole('button', { name: 'Link the steps' }).click()
+    await expect(links.getByLabel('Then run')).toHaveAccessibleDescription(en.builder.links.error.intoTrigger)
+    await expect(page.getByRole('status').filter({ hasText: en.builder.links.error.intoTrigger })).toBeAttached()
+    await expect(links.getByRole('listitem')).toHaveCount(2)
+
+    // Each link has its own Remove button; focus stays in the Links section.
+    await links.getByRole('button', { name: `Remove the link ${conditionName} then ${reaction}` }).focus()
+    await page.keyboard.press('Enter')
+    await expect(links.getByRole('listitem')).toHaveCount(1)
+    await expect(links.getByRole('heading', { name: 'Links' })).toBeFocused()
+
+    // Removing a step removes its links.
+    await step(page, conditionName).getByRole('button', { name: 'Remove {{ trigger.title }} exists' }).click()
+    await expect(links.getByRole('listitem')).toHaveCount(0)
+    await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(0)
+  })
+
   test('shows the step names in French', async ({ page }) => {
     await useLanguage(page, 'fr')
     await page.goto('/workflows/new')
@@ -128,7 +192,8 @@ test('explains a failed catalogue load and retries', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Add trigger: An issue is opened' })).toBeVisible()
 })
 
-// Same WCAG tags as smoke.spec.ts, on the states smoke.spec.ts cannot reach: a loaded catalogue and selected steps.
+// Same WCAG tags as smoke.spec.ts, on the states smoke.spec.ts cannot reach: a loaded catalogue, selected steps,
+// the condition form and a link.
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -140,10 +205,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/workflows/new')
       const services = locale.builder.catalogue
       await page.getByRole('button', { name: `${services.addTrigger} An issue is opened` }).click()
+      await page.getByRole('button', { name: services.addCondition }).click()
       await page
         .getByRole('button', { name: `${services.addReaction} Post a message in a channel` })
         .click()
-      await expect(canvas(page).getByRole('group')).toHaveCount(2)
+      await expect(canvas(page).getByRole('group')).toHaveCount(3)
+      // A link drawn from the form, so axe also checks the edges and the link list.
+      await page.getByRole('button', { name: locale.builder.links.connect }).click()
+      await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(1)
       const results = await new AxeBuilder({ page }).withTags(axeTags).analyze()
       expect(results.violations).toEqual([])
     })

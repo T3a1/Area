@@ -53,7 +53,8 @@
   "builder": {
     "kind": {
       "trigger": "Trigger",
-      "reaction": "Reaction"
+      "reaction": "Reaction",
+      "condition": "Condition"
     },
     "catalogue": {
       "title": "Add a step",
@@ -65,7 +66,11 @@
       "reactions": "Reactions",
       "addTrigger": "Add trigger:",
       "addReaction": "Add reaction:",
-      "triggerTaken": "This workflow already has a trigger. Remove it to pick another one."
+      "triggerTaken": "This workflow already has a trigger. Remove it to pick another one.",
+      "logic": "Logic",
+      "addCondition": "Add a condition",
+      "conditionHint": "Run the reactions only when a test passes",
+      "conditionTaken": "This workflow already has a condition. Remove it to start a new one."
     },
     "canvas": {
       "title": "Workflow",
@@ -79,7 +84,10 @@
     },
     "announce": {
       "added": "{{kind}} added: {{description}}.",
-      "removed": "Removed: {{description}}."
+      "removed": "Removed: {{description}}.",
+      "conditionAdded": "Condition added. Set it up in the Condition section below the canvas.",
+      "linked": "Linked: {{source}} then {{target}}.",
+      "unlinked": "Link removed: {{source}} then {{target}}."
     },
     "flow": {
       "nodeDescription": "Press Enter or Space to select this step, then use the arrow keys to move it. Press Delete to remove it, Escape to cancel.",
@@ -98,6 +106,44 @@
       "interactive": "Lock or unlock the canvas",
       "minimap": "Workflow overview",
       "handle": "Connection point"
+    },
+    "condition": {
+      "title": "Condition",
+      "help": "The reactions run only when this test is true.",
+      "label": "Condition: {{description}}",
+      "unset": "Not set yet",
+      "summary": "{{left}} {{operator}} {{right}}",
+      "summaryExists": "{{left}} {{operator}}",
+      "left": "Value to test",
+      "right": "Compared with",
+      "operatorLabel": "Comparison",
+      "keyPathHint": "A fixed value, or a value from the trigger such as {{example}}.",
+      "operator": {
+        "equals": "equals",
+        "not_equals": "is not",
+        "contains": "contains",
+        "exists": "exists",
+        "gt": "is greater than",
+        "lt": "is less than"
+      }
+    },
+    "links": {
+      "title": "Links",
+      "help": "Link each step to the one that runs right after it, from the trigger down.",
+      "source": "From",
+      "target": "Then run",
+      "connect": "Link the steps",
+      "empty": "No link yet.",
+      "label": "{{source}} then {{target}}",
+      "remove": "Remove the link {{link}}",
+      "error": {
+        "same": "A step cannot be linked to itself.",
+        "intoTrigger": "Nothing runs before the trigger: it cannot be the step that runs next.",
+        "conditionAfterTrigger": "The condition must come right after the trigger.",
+        "sourceTaken": "This step already has a next step. Remove that link first.",
+        "targetTaken": "This step already runs after another one. Remove that link first.",
+        "cycle": "This link would make the workflow loop back to an earlier step."
+      }
     }
   }
 }
