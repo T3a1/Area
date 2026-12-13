@@ -169,6 +169,7 @@ describe('/workflows on PostgreSQL (e2e)', () => {
         status: 'failed',
         startedAt: new Date('2026-12-13T10:00:00Z'),
         finishedAt: new Date('2026-12-13T10:00:01Z'),
+        needsReconnect: 'github',
       },
     ]);
 
@@ -186,6 +187,7 @@ describe('/workflows on PostgreSQL (e2e)', () => {
       status: 'running',
       startedAt: '2026-12-12T10:00:00.000Z',
       finishedAt: null,
+      needsReconnect: null,
     });
     expect(byId.get(never.id)).toBeNull();
     expect(byId.has(bobs.id)).toBe(false);
@@ -194,6 +196,9 @@ describe('/workflows on PostgreSQL (e2e)', () => {
       .get(`/workflows/${bobs.id}`)
       .set(TEST_USER_HEADER, bob)
       .expect(200);
-    expect(one.lastRun).toMatchObject({ status: 'failed' });
+    expect(one.lastRun).toMatchObject({
+      status: 'failed',
+      needsReconnect: 'github',
+    });
   });
 });

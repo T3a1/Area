@@ -72,6 +72,13 @@ export class Run {
   @Column({ type: 'text', nullable: true })
   error: string | null;
 
+  /**
+   * Service whose connection is missing or expired, when that is why the run
+   * failed; clients offer to reconnect it. Null otherwise (#190).
+   */
+  @Column({ name: 'needs_reconnect', type: 'text', nullable: true })
+  needsReconnect: string | null;
+
   @Column({ name: 'started_at', type: 'timestamptz', default: () => 'now()' })
   startedAt: Date;
 

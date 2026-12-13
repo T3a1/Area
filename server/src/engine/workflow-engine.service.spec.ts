@@ -6,7 +6,11 @@ import type { Repository } from 'typeorm';
 import type { Run, Workflow } from '../database/entities/index.js';
 import { NodeRegistry } from '../nodes/node-registry.service.js';
 import type { ObjectSchema } from '../nodes/node-schema.js';
-import type { NodeContext, ReactionNode } from '../nodes/node.types.js';
+import {
+  ReconnectRequiredError,
+  type NodeContext,
+  type ReactionNode,
+} from '../nodes/node.types.js';
 import type { StepRecord } from './run-step.js';
 import { WorkflowEngine } from './workflow-engine.service.js';
 
@@ -97,6 +101,9 @@ describe('WorkflowEngine', () => {
       new ScriptedReaction('fail', calls, () =>
         Promise.reject(new Error('service unavailable')),
       ),
+      new ScriptedReaction('expired', calls, () =>
+        Promise.reject(new ReconnectRequiredError('github')),
+      ),
       new ScriptedReaction('fail_raw', calls, () =>
         // A node that throws something other than an Error.
         // oxlint-disable-next-line prefer-promise-reject-errors
@@ -160,6 +167,7 @@ describe('WorkflowEngine', () => {
       status: 'succeeded',
       branch: 'then',
       error: null,
+      needsReconnect: null,
     });
     expect(run.finishedAt).toBeInstanceOf(Date);
     expect(stepsOf(run)).toEqual([
@@ -227,6 +235,32 @@ describe('WorkflowEngine', () => {
       startedAt: null,
       finishedAt: null,
     });
+  });
+
+  it('records the service to reconnect when a step fails on its connection', async () => {
+    const workflow = await saveWorkflow([step('a'), step('b', 'expired')]);
+
+    const run = await engine.run(workflow.id, { payload: {} });
+
+    expect(run.status).toBe('failed');
+    expect(run.needsReconnect).toBe('github');
+    expect(run.error).toBe(
+      'Step b failed: The connection to github is missing or expired',
+    );
+    expect(stepsOf(run)[1]).toMatchObject({
+      status: 'failed',
+      needsReconnect: 'github',
+    });
+  });
+
+  it('needs no reconnect when a step fails for another reason', async () => {
+    const workflow = await saveWorkflow([step('a', 'fail')]);
+
+    const run = await engine.run(workflow.id, { payload: {} });
+
+    expect(run.status).toBe('failed');
+    expect(run.needsReconnect).toBeNull();
+    expect(stepsOf(run)[0].needsReconnect).toBeUndefined();
   });
 
   it('records a thrown value that is not an Error', async () => {

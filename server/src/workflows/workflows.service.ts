@@ -53,6 +53,7 @@ export class WorkflowsService {
           status: r.status,
           startedAt: r.started_at,
           finishedAt: r.finished_at,
+          needsReconnect: r.needs_reconnect,
         },
       ]),
     );
@@ -123,13 +124,15 @@ interface LastRunRow {
   status: RunStatus;
   started_at: Date;
   finished_at: Date | null;
+  needs_reconnect: string | null;
 }
 
 const LAST_RUNS_SQL = `
-  SELECT w.id AS workflow_id, r.status, r.started_at, r.finished_at
+  SELECT w.id AS workflow_id, r.status, r.started_at, r.finished_at,
+    r.needs_reconnect
   FROM unnest($1::uuid[]) AS w(id)
   CROSS JOIN LATERAL (
-    SELECT status, started_at, finished_at
+    SELECT status, started_at, finished_at, needs_reconnect
     FROM runs
     WHERE workflow_id = w.id
     ORDER BY started_at DESC

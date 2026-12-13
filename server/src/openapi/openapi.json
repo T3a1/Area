@@ -1076,12 +1076,19 @@
             "format": "date-time",
             "nullable": true,
             "description": "Null while the run is still running."
+          },
+          "needsReconnect": {
+            "type": "string",
+            "nullable": true,
+            "example": "github",
+            "description": "Service whose connection is missing or expired, when that is why the run failed: clients offer to reconnect it. Null otherwise."
           }
         },
         "required": [
           "status",
           "startedAt",
-          "finishedAt"
+          "finishedAt",
+          "needsReconnect"
         ]
       },
       "WorkflowDto": {
