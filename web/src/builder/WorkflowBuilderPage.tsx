@@ -2,9 +2,27 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReactFlowProvider } from '@xyflow/react'
 import { loadCatalogue, type CatalogueEntry, type CatalogueService } from '../api/about'
-import { addStep, hasTrigger, removeStep, type NodeKind, type StepNode } from './builderState'
+import {
+  addStep,
+  connect,
+  disconnect,
+  emptyComparison,
+  hasCondition,
+  hasTrigger,
+  linksWithout,
+  removeStep,
+  updateCondition,
+  type Comparison,
+  type Link,
+  type LinkError,
+  type NodeKind,
+  type StepNode,
+} from './builderState'
 import { BuilderCanvas } from './BuilderCanvas'
 import { Catalogue } from './Catalogue'
+import { ConditionForm } from './ConditionForm'
+import { LinkForm } from './LinkForm'
+import { describeStep, stepLabel } from './stepText'
 import './WorkflowBuilderPage.css'
 
 const apiUrl: string = import.meta.env.VITE_API_URL ?? ''
@@ -20,8 +38,11 @@ export function WorkflowBuilderPage() {
   const [catalogue, setCatalogue] = useState<CatalogueState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [nodes, setNodes] = useState<StepNode[]>([])
+  const [links, setLinks] = useState<Link[]>([])
   const [announcement, setAnnouncement] = useState('')
   const canvasHeading = useRef<HTMLHeadingElement>(null)
+  const linksHeading = useRef<HTMLHeadingElement>(null)
+  const condition = nodes.find((node) => node.data.kind === 'condition')
 
   useEffect(() => {
     document.title = t('app.documentTitle', { title })
@@ -52,15 +73,57 @@ export function WorkflowBuilderPage() {
     setAnnouncement(t('builder.announce.added', { kind: t(`builder.kind.${kind}`), description: entry.description }))
   }
 
+  function addCondition() {
+    if (hasCondition(nodes)) {
+      setAnnouncement(t('builder.catalogue.conditionTaken'))
+      return
+    }
+    setNodes(addStep(nodes, { kind: 'condition', comparison: emptyComparison }))
+    setAnnouncement(t('builder.announce.conditionAdded'))
+  }
+
+  function changeCondition(comparison: Comparison) {
+    setNodes((current) => updateCondition(current, comparison))
+  }
+
   function remove(ids: string[]) {
     const removed = nodes.filter((node) => ids.includes(node.id))
     if (removed.length === 0) return
     setNodes(ids.reduce(removeStep, nodes))
+    setLinks((current) => linksWithout(current, ids))
     setAnnouncement(
-      removed.map((node) => t('builder.announce.removed', { description: node.data.description })).join(' '),
+      removed.map((node) => t('builder.announce.removed', { description: describeStep(t, node.data) })).join(' '),
     )
     // The focused node is gone: put focus on the canvas heading rather than lose it to <body>.
     canvasHeading.current?.focus()
+  }
+
+  function nameOf(id: string): string {
+    const node = nodes.find((other) => other.id === id)
+    return node ? stepLabel(t, node.data) : id
+  }
+
+  function link(source: string, target: string) {
+    setLinks(connect(links, source, target))
+    setAnnouncement(t('builder.announce.linked', { source: nameOf(source), target: nameOf(target) }))
+  }
+
+  function refuseLink(error: LinkError) {
+    setAnnouncement(t(`builder.links.error.${error}`))
+  }
+
+  // From the canvas focus goes back to its heading, as for steps; from the list, to the list heading.
+  function unlink(ids: string[], focus: 'canvas' | 'list') {
+    const removed = links.filter((other) => ids.includes(other.id))
+    if (removed.length === 0) return
+    setLinks(ids.reduce(disconnect, links))
+    setAnnouncement(
+      removed
+        .map((other) => t('builder.announce.unlinked', { source: nameOf(other.source), target: nameOf(other.target) }))
+        .join(' '),
+    )
+    const heading = focus === 'canvas' ? canvasHeading : linksHeading
+    heading.current?.focus()
   }
 
   return (
@@ -87,7 +150,13 @@ export function WorkflowBuilderPage() {
             </div>
           )}
           {catalogue.status === 'ready' && (
-            <Catalogue services={catalogue.services} triggerTaken={hasTrigger(nodes)} onAdd={add} />
+            <Catalogue
+              services={catalogue.services}
+              triggerTaken={hasTrigger(nodes)}
+              conditionTaken={condition !== undefined}
+              onAdd={add}
+              onAddCondition={addCondition}
+            />
           )}
         </aside>
 
@@ -99,8 +168,28 @@ export function WorkflowBuilderPage() {
             {nodes.length === 0 ? t('builder.canvas.empty') : t('builder.canvas.help')}
           </p>
           <ReactFlowProvider>
-            <BuilderCanvas nodes={nodes} onNodesChange={setNodes} onRemove={remove} />
+            <BuilderCanvas
+              nodes={nodes}
+              links={links}
+              onNodesChange={setNodes}
+              onLinksChange={setLinks}
+              onRemove={remove}
+              onDisconnect={(ids) => unlink(ids, 'canvas')}
+            />
           </ReactFlowProvider>
+          {condition?.data.kind === 'condition' && (
+            <ConditionForm comparison={condition.data.comparison} onChange={changeCondition} />
+          )}
+          {nodes.length >= 2 && (
+            <LinkForm
+              nodes={nodes}
+              links={links}
+              headingRef={linksHeading}
+              onConnect={link}
+              onRefused={refuseLink}
+              onDisconnect={(id) => unlink([id], 'list')}
+            />
+          )}
         </section>
       </div>
 

@@ -5,17 +5,38 @@ import type { NodeKind } from './builderState'
 type CatalogueProps = {
   services: CatalogueService[]
   triggerTaken: boolean
+  conditionTaken: boolean
   onAdd: (kind: NodeKind, service: string, entry: CatalogueEntry) => void
+  onAddCondition: () => void
 }
 
 // Real buttons outside the canvas: every step can be added with Tab and Enter alone.
-export function Catalogue({ services, triggerTaken, onAdd }: CatalogueProps) {
+export function Catalogue({ services, triggerTaken, conditionTaken, onAdd, onAddCondition }: CatalogueProps) {
   const { t } = useTranslation()
 
   if (services.length === 0) return <p className="catalogue__note">{t('builder.catalogue.empty')}</p>
 
   return (
     <>
+      {/* The condition belongs to no service: it gets its own section before them. */}
+      <section className="catalogue__service" aria-labelledby="catalogue-logic">
+        <h3 id="catalogue-logic">{t('builder.catalogue.logic')}</h3>
+        {conditionTaken && (
+          <p id="catalogue-condition-taken" className="catalogue__note">
+            {t('builder.catalogue.conditionTaken')}
+          </p>
+        )}
+        <button
+          type="button"
+          className="catalogue__entry"
+          aria-disabled={conditionTaken || undefined}
+          aria-describedby={conditionTaken ? 'catalogue-condition-taken' : undefined}
+          onClick={onAddCondition}
+        >
+          <span className="catalogue__description">{t('builder.catalogue.addCondition')}</span>
+          <span className="catalogue__name">{t('builder.catalogue.conditionHint')}</span>
+        </button>
+      </section>
       {triggerTaken && (
         <p id="catalogue-trigger-taken" className="catalogue__note">
           {t('builder.catalogue.triggerTaken')}

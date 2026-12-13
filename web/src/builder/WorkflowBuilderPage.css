@@ -153,6 +153,10 @@
   --xy-controls-button-color-hover: var(--color-text);
   --xy-controls-button-border-color: var(--color-border-strong);
   --xy-attribution-background-color: var(--color-surface);
+  /* Links are the only thing showing the order: 3:1 like other graphics (WCAG 1.4.11). */
+  --xy-edge-stroke: var(--color-border-strong);
+  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke-selected: var(--color-focus);
 }
 
 .builder-canvas .react-flow__attribution a {
@@ -185,6 +189,11 @@
 .step--trigger {
   --step-color: var(--color-trigger);
   --step-soft: var(--color-trigger-soft);
+}
+
+.step--condition {
+  --step-color: var(--color-condition);
+  --step-soft: var(--color-condition-soft);
 }
 
 .step--reaction {
@@ -228,4 +237,73 @@
 
 .step__remove:hover {
   background: var(--color-danger-soft);
+}
+
+/* Side forms: condition parameters and links */
+
+.builder-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.builder-panel h3 {
+  font-size: var(--text-base);
+}
+
+.link-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: min(100%, 16rem);
+  max-width: 32rem;
+}
+
+.field label {
+  font-weight: var(--weight-medium);
+}
+
+.field input,
+.field select {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field__hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  flex-basis: 100%;
+  color: var(--color-danger);
+}
+
+.link-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
