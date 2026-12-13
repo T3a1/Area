@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { loadSession, saveSession } from './auth/session';
 import { SERVER_ADDRESS_KEY } from './config/serverAddress';
@@ -9,6 +10,7 @@ const ADDRESS = 'https://area.example.com';
 const EMAIL = 'ada@example.com';
 const PASSWORD = 'correct-horse-1';
 const SESSION = { token: 'abc', expiresAt: '2999-01-01T00:00:00.000Z' };
+const USER = { id: 'u1', email: EMAIL, createdAt: '2026-12-01T00:00:00.000Z' };
 
 /** Requests seen by the fake server, in order. */
 let requests: Request[];
@@ -43,7 +45,11 @@ function renderApp() {
 describe('navigation', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
-    fakeServer((path) => ({ status: 200, body: path === '/workflows' ? [] : {} }));
+    fakeServer((path) => {
+      if (path === '/me')
+        return { status: 200, body: USER };
+      return { status: 200, body: path === '/workflows' ? [] : {} };
+    });
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -79,11 +85,37 @@ describe('navigation', () => {
     expect(app.getPathname()).toBe('/');
   });
 
+  test('switches tabs, and back goes from settings to the workflows', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    await saveSession(SESSION);
+    const user = userEvent.setup();
+    const app = await renderApp();
+
+    const workflowsTab = await screen.findByRole('tab', { name: strings.workflowsTitle });
+    expect(workflowsTab).toBeSelected();
+
+    await user.press(screen.getByRole('tab', { name: strings.settingsTitle }));
+    expect(await screen.findByRole('header', { name: strings.settingsTitle })).toBeOnTheScreen();
+    expect(screen.getByText(ADDRESS)).toBeOnTheScreen();
+    expect(await screen.findByText(EMAIL)).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: strings.settingsTitle })).toBeSelected();
+    expect(app.getPathname()).toBe('/settings');
+
+    // What the Android back button does.
+    await act(() => router.back());
+
+    expect(app.getPathname()).toBe('/');
+    expect(screen.getByRole('tab', { name: strings.workflowsTitle })).toBeSelected();
+    expect(router.canGoBack()).toBe(false);
+  });
+
   test('goes to the workflows after login, and back to login after sign-out', async () => {
     await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
     fakeServer((path) => {
       if (path === '/auth/login')
         return { status: 200, body: SESSION };
+      if (path === '/me')
+        return { status: 200, body: USER };
       return path === '/workflows' ? { status: 200, body: [] } : { status: 204 };
     });
     const user = userEvent.setup();
@@ -98,7 +130,8 @@ describe('navigation', () => {
     const list = requests.find((request) => request.url.endsWith('/workflows'));
     expect(list?.headers.get('Authorization')).toBe(`Bearer ${SESSION.token}`);
 
-    await user.press(screen.getByRole('button', { name: strings.signOut }));
+    await user.press(screen.getByRole('tab', { name: strings.settingsTitle }));
+    await user.press(await screen.findByRole('button', { name: strings.signOut }));
 
     expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();
     const logout = requests.find((request) => request.url.endsWith('/auth/logout'));
@@ -113,6 +146,7 @@ describe('navigation', () => {
     const user = userEvent.setup();
     await renderApp();
 
+    await user.press(await screen.findByRole('tab', { name: strings.settingsTitle }));
     await user.press(await screen.findByRole('button', { name: strings.signOut }));
 
     expect(await screen.findByRole('header', { name: strings.loginTitle })).toBeOnTheScreen();

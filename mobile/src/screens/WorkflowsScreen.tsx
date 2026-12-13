@@ -12,7 +12,6 @@ import type { ApiClient } from '../api/client';
 import { AppButton } from '../components/AppButton';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Screen } from '../components/Screen';
-import { TextLink } from '../components/TextLink';
 import { WorkflowCard } from '../components/WorkflowCard';
 import { strings } from '../i18n';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
@@ -25,9 +24,6 @@ type Props = {
   serverAddress: string;
   /** Session token, sent with the logo requests: the server protects them. */
   token: string;
-  signingOut: boolean;
-  /** Temporary: sign-out moves to the settings screen with the tab bar. */
-  onSignOut: () => void;
 };
 
 /** State of the first load (pull-to-refresh keeps the list on screen). */
@@ -45,11 +41,9 @@ type LoadState =
  * @param props.api Client of the configured server, with the session token.
  * @param props.serverAddress Address of the configured server.
  * @param props.token Session token, for the logo requests.
- * @param props.signingOut `true` while the sign-out request runs.
- * @param props.onSignOut Called by the sign-out link.
  * @returns The workflows screen.
  */
-export function WorkflowsScreen({ api, serverAddress, token, signingOut, onSignOut }: Props) {
+export function WorkflowsScreen({ api, serverAddress, token }: Props) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState<ReadonlySet<string>>(new Set());
@@ -144,17 +138,10 @@ export function WorkflowsScreen({ api, serverAddress, token, signingOut, onSignO
   };
 
   return (
-    <Screen style={styles.screen}>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          {strings.workflowsTitle}
-        </Text>
-        {signingOut ? (
-          <ActivityIndicator color={colors.primary} />
-        ) : (
-          <TextLink title={strings.signOut} onPress={onSignOut} />
-        )}
-      </View>
+    <Screen style={styles.screen} edges={['top', 'right', 'left']}>
+      <Text style={styles.title} accessibilityRole="header">
+        {strings.workflowsTitle}
+      </Text>
       {toggleError !== null && <ErrorMessage>{toggleError}</ErrorMessage>}
       {load.status === 'loading' && (
         <ActivityIndicator
@@ -261,17 +248,12 @@ const SHAPE_HEIGHT = 120;
 
 const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.l, paddingBottom: 0 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xs,
-  },
   title: {
     color: colors.text,
     fontSize: fontSize.xxxl,
     fontWeight: fontWeight.heavy,
     letterSpacing: -1,
+    paddingHorizontal: spacing.xs,
   },
   center: { flex: 1, justifyContent: 'center', gap: spacing.m },
   list: { gap: spacing.m, paddingBottom: spacing.xl, flexGrow: 1 },

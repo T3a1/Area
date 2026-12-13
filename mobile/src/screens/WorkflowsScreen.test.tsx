@@ -40,7 +40,7 @@ function fakeServer(answer: (method: string, path: string) => Answer) {
  *
  * @param answer Answers of the fake server, except `GET /about.json`.
  * @param about Answer to `GET /about.json`; the server knows no service by default.
- * @returns The recorded requests and the sign-out mock.
+ * @returns The recorded requests.
  */
 async function renderScreen(
   answer: (method: string, path: string) => Answer,
@@ -49,17 +49,8 @@ async function renderScreen(
   const { requests, api } = fakeServer((method, path) =>
     path === '/about.json' ? about : answer(method, path),
   );
-  const onSignOut = jest.fn();
-  await render(
-    <WorkflowsScreen
-      api={api}
-      serverAddress={BASE_URL}
-      token={TOKEN}
-      signingOut={false}
-      onSignOut={onSignOut}
-    />,
-  );
-  return { requests, onSignOut };
+  await render(<WorkflowsScreen api={api} serverAddress={BASE_URL} token={TOKEN} />);
+  return { requests };
 }
 
 /**
@@ -162,15 +153,6 @@ describe('WorkflowsScreen', () => {
 
     expect(await screen.findByText(strings.serverUnreachable)).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Bug triage' })).toBeChecked();
-  });
-
-  test('signs out from the link', async () => {
-    const user = userEvent.setup();
-    const { onSignOut } = await renderScreen(() => ({ status: 200, body: [] }));
-
-    await user.press(screen.getByRole('button', { name: strings.signOut }));
-
-    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
   test('shows the trigger service logo from the server', async () => {
