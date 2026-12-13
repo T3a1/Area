@@ -73,13 +73,14 @@ export class AuthService {
     if (!credentials.emailVerifiedAt) {
       throw new ForbiddenException('The email address is not confirmed.');
     }
+    return this.openSession(credentials.id);
+  }
+
+  /** Every way of signing in ends here, with the same kind of session. */
+  async openSession(userId: string): Promise<LoginResult> {
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
-    await this.accounts.createSession(
-      credentials.id,
-      hashToken(token),
-      expiresAt,
-    );
+    await this.accounts.createSession(userId, hashToken(token), expiresAt);
     return { token, expiresAt };
   }
 

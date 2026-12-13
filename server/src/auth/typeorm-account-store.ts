@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import {
   EmailConfirmation,
+  Identity,
   Session,
   User,
 } from '../database/entities/index.js';
@@ -10,6 +11,7 @@ import {
   AccountStore,
   type AccountRecord,
   type Credentials,
+  type ExternalIdentity,
   type Profile,
 } from './account-store.js';
 
@@ -116,5 +118,58 @@ export class TypeormAccountStore extends AccountStore {
     return user
       ? { id: user.id, email: user.email, createdAt: user.createdAt }
       : null;
+  }
+
+  async resolveIdentity(
+    identity: ExternalIdentity,
+    now: Date,
+  ): Promise<string | null> {
+    try {
+      return await this.linkIdentity(identity, now);
+    } catch (error) {
+      // Two first sign-ins at once: the second one finds what the first wrote.
+      if ((error as { code?: string }).code !== UNIQUE_VIOLATION) throw error;
+      return this.linkIdentity(identity, now);
+    }
+  }
+
+  private linkIdentity(
+    { provider, subject, email, ownsEmail }: ExternalIdentity,
+    now: Date,
+  ): Promise<string | null> {
+    return this.dataSource.transaction(async (manager) => {
+      const identities = manager.getRepository(Identity);
+      const known = await identities.findOneBy({
+        provider,
+        providerUserId: subject,
+      });
+      if (known) return known.userId;
+
+      const users = manager.getRepository(User);
+      let user = await users.findOneBy({ email });
+      if (!user) {
+        user = await users.save(
+          users.create({ email, passwordHash: null, emailVerifiedAt: now }),
+        );
+      } else {
+        if (!ownsEmail) return null;
+        if (!user.emailVerifiedAt) {
+          // Whoever registered this password never proved they own the address.
+          await users.update(
+            { id: user.id },
+            { passwordHash: null, emailVerifiedAt: now },
+          );
+          await manager
+            .getRepository(EmailConfirmation)
+            .delete({ userId: user.id });
+        }
+      }
+      await identities.insert({
+        userId: user.id,
+        provider,
+        providerUserId: subject,
+      });
+      return user.id;
+    });
   }
 }

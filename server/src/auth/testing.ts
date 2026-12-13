@@ -1,4 +1,8 @@
-import { AccountStore, type AccountRecord } from './account-store.js';
+import {
+  AccountStore,
+  type AccountRecord,
+  type ExternalIdentity,
+} from './account-store.js';
 import { Mailer } from './mailer.js';
 
 interface FakeUser extends AccountRecord {
@@ -10,6 +14,7 @@ interface FakeUser extends AccountRecord {
 export class FakeStore extends AccountStore {
   users: FakeUser[] = [];
   sessions = new Map<string, { userId: string; expiresAt: Date }>();
+  identities = new Map<string, string>();
   confirmations = new Map<string, { userId: string; expiresAt: Date }>();
 
   static key(hash: Buffer): string {
@@ -35,6 +40,33 @@ export class FakeStore extends AccountStore {
   }
   async createSession(userId: string, tokenHash: Buffer, expiresAt: Date) {
     this.sessions.set(FakeStore.key(tokenHash), { userId, expiresAt });
+  }
+  async resolveIdentity(identity: ExternalIdentity, now: Date) {
+    const key = `${identity.provider}:${identity.subject}`;
+    const known = this.identities.get(key);
+    if (known) return known;
+    let user = this.users.find((u) => u.email === identity.email);
+    if (!user) {
+      user = {
+        id: `u${this.users.length + 1}`,
+        email: identity.email,
+        passwordHash: null,
+        emailVerifiedAt: now,
+        createdAt: now,
+      } as unknown as FakeUser;
+      this.users.push(user);
+    } else {
+      if (!identity.ownsEmail) return null;
+      if (!user.emailVerifiedAt) {
+        user.passwordHash = null;
+        user.emailVerifiedAt = now;
+        for (const [hash, c] of this.confirmations) {
+          if (c.userId === user.id) this.confirmations.delete(hash);
+        }
+      }
+    }
+    this.identities.set(key, user.id);
+    return user.id;
   }
   async findSession(tokenHash: Buffer, now: Date) {
     const s = this.sessions.get(FakeStore.key(tokenHash));

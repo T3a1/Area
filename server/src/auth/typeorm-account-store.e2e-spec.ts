@@ -171,4 +171,39 @@ describe('auth against PostgreSQL (e2e)', () => {
     });
     expect(await store.findProfile(randomUUID())).toBeNull();
   });
+
+  it('creates, finds and links external identities', async () => {
+    const store = moduleRef.get(AccountStore);
+    const identity = {
+      provider: 'google',
+      subject: 'sub-1',
+      email: 'oidc@gmail.com',
+      ownsEmail: true,
+    };
+    const userId = await store.resolveIdentity(identity, new Date());
+    expect(await store.resolveIdentity(identity, new Date())).toBe(userId);
+
+    const pending = await store.createUser('pending@gmail.com', 'hash');
+    const linked = await store.resolveIdentity(
+      { ...identity, subject: 'sub-2', email: 'pending@gmail.com' },
+      new Date(),
+    );
+    expect(linked).toBe(pending!.id);
+    const credentials = await store.findCredentials('pending@gmail.com');
+    expect(credentials?.passwordHash).toBeNull();
+    expect(credentials?.emailVerifiedAt).not.toBeNull();
+
+    await store.createUser('other@example.com', 'hash');
+    expect(
+      await store.resolveIdentity(
+        {
+          ...identity,
+          subject: 'sub-3',
+          email: 'other@example.com',
+          ownsEmail: false,
+        },
+        new Date(),
+      ),
+    ).toBeNull();
+  });
 });
