@@ -111,6 +111,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start a Google sign-in (open it in a browser)
+         * @description Redirects to Google. The browser comes back to `redirect_uri` with `state` and either `code` or `error` (`access_denied`, `account_exists`, `email_not_verified`, `server_error`).
+         */
+        get: operations["GoogleController_start"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Redirect URI registered at Google */
+        get: operations["GoogleController_callback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/google/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trade a Google sign-in code for a session
+         * @description The code works once and for one minute.
+         */
+        post: operations["GoogleController_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subscriptions": {
         parameters: {
             query?: never;
@@ -298,6 +355,12 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        GoogleSessionDto: {
+            /** @description The `code` received on the return address. */
+            code: string;
+            /** @description The secret behind the `code_challenge` sent at the start. */
+            codeVerifier: string;
+        };
         SubscriptionDto: {
             /** @example github */
             service: string;
@@ -443,6 +506,11 @@ export interface components {
              * @description Null while the run is still running.
              */
             finishedAt: string | null;
+            /**
+             * @description Service whose connection is missing or expired, when that is why the run failed: clients offer to reconnect it. Null otherwise.
+             * @example github
+             */
+            needsReconnect: string | null;
         };
         WorkflowDto: {
             /** Format: uuid */
@@ -651,6 +719,111 @@ export interface operations {
             };
             /** @description No valid session. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GoogleController_start: {
+        parameters: {
+            query: {
+                /** @description Where to come back; must be in the server allow list. */
+                redirect_uri: string;
+                /** @description Random value, returned unchanged; check it on return. */
+                state: string;
+                /** @description base64url SHA-256 of the code verifier (PKCE, RFC 7636). */
+                code_challenge: string;
+                code_challenge_method: "S256";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description To Google. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid query or redirect_uri not allowed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google sign-in is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GoogleController_callback: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Back to the client. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid or expired state. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Google sign-in is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GoogleController_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDto"];
+                };
+            };
+            /** @description The code is not valid. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

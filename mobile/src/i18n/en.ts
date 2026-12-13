@@ -56,6 +56,11 @@ export const en = {
   settingsTitle: 'Settings',
   appVersion: 'AREA for Android · version',
   accountLoadFailed: 'Your account could not be loaded.',
+  or: 'or',
+  continueWithGoogle: 'Continue with Google',
+  googleFailed: 'Google sign-in failed. Try again.',
+  googleAccountExists: 'An account already uses this email. Sign in with your password.',
+  googleEmailNotVerified: 'Your Google email is not verified.',
 };
 
 /** Type every string table must match. */

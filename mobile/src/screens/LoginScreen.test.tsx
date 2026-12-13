@@ -1,9 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { createApiClient } from '../api/client';
+import { signInWithGoogle } from '../auth/googleSignIn';
 import { loadSession } from '../auth/session';
 import { strings } from '../i18n';
 import { LoginScreen } from './LoginScreen';
+
+jest.mock('../auth/googleSignIn', () => ({ signInWithGoogle: jest.fn() }));
 
 const BASE_URL = 'https://area.example.com';
 const EMAIL = 'ada@example.com';
@@ -125,5 +128,44 @@ describe('LoginScreen', () => {
 
     expect(onChangeServer).toHaveBeenCalledTimes(1);
     expect(onGoToRegister).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Continue with Google', () => {
+    test('signs in and reports the session', async () => {
+      jest.mocked(signInWithGoogle).mockResolvedValueOnce({ type: 'success', session: SESSION });
+      const user = userEvent.setup();
+      const { onLoggedIn } = await renderScreen(200);
+
+      await user.press(screen.getByRole('button', { name: strings.continueWithGoogle }));
+
+      expect(signInWithGoogle).toHaveBeenCalledWith(expect.anything(), BASE_URL);
+      expect(onLoggedIn).toHaveBeenCalledWith(SESSION);
+    });
+
+    test('shows the error message', async () => {
+      jest.mocked(signInWithGoogle).mockResolvedValueOnce({
+        type: 'error',
+        message: strings.googleAccountExists,
+      });
+      const user = userEvent.setup();
+      const { onLoggedIn } = await renderScreen(200);
+
+      await user.press(screen.getByRole('button', { name: strings.continueWithGoogle }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(strings.googleAccountExists);
+      expect(onLoggedIn).not.toHaveBeenCalled();
+    });
+
+    test('stays quiet on a cancel', async () => {
+      jest.mocked(signInWithGoogle).mockResolvedValueOnce({ type: 'cancel' });
+      const user = userEvent.setup();
+      const { onLoggedIn } = await renderScreen(200);
+
+      await user.press(screen.getByRole('button', { name: strings.continueWithGoogle }));
+
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(onLoggedIn).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: strings.continueWithGoogle })).toBeEnabled();
+    });
   });
 });

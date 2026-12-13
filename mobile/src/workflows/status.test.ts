@@ -21,17 +21,17 @@ describe('workflowStatus', () => {
   });
 
   test('says a workflow is running', () => {
-    const lastRun = { status: 'running' as const, startedAt: ago(1), finishedAt: null };
+    const lastRun = { status: 'running' as const, startedAt: ago(1), finishedAt: null, needsReconnect: null };
     expect(workflowStatus(workflow({ lastRun }), NOW)).toBe(strings.workflowRunning);
   });
 
   test('says when the last run succeeded', () => {
-    const lastRun = { status: 'succeeded' as const, startedAt: ago(13), finishedAt: ago(12) };
+    const lastRun = { status: 'succeeded' as const, startedAt: ago(13), finishedAt: ago(12), needsReconnect: null };
     expect(workflowStatus(workflow({ lastRun }), NOW)).toBe(format(strings.minutesAgo, { n: 12 }));
   });
 
   test('says when the last run failed', () => {
-    const lastRun = { status: 'failed' as const, startedAt: ago(121), finishedAt: ago(120) };
+    const lastRun = { status: 'failed' as const, startedAt: ago(121), finishedAt: ago(120), needsReconnect: null };
     expect(workflowStatus(workflow({ lastRun }), NOW)).toBe(
       `${strings.workflowFailed} · ${format(strings.hoursAgo, { n: 2 })}`,
     );

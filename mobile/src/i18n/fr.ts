@@ -58,4 +58,9 @@ export const fr: Strings = {
   settingsTitle: 'Paramètres',
   appVersion: 'AREA pour Android · version',
   accountLoadFailed: "Votre compte n'a pas pu être chargé.",
+  or: 'ou',
+  continueWithGoogle: 'Continuer avec Google',
+  googleFailed: 'La connexion avec Google a échoué. Réessayez.',
+  googleAccountExists: 'Un compte utilise déjà cet e-mail. Connectez-vous avec votre mot de passe.',
+  googleEmailNotVerified: "Votre e-mail Google n'est pas vérifié.",
 };
