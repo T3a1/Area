@@ -23,11 +23,15 @@
     },
     "login": {
       "title": "Se connecter",
-      "description": "Connectez-vous avec votre e-mail ou Google."
+      "description": "Connectez-vous avec votre adresse e-mail et votre mot de passe."
     },
     "register": {
       "title": "Créer un compte",
-      "description": "Inscrivez-vous avec votre e-mail ou Google."
+      "description": "Inscrivez-vous avec votre adresse e-mail. Nous vous envoyons un lien pour la confirmer."
+    },
+    "confirm": {
+      "title": "Confirmer votre adresse e-mail",
+      "description": "Activez votre compte pour pouvoir vous connecter."
     },
     "services": {
       "title": "Services",
@@ -98,6 +102,46 @@
       "interactive": "Verrouiller ou déverrouiller le canevas",
       "minimap": "Vue d’ensemble du workflow",
       "handle": "Point de connexion"
+    }
+  },
+  "auth": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "passwordHint": "Entre 12 et 128 caractères.",
+    "register": {
+      "submit": "Créer mon compte",
+      "busy": "Création du compte…",
+      "sentTitle": "Consultez votre boîte mail",
+      "sentBody": "Si {{email}} n’a pas encore de compte, nous lui avons envoyé un lien de confirmation. Le lien est valable 24 heures.",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "logInLink": "Se connecter"
+    },
+    "login": {
+      "submit": "Se connecter",
+      "busy": "Connexion…",
+      "noAccount": "Pas encore de compte ?",
+      "registerLink": "En créer un"
+    },
+    "confirm": {
+      "submit": "Activer mon compte",
+      "busy": "Activation du compte…",
+      "doneTitle": "Compte activé",
+      "doneBody": "Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.",
+      "logInLink": "Se connecter",
+      "registerLink": "Recevoir un nouveau lien en recréant votre compte"
+    },
+    "errors": {
+      "emailRequired": "Saisissez votre adresse e-mail.",
+      "emailInvalid": "Saisissez une adresse e-mail comme nom@exemple.fr.",
+      "passwordRequired": "Saisissez votre mot de passe.",
+      "passwordTooShort": "Utilisez au moins 12 caractères.",
+      "invalidRequest": "Le serveur a refusé cette adresse e-mail ou ce mot de passe. Vérifiez-les et réessayez.",
+      "wrongCredentials": "Adresse e-mail ou mot de passe incorrect.",
+      "notConfirmed": "Confirmez d’abord votre adresse e-mail avec le lien que nous vous avons envoyé. Pour recevoir un nouveau lien, recréez votre compte avec la même adresse.",
+      "tokenMissing": "Ce lien est incomplet. Rouvrez le lien du mail de confirmation.",
+      "tokenInvalid": "Ce lien a expiré ou a déjà été utilisé.",
+      "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      "server": "Le serveur n’a pas pu traiter la demande. Réessayez dans un instant."
     }
   }
 }

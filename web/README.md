@@ -21,6 +21,7 @@ In Docker, the client is built and served by Caddy on port 8081 (`docker compose
 | `npm test` | Node test runner: design token contrast (WCAG AA), English and French resources match |
 | `npm run test:e2e` | Playwright: every page loads in both languages, navigation, skip link and language switch work with the keyboard, and axe finds no WCAG 2.2 A/AA violation on any page (English and French, light and dark). First run: `npx playwright install chromium` |
 | `npm run build` | type-check and production build to `dist/` |
+| `npm run gen:api` | regenerate `src/api/schema.d.ts` from `../server/src/openapi/openapi.json` |
 
 ## Layout
 
@@ -30,9 +31,25 @@ In Docker, the client is built and served by Caddy on port 8081 (`docker compose
 | `src/styles/base.css` | Element defaults built on the tokens |
 | `src/components/` | Shared components (`AppShell`: skip link, sidebar navigation, main region; `LanguageSwitch`) |
 | `src/i18n/` | i18next setup and the resource files `locales/en.json`, `locales/fr.json` |
+| `src/api/` | Server access: `client.ts` (the only module screens import), `session.ts`, generated `schema.d.ts` |
+| `src/auth/` | Register, confirm and login screens |
 | `src/pages/` | One component per screen; placeholders until each screen's issue |
 | `tests/` | Unit tests run by `node --test` |
 | `e2e/` | Playwright tests |
+| `tools/gen-api/` | Pinned generator for `gen:api`, in its own package (see below) |
+
+## Server API
+
+Screens call the server only through `api` from `src/api/client.ts`, typed by the generated
+`src/api/schema.d.ts` (ADR-0009): a contract change shows up as a `tsc` error.
+
+- **Base URL**: `/api` by default, which Caddy forwards to the server in Docker. For `npm run dev`,
+  set `VITE_API_URL` to the server origin, e.g. `VITE_API_URL=http://localhost:8080 npm run dev`.
+- **Session**: the login token is kept in `localStorage` (key `area.session`) until it expires, and
+  the client sends it as `Authorization: Bearer …`.
+- **After a contract change**: run `npm run gen:api` and commit `src/api/schema.d.ts`. The generator
+  lives in `tools/gen-api/` with its own lockfile because it needs TypeScript 5 as a peer, while the
+  app is on TypeScript 7 (the generator crashes on 7); `gen:api` installs it with `npm ci` first.
 
 ## Design tokens
 
