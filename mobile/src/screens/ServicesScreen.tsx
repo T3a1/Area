@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -38,7 +39,8 @@ type LoadState =
 
 /**
  * Lists the services of the server as a grid of cards, each with whether the user has
- * connected an account to it.
+ * connected an account to it. Coming back to the tab (e.g. after connecting a service) loads
+ * them again, without a spinner.
  *
  * @param props.api Client of the configured server, with the session token.
  * @param props.serverAddress Address of the configured server.
@@ -53,6 +55,8 @@ export function ServicesScreen({ api, serverAddress, token, onOpenService }: Pro
   const { width } = useWindowDimensions();
   const cardWidth = (width - 2 * spacing.l - GAP) / 2;
   const logoHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+  /** `true` once the first load has started: later focuses update quietly. */
+  const started = useRef(false);
 
   /** First load, and retry after it failed. */
   const loadFirst = useCallback(async () => {
@@ -65,19 +69,35 @@ export function ServicesScreen({ api, serverAddress, token, onOpenService }: Pro
     );
   }, [api]);
 
-  useEffect(() => {
-    void loadFirst();
-  }, [loadFirst]);
+  /**
+   * Loads the services again, keeping the grid on screen.
+   *
+   * @returns `null` on success, otherwise the error message.
+   */
+  const update = useCallback(async (): Promise<string | null> => {
+    const result = await loadServiceCatalog(api);
+    if (result.type === 'error')
+      return result.message;
+    setLoad({ status: 'ready', services: result.services });
+    return null;
+  }, [api]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!started.current) {
+        started.current = true;
+        void loadFirst();
+      } else {
+        void update();
+      }
+    }, [loadFirst, update]),
+  );
 
   /** Pull-to-refresh: on failure the grid stays and the error is shown above it. */
   const refresh = async () => {
     setRefreshing(true);
     setRefreshError(null);
-    const result = await loadServiceCatalog(api);
-    if (result.type === 'success')
-      setLoad({ status: 'ready', services: result.services });
-    else
-      setRefreshError(result.message);
+    setRefreshError(await update());
     setRefreshing(false);
   };
 

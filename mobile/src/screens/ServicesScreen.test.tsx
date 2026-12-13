@@ -5,6 +5,11 @@ import { strings } from '../i18n';
 import { service } from '../workflows/fixtures';
 import { GRID_TEST_ID, ServicesScreen } from './ServicesScreen';
 
+// No navigator in these tests: the screen counts as focused once, when it is shown.
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
+}));
+
 const BASE_URL = 'https://area.example.com';
 const TOKEN = 'abc';
 

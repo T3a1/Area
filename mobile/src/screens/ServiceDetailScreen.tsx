@@ -8,9 +8,10 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { Screen } from '../components/Screen';
 import { cardStatus } from '../components/ServiceCard';
 import { ServiceLogo } from '../components/ServiceLogo';
-import { strings } from '../i18n';
+import { format, strings } from '../i18n';
 import { loadServiceCatalog, type ServiceEntry } from '../services/catalog';
 import { logoUri } from '../services/logo';
+import { subscribeService } from '../services/subscribe';
 import { cardColors, colors, fontWeight, spacing } from '../theme';
 
 /** Action or reaction of a service, as `GET /about.json` describes it. */
@@ -35,7 +36,8 @@ type LoadState =
 
 /**
  * Screen of one service: a colored header with its logo, name and connection status, then the
- * actions and reactions it offers.
+ * actions and reactions it offers. A service that needs an account and is not connected has a
+ * "Connect" button: it opens the provider in a Custom Tab, then shows the new status.
  *
  * @param props.api Client of the configured server, with the session token.
  * @param props.serverAddress Address of the configured server.
@@ -46,28 +48,47 @@ type LoadState =
  */
 export function ServiceDetailScreen({ api, serverAddress, token, name, onBack }: Props) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const logoHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
-  /** Loads the services, then picks the one to show. */
+  /**
+   * Loads the services, then picks the one to show.
+   *
+   * @returns The new state of the screen.
+   */
+  const fetchService = useCallback(async (): Promise<LoadState> => {
+    const result = await loadServiceCatalog(api);
+    if (result.type === 'error')
+      return { status: 'error', message: result.message };
+    const index = result.services.findIndex((s) => s.name === name);
+    return index === -1
+      ? { status: 'error', message: strings.serviceNotFound }
+      : { status: 'ready', service: result.services[index], index };
+  }, [api, name]);
+
+  /** First load, and retry after it failed. */
   const loadService = useCallback(async () => {
     setLoad({ status: 'loading' });
-    const result = await loadServiceCatalog(api);
-    if (result.type === 'error') {
-      setLoad({ status: 'error', message: result.message });
-      return;
-    }
-    const index = result.services.findIndex((s) => s.name === name);
-    setLoad(
-      index === -1
-        ? { status: 'error', message: strings.serviceNotFound }
-        : { status: 'ready', service: result.services[index], index },
-    );
-  }, [api, name]);
+    setLoad(await fetchService());
+  }, [fetchService]);
 
   useEffect(() => {
     void loadService();
   }, [loadService]);
+
+  /** Connects the account, then loads the service again to show its new status. */
+  const connect = async () => {
+    setConnecting(true);
+    setConnectError(null);
+    const result = await subscribeService(api, name);
+    if (result.type === 'connected')
+      setLoad(await fetchService());
+    else if (result.type === 'error')
+      setConnectError(result.message);
+    setConnecting(false);
+  };
 
   if (load.status !== 'ready') {
     return (
@@ -129,6 +150,16 @@ export function ServiceDetailScreen({ api, serverAddress, token, name, onBack }:
         <NodeSection title={strings.serviceActions} nodes={service.actions} />
         <NodeSection title={strings.serviceReactions} nodes={service.reactions} />
       </ScrollView>
+      {service.needs_subscription && !service.connected && (
+        <View style={styles.footer}>
+          {connectError !== null && <ErrorMessage>{connectError}</ErrorMessage>}
+          <AppButton
+            title={format(strings.serviceConnect, { service: service.display_name })}
+            onPress={() => void connect()}
+            loading={connecting}
+          />
+        </View>
+      )}
     </Screen>
   );
 }
@@ -189,4 +220,5 @@ const styles = StyleSheet.create({
   },
   nodeName: { color: colors.text, fontSize: 16, fontWeight: fontWeight.bold },
   nodeDescription: { color: colors.textSecondary, fontSize: 13 },
+  footer: { paddingHorizontal: 20, paddingTop: spacing.m, paddingBottom: spacing.l, gap: spacing.m },
 });

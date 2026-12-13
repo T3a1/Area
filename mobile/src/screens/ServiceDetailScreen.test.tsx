@@ -1,9 +1,12 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createApiClient } from '../api/client';
-import { strings } from '../i18n';
+import { format, strings } from '../i18n';
+import { subscribeService } from '../services/subscribe';
 import { service } from '../workflows/fixtures';
 import { ServiceDetailScreen } from './ServiceDetailScreen';
+
+jest.mock('../services/subscribe', () => ({ subscribeService: jest.fn() }));
 
 const BASE_URL = 'https://area.example.com';
 /** Size and system bars of a phone, for the safe area. */
@@ -43,7 +46,8 @@ const TIMER = {
  * Renders the screen of a service on a fake server that knows GitHub and Timer.
  *
  * @param name Id of the service to show.
- * @param options.subscribed Services the user is subscribed to; none by default.
+ * @param options.subscribed Services the user is subscribed to, read at each request; none by
+ *   default.
  * @param options.answer Returns the answer for a path, to replace the default server.
  * @param options.onBack Called by the back button.
  */
@@ -59,7 +63,7 @@ async function renderScreen(
     onBack?: () => void;
   } = {},
 ) {
-  const defaults: Record<string, Answer> = {
+  const defaults = (): Record<string, Answer> => ({
     '/about.json': {
       status: 200,
       body: { client: { host: '10.0.0.1' }, server: { current_time: 0, services: [GITHUB, TIMER] } },
@@ -68,11 +72,11 @@ async function renderScreen(
       status: 200,
       body: subscribed.map((s) => ({ service: s, createdAt: '2026-12-01T00:00:00.000Z' })),
     },
-  };
+  });
   const fetchImpl: typeof fetch = async (input) => {
     const path = new URL((input as Request).url).pathname;
     const own = answer(path);
-    const result = own === undefined ? defaults[path] : own;
+    const result = own === undefined ? defaults()[path] : own;
     if (result === null)
       throw new TypeError('Network request failed');
     return new Response(result.body === undefined ? null : JSON.stringify(result.body), {
@@ -149,5 +153,62 @@ describe('ServiceDetailScreen', () => {
     await user.press(screen.getByRole('button', { name: strings.back }));
 
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  describe('connect button', () => {
+    const CONNECT = format(strings.serviceConnect, { service: 'GitHub' });
+
+    beforeEach(() => jest.mocked(subscribeService).mockReset());
+
+    test('connects the service, then shows it as connected', async () => {
+      const user = userEvent.setup();
+      const subscribed: string[] = [];
+      jest.mocked(subscribeService).mockImplementation(async () => {
+        subscribed.push('github');
+        return { type: 'connected' };
+      });
+      await renderScreen('github', { subscribed });
+
+      await user.press(await screen.findByRole('button', { name: CONNECT }));
+
+      expect(subscribeService).toHaveBeenCalledWith(expect.anything(), 'github');
+      expect(await screen.findByText(strings.serviceConnected)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: CONNECT })).not.toBeOnTheScreen();
+    });
+
+    test('shows why it failed and keeps the button', async () => {
+      const user = userEvent.setup();
+      jest.mocked(subscribeService).mockResolvedValue({
+        type: 'error',
+        message: strings.serviceNotConfigured,
+      });
+      await renderScreen('github');
+
+      await user.press(await screen.findByRole('button', { name: CONNECT }));
+
+      expect(await screen.findByText(strings.serviceNotConfigured)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
+    });
+
+    test('changes nothing when the user closes the browser', async () => {
+      const user = userEvent.setup();
+      jest.mocked(subscribeService).mockResolvedValue({ type: 'cancel' });
+      await renderScreen('github');
+
+      await user.press(await screen.findByRole('button', { name: CONNECT }));
+
+      expect(await screen.findByRole('button', { name: CONNECT })).toBeEnabled();
+      expect(screen.getByText(strings.serviceToConnect)).toBeOnTheScreen();
+    });
+
+    test.each([
+      ['a connected service', 'github', ['github']],
+      ['a service without account', 'timer', []],
+    ])('is not shown for %s', async (_, name, subscribed) => {
+      await renderScreen(name, { subscribed });
+
+      await screen.findByText(name === 'github' ? 'New issue' : 'Every day');
+      expect(screen.queryByRole('button', { name: /GitHub|Timer/ })).not.toBeOnTheScreen();
+    });
   });
 });

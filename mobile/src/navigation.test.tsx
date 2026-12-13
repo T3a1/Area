@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { loadSession, saveSession } from './auth/session';
@@ -137,10 +137,15 @@ describe('navigation', () => {
     expect(await screen.findByRole('header', { name: 'GitHub' })).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/service/github');
 
+    const before = requests.filter((r) => r.url.endsWith('/subscriptions')).length;
     await user.press(screen.getByRole('button', { name: strings.back }));
 
     expect(await screen.findByRole('header', { name: strings.servicesTitle })).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/services');
+    // Back on the tab, the grid loads the subscriptions again (a service may be connected now).
+    await waitFor(() =>
+      expect(requests.filter((r) => r.url.endsWith('/subscriptions')).length).toBeGreaterThan(before),
+    );
   });
 
   test('goes to the workflows after login, and back to login after sign-out', async () => {
