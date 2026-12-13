@@ -1,13 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import { Workflow } from '../database/entities/index.js';
+import { Run, type RunStatus, Workflow } from '../database/entities/index.js';
 import type {
   ReactionStepDto,
   WorkflowDefinitionDto,
 } from './dto/workflow-definition.dto.js';
 import type {
   CreateWorkflowDto,
+  LastRun,
   UpdateWorkflowDto,
 } from './dto/workflow.dto.js';
 import { invalidWorkflow } from './dto/workflow-error.dto.js';
@@ -22,6 +23,8 @@ export class WorkflowsService {
   constructor(
     @InjectRepository(Workflow)
     private readonly workflows: Repository<Workflow>,
+    @InjectRepository(Run)
+    private readonly runs: Repository<Run>,
     private readonly validator: WorkflowValidator,
   ) {}
 
@@ -30,6 +33,29 @@ export class WorkflowsService {
       where: { userId },
       order: { createdAt: 'ASC', id: 'ASC' },
     });
+  }
+
+  /**
+   * The latest run of each workflow, in one query: for each id, a backward
+   * scan of `runs (workflow_id, started_at)` that stops at the first row.
+   * Callers pass ids they already checked belong to the user. A workflow
+   * that never ran has no entry.
+   */
+  async lastRuns(workflowIds: string[]): Promise<Map<string, LastRun>> {
+    if (workflowIds.length === 0) return new Map();
+    const rows: LastRunRow[] = await this.runs.query(LAST_RUNS_SQL, [
+      workflowIds,
+    ]);
+    return new Map(
+      rows.map((r) => [
+        r.workflow_id,
+        {
+          status: r.status,
+          startedAt: r.started_at,
+          finishedAt: r.finished_at,
+        },
+      ]),
+    );
   }
 
   async get(userId: string, id: string): Promise<Workflow> {
@@ -91,6 +117,24 @@ export class WorkflowsService {
     }
   }
 }
+
+interface LastRunRow {
+  workflow_id: string;
+  status: RunStatus;
+  started_at: Date;
+  finished_at: Date | null;
+}
+
+const LAST_RUNS_SQL = `
+  SELECT w.id AS workflow_id, r.status, r.started_at, r.finished_at
+  FROM unnest($1::uuid[]) AS w(id)
+  CROSS JOIN LATERAL (
+    SELECT status, started_at, finished_at
+    FROM runs
+    WHERE workflow_id = w.id
+    ORDER BY started_at DESC
+    LIMIT 1
+  ) r`;
 
 /** Stores the definition as plain JSON, with `condition` and `else` explicit. */
 function toStored(definition: WorkflowDefinitionDto): Record<string, unknown> {

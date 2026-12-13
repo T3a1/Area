@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { Workflow } from '../database/entities/index.js';
+import { Run, Workflow } from '../database/entities/index.js';
 import { NodesModule } from '../nodes/nodes.module.js';
 import { WorkflowValidator } from './workflow-validator.js';
 import { WorkflowsController } from './workflows.controller.js';
@@ -16,6 +16,7 @@ describe('workflows in the OpenAPI description', () => {
         WorkflowsService,
         WorkflowValidator,
         { provide: getRepositoryToken(Workflow), useValue: {} },
+        { provide: getRepositoryToken(Run), useValue: {} },
       ],
     }).compile();
     const app = module.createNestApplication();
@@ -44,6 +45,7 @@ describe('workflows in the OpenAPI description', () => {
         'CreateWorkflowDto',
         'UpdateWorkflowDto',
         'WorkflowDto',
+        'LastRunDto',
         'WorkflowDefinitionDto',
         'TriggerDto',
         'ReactionStepDto',

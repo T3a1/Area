@@ -8,7 +8,11 @@ import {
   Length,
   ValidateNested,
 } from 'class-validator';
-import type { Workflow } from '../../database/entities/index.js';
+import {
+  RUN_STATUSES,
+  type RunStatus,
+  type Workflow,
+} from '../../database/entities/index.js';
 import { WorkflowDefinitionDto } from './workflow-definition.dto.js';
 
 const NAME_MAX = 100;
@@ -46,6 +50,29 @@ export class UpdateWorkflowDto {
   definition?: WorkflowDefinitionDto;
 }
 
+/** The latest run of a workflow, as stored in `runs`. */
+export interface LastRun {
+  status: RunStatus;
+  startedAt: Date;
+  finishedAt: Date | null;
+}
+
+export class LastRunDto {
+  @ApiProperty({ enum: RUN_STATUSES, enumName: 'RunStatus' })
+  status: RunStatus;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  startedAt: Date;
+
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Null while the run is still running.',
+  })
+  finishedAt: Date | null;
+}
+
 export class WorkflowDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -65,7 +92,14 @@ export class WorkflowDto {
   @ApiProperty({ type: String, format: 'date-time' })
   updatedAt: Date;
 
-  static from(workflow: Workflow): WorkflowDto {
+  @ApiProperty({
+    type: LastRunDto,
+    nullable: true,
+    description: 'The latest run, by start time. Null if it never ran.',
+  })
+  lastRun: LastRunDto | null;
+
+  static from(workflow: Workflow, lastRun: LastRun | null): WorkflowDto {
     return {
       id: workflow.id,
       name: workflow.name,
@@ -73,6 +107,11 @@ export class WorkflowDto {
       definition: workflow.definition as unknown as WorkflowDefinitionDto,
       createdAt: workflow.createdAt,
       updatedAt: workflow.updatedAt,
+      lastRun: lastRun && {
+        status: lastRun.status,
+        startedAt: lastRun.startedAt,
+        finishedAt: lastRun.finishedAt,
+      },
     };
   }
 }

@@ -839,6 +839,41 @@
           "then"
         ]
       },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "running",
+          "succeeded",
+          "failed"
+        ]
+      },
+      "LastRunDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null while the run is still running."
+          }
+        },
+        "required": [
+          "status",
+          "startedAt",
+          "finishedAt"
+        ]
+      },
       "WorkflowDto": {
         "type": "object",
         "properties": {
@@ -862,6 +897,16 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "lastRun": {
+            "nullable": true,
+            "description": "The latest run, by start time. Null if it never ran.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastRunDto"
+              }
+            ]
           }
         },
         "required": [
@@ -870,7 +915,8 @@
           "enabled",
           "definition",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "lastRun"
         ]
       },
       "CreateWorkflowDto": {

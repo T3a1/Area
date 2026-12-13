@@ -5,7 +5,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { DatabaseModule } from '../database/database.module.js';
-import { User, Workflow } from '../database/entities/index.js';
+import { Run, User, Workflow } from '../database/entities/index.js';
 import { NodesModule } from '../nodes/nodes.module.js';
 import { DEMO_NODES } from './testing/demo-nodes.js';
 import {
@@ -129,5 +129,71 @@ describe('/workflows on PostgreSQL (e2e)', () => {
     expect(await db.getRepository(Workflow).countBy({ id: created.id })).toBe(
       0,
     );
+  });
+
+  it('returns the latest run of each workflow, and only for its owner', async () => {
+    const create = async (user: string, name: string) =>
+      (
+        await http()
+          .post('/workflows')
+          .set(TEST_USER_HEADER, user)
+          .send({ name, definition: demoDefinition() })
+          .expect(201)
+      ).body as { id: string };
+    const ran = await create(alice, 'Ran');
+    const never = await create(alice, 'Never');
+    const bobs = await create(bob, 'Bob');
+
+    const runs = db.getRepository(Run);
+    await runs.insert([
+      {
+        workflowId: ran.id,
+        status: 'succeeded',
+        startedAt: new Date('2026-12-10T10:00:00Z'),
+        finishedAt: new Date('2026-12-10T10:00:02Z'),
+      },
+      {
+        workflowId: ran.id,
+        status: 'running',
+        startedAt: new Date('2026-12-12T10:00:00Z'),
+        finishedAt: null,
+      },
+      {
+        workflowId: ran.id,
+        status: 'failed',
+        startedAt: new Date('2026-12-11T10:00:00Z'),
+        finishedAt: new Date('2026-12-11T10:00:01Z'),
+      },
+      {
+        workflowId: bobs.id,
+        status: 'failed',
+        startedAt: new Date('2026-12-13T10:00:00Z'),
+        finishedAt: new Date('2026-12-13T10:00:01Z'),
+      },
+    ]);
+
+    const { body: list } = await http()
+      .get('/workflows')
+      .set(TEST_USER_HEADER, alice)
+      .expect(200);
+    const byId = new Map(
+      (list as { id: string; lastRun: unknown }[]).map((w) => [
+        w.id,
+        w.lastRun,
+      ]),
+    );
+    expect(byId.get(ran.id)).toEqual({
+      status: 'running',
+      startedAt: '2026-12-12T10:00:00.000Z',
+      finishedAt: null,
+    });
+    expect(byId.get(never.id)).toBeNull();
+    expect(byId.has(bobs.id)).toBe(false);
+
+    const { body: one } = await http()
+      .get(`/workflows/${bobs.id}`)
+      .set(TEST_USER_HEADER, bob)
+      .expect(200);
+    expect(one.lastRun).toMatchObject({ status: 'failed' });
   });
 });
