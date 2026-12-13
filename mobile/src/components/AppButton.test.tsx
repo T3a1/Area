@@ -36,4 +36,14 @@ describe('AppButton', () => {
     expect(button).toBeDisabled();
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  test('outline variant works like the primary one', async () => {
+    const user = userEvent.setup();
+    const onPress = jest.fn();
+    await render(<AppButton title="Sign out" onPress={onPress} variant="outline" />);
+
+    await user.press(screen.getByRole('button', { name: 'Sign out' }));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });
