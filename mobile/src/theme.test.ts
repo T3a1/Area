@@ -20,6 +20,8 @@ describe('theme colors meet WCAG AA contrast', () => {
   test.each([
     ['text on background', colors.text, colors.background, 4.5],
     ['textMuted on background', colors.textMuted, colors.background, 4.5],
+    ['textSecondary on background', colors.textSecondary, colors.background, 4.5],
+    ['textSecondary on mint', colors.textSecondary, colors.mint, 4.5],
     ['text on surface', colors.text, colors.surface, 4.5],
     ['textMuted on surface', colors.textMuted, colors.surface, 4.5],
     ['placeholder (border) on background', colors.border, colors.background, 4.5],

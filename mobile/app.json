@@ -20,7 +20,17 @@
       "package": "com.pz.thomas.area"
     },
     "plugins": [
-      "expo-localization"
-    ]
+      "expo-localization",
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "scheme": "area"
   }
 }
