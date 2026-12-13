@@ -5,12 +5,17 @@ import { renderRouter } from 'expo-router/testing-library';
 import { loadSession, saveSession } from './auth/session';
 import { SERVER_ADDRESS_KEY } from './config/serverAddress';
 import { strings } from './i18n';
+import { service } from './workflows/fixtures';
 
 const ADDRESS = 'https://area.example.com';
 const EMAIL = 'ada@example.com';
 const PASSWORD = 'correct-horse-1';
 const SESSION = { token: 'abc', expiresAt: '2999-01-01T00:00:00.000Z' };
 const USER = { id: 'u1', email: EMAIL, createdAt: '2026-12-01T00:00:00.000Z' };
+const ABOUT = {
+  client: { host: '10.0.0.1' },
+  server: { current_time: 0, services: [service('github', 'GitHub', true)] },
+};
 
 /** Requests seen by the fake server, in order. */
 let requests: Request[];
@@ -107,6 +112,25 @@ describe('navigation', () => {
     expect(app.getPathname()).toBe('/');
     expect(screen.getByRole('tab', { name: strings.workflowsTitle })).toBeSelected();
     expect(router.canGoBack()).toBe(false);
+  });
+
+  test('opens the services tab, with the services of the server', async () => {
+    await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
+    await saveSession(SESSION);
+    fakeServer((path) => {
+      if (path === '/about.json')
+        return { status: 200, body: ABOUT };
+      return { status: 200, body: path === '/me' ? USER : [] };
+    });
+    const user = userEvent.setup();
+    const app = await renderApp();
+
+    await user.press(await screen.findByRole('tab', { name: strings.servicesTitle }));
+
+    expect(await screen.findByRole('header', { name: strings.servicesTitle })).toBeOnTheScreen();
+    expect(await screen.findByText('GitHub')).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: strings.servicesTitle })).toBeSelected();
+    expect(app.getPathname()).toBe('/services');
   });
 
   test('goes to the workflows after login, and back to login after sign-out', async () => {

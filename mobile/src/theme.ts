@@ -21,6 +21,9 @@ export const colors = {
   blue: '#D6E8FF',
 } as const;
 
+/** Card colors, used in turn down a list. */
+export const cardColors = [colors.violet, colors.yellow, colors.mint, colors.pink, colors.blue] as const;
+
 /** Spacing scale (dp). */
 export const spacing = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
 

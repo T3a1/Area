@@ -41,3 +41,18 @@ export function format(template: string, values: Record<string, string | number>
     Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
   );
 }
+
+/**
+ * Picks the singular or plural form of a count and puts the count in it. French uses the
+ * singular for 0 and 1 ("0 réaction"), English only for 1 ("0 reactions").
+ *
+ * @param n Count, a whole number from 0.
+ * @param one Singular form with a `{n}` placeholder, e.g. `{n} action`.
+ * @param other Plural form with a `{n}` placeholder, e.g. `{n} actions`.
+ * @param lang Language whose rule applies; the app language by default.
+ * @returns The chosen form with the count.
+ */
+export function plural(n: number, one: string, other: string, lang: Language = language): string {
+  const singular = lang === 'fr' ? n < 2 : n === 1;
+  return format(singular ? one : other, { n });
+}

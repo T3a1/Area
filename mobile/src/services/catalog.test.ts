@@ -14,6 +14,7 @@ function service(name: string): Service {
     name,
     display_name: name.toUpperCase(),
     icon_url: `/static/services/${name}.png`,
+    needs_subscription: true,
     actions: [],
     reactions: [],
   };

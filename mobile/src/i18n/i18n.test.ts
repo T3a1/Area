@@ -1,4 +1,4 @@
-import { FALLBACK_LANGUAGE, format, pickLanguage, tables } from '.';
+import { FALLBACK_LANGUAGE, format, pickLanguage, plural, tables } from '.';
 
 const reference = Object.keys(tables[FALLBACK_LANGUAGE]).sort();
 
@@ -51,5 +51,18 @@ describe('pickLanguage', () => {
     ['toString', FALLBACK_LANGUAGE],
   ])('%s gives %s', (code, expected) => {
     expect(pickLanguage(code)).toBe(expected);
+  });
+});
+
+describe('plural', () => {
+  test.each([
+    [0, 'en', '0 actions'],
+    [1, 'en', '1 action'],
+    [2, 'en', '2 actions'],
+    [0, 'fr', '0 action'],
+    [1, 'fr', '1 action'],
+    [2, 'fr', '2 actions'],
+  ] as const)('%i in %s gives "%s"', (n, lang, expected) => {
+    expect(plural(n, '{n} action', '{n} actions', lang)).toBe(expected);
   });
 });

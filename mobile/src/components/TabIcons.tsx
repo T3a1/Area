@@ -1,4 +1,4 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 /** Side of an icon (dp), as in the mockup. */
 const SIZE = 22;
@@ -20,6 +20,24 @@ export function WorkflowsIcon({ color }: TabIconProps) {
     <Svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round">
       <Path d="M4 6h10M4 12h16M4 18h7" />
       <Circle cx={18} cy={6} r={2} />
+    </Svg>
+  );
+}
+
+/**
+ * Services icon: four rounded squares in a grid. Shapes copied from the mockup (`C-TabBar`),
+ * on a 24-unit grid.
+ *
+ * @param props.color Color of the strokes.
+ * @returns A 22 dp icon.
+ */
+export function ServicesIcon({ color }: TabIconProps) {
+  return (
+    <Svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round">
+      <Rect x={4} y={4} width={7} height={7} rx={2} />
+      <Rect x={13} y={4} width={7} height={7} rx={2} />
+      <Rect x={4} y={13} width={7} height={7} rx={2} />
+      <Rect x={13} y={13} width={7} height={7} rx={2} />
     </Svg>
   );
 }

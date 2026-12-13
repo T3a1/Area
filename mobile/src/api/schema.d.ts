@@ -394,6 +394,27 @@ export interface components {
              */
             host: string;
         };
+        NodeSchemaDto: {
+            /** @enum {string} */
+            type: "string" | "number" | "integer" | "boolean" | "array" | "object";
+            /** @description Text shown in the builder */
+            description?: string;
+            /** @description `object` only: its fields */
+            properties?: {
+                [key: string]: components["schemas"]["NodeSchemaDto"];
+            };
+            /** @description `object` only: names of the mandatory fields */
+            required?: string[];
+            /** @description `array` only: the schema of every element */
+            items?: components["schemas"]["NodeSchemaDto"];
+            /** @description `string`, `number`, `integer` only: allowed values */
+            enum?: (string | number)[];
+            /**
+             * @description `string` only, informative (`uri`, `date-time`, `email`): not checked
+             * @example uri
+             */
+            format?: string;
+        };
         AboutNodeDto: {
             /**
              * @description Action or REAction id
@@ -407,6 +428,10 @@ export interface components {
             display_name: string;
             /** @example A new issue is opened in a repository. */
             description: string;
+            /** @description Schema of the step `params`; `{ "type": "object", "properties": {} }` when there are none */
+            params: components["schemas"]["NodeSchemaDto"];
+            /** @description Schema of what the node produces: the fields a key path such as `{{ trigger.title }}` may read */
+            output: components["schemas"]["NodeSchemaDto"];
         };
         AboutServiceDto: {
             /**
@@ -429,6 +454,11 @@ export interface components {
              * @example #181717
              */
             color?: string;
+            /**
+             * @description The user must connect an account (OAuth2 subscription, `POST /subscriptions/{service}`) before using it
+             * @example true
+             */
+            needs_subscription: boolean;
             actions: components["schemas"]["AboutNodeDto"][];
             reactions: components["schemas"]["AboutNodeDto"][];
         };

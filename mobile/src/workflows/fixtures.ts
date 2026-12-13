@@ -54,14 +54,16 @@ export function workflow({
  *
  * @param name Service id, e.g. `github`.
  * @param displayName Human name, e.g. `GitHub`.
+ * @param needsSubscription Whether the user must connect an account; `false` by default.
  * @returns The service, with a logo path on the server.
  */
-export function service(name: string, displayName: string): Service {
+export function service(name: string, displayName: string, needsSubscription = false): Service {
   return {
     name,
     display_name: displayName,
     icon_url: `/static/services/${name}.png`,
     color: '#181717',
+    needs_subscription: needsSubscription,
     actions: [],
     reactions: [],
   };
