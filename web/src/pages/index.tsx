@@ -14,8 +14,7 @@ export { RegisterPage } from '../auth/RegisterPage'
 
 export const ServicesPage = () => <PlaceholderPage page="services" issue="M18" />
 
-export const WorkflowsPage = () => <PlaceholderPage page="workflows" issue="M20" />
-
-export const RunsPage = () => <PlaceholderPage page="runs" issue="M20" />
+export { WorkflowsPage } from '../workflows/WorkflowsPage'
+export { RunsPage } from '../workflows/RunsPage'
 
 export const NotFoundPage = () => <PlaceholderPage page="notFound" />

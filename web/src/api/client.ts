@@ -1,4 +1,5 @@
 import createClient, { type Middleware } from 'openapi-fetch'
+import type { PendingPaths } from './pending'
 import type { paths } from './schema.d.ts'
 import { readSession } from './session'
 
@@ -14,5 +15,5 @@ const bearer: Middleware = {
   },
 }
 
-export const api = createClient<paths>({ baseUrl })
+export const api = createClient<paths & PendingPaths>({ baseUrl })
 api.use(bearer)
