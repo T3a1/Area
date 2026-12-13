@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { plural, strings } from '../i18n';
 import type { ServiceEntry } from '../services/catalog';
 import { cardColors, colors, fontWeight } from '../theme';
@@ -12,6 +12,8 @@ type Props = {
   logoUri: string;
   /** Headers of the logo request, e.g. the session token. */
   logoHeaders?: Record<string, string>;
+  /** Called when the card is pressed: opens the service screen. */
+  onPress: () => void;
 };
 
 /**
@@ -23,17 +25,30 @@ type Props = {
  * @param props.index Position in the grid.
  * @param props.logoUri Address of the logo.
  * @param props.logoHeaders Headers of the logo request.
- * @returns A `View` that fills the width it is given.
+ * @param props.onPress Called when the card is pressed.
+ * @returns A button that fills the width it is given, announced with its name, status and counts.
  */
-export function ServiceCard({ service, index, logoUri, logoHeaders }: Props) {
+export function ServiceCard({ service, index, logoUri, logoHeaders, onPress }: Props) {
+  const status = cardStatus(service);
   return (
-    <View style={[styles.card, { backgroundColor: cardColors[index % cardColors.length] }]}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[service.display_name, status, serviceCounts(service)]
+        .filter((part) => part !== null)
+        .join(', ')}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: cardColors[index % cardColors.length] },
+        pressed && styles.pressed,
+      ]}
+    >
       <View style={styles.top}>
         <ServiceLogo name={service.display_name} uri={logoUri} headers={logoHeaders} />
-        {service.needs_subscription && (
+        {status !== null && (
           <View style={[styles.badge, service.connected ? styles.badgeOn : styles.badgeOff]}>
             <Text style={[styles.badgeText, !service.connected && styles.badgeTextOff]}>
-              {service.connected ? strings.serviceConnected : strings.serviceToConnect}
+              {status}
             </Text>
           </View>
         )}
@@ -42,8 +57,22 @@ export function ServiceCard({ service, index, logoUri, logoHeaders }: Props) {
         <Text style={styles.name}>{service.display_name}</Text>
         <Text style={styles.counts}>{serviceCounts(service)}</Text>
       </View>
-    </View>
+    </Pressable>
   );
+}
+
+/**
+ * Text of the connection badge.
+ *
+ * @param service Service with its connection status.
+ * @returns "Connected" or "To connect", or `null` for a service that needs no account.
+ */
+export function cardStatus(
+  service: Pick<ServiceEntry, 'needs_subscription' | 'connected'>,
+): string | null {
+  if (!service.needs_subscription)
+    return null;
+  return service.connected ? strings.serviceConnected : strings.serviceToConnect;
 }
 
 /**
@@ -70,6 +99,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderRadius: 22,
   },
+  pressed: { opacity: 0.8 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   badge: { height: 24, paddingHorizontal: 9, borderRadius: 12, justifyContent: 'center' },
   badgeOn: { backgroundColor: 'rgba(255, 255, 255, 0.75)' },

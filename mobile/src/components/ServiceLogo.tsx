@@ -12,6 +12,8 @@ type Props = {
   uri: string | null;
   /** Headers sent with the image request, e.g. the session token. */
   headers?: Record<string, string>;
+  /** `large` for the header of the service screen; `medium` (cards) by default. */
+  size?: 'medium' | 'large';
 };
 
 /**
@@ -21,21 +23,23 @@ type Props = {
  * @param props.name Human name of the service.
  * @param props.uri Address of the logo image.
  * @param props.headers Headers of the image request.
- * @returns A 40 dp tile, hidden from screen readers (the card says the rest).
+ * @param props.size Size of the tile.
+ * @returns A 40 dp tile (60 dp when large), hidden from screen readers (the screen says the rest).
  */
-export function ServiceLogo({ name, uri, headers }: Props) {
+export function ServiceLogo({ name, uri, headers, size = 'medium' }: Props) {
   const [failed, setFailed] = useState(false);
+  const large = size === 'large';
   return (
-    <View style={styles.tile} importantForAccessibility="no-hide-descendants">
+    <View style={[styles.tile, large && styles.tileLarge]} importantForAccessibility="no-hide-descendants">
       {uri !== null && !failed ? (
         <Image
           testID={LOGO_TEST_ID}
           source={{ uri, headers }}
-          style={styles.image}
+          style={[styles.image, large && styles.imageLarge]}
           onError={() => setFailed(true)}
         />
       ) : (
-        <Text style={styles.initials}>{initials(name)}</Text>
+        <Text style={[styles.initials, large && styles.initialsLarge]}>{initials(name)}</Text>
       )}
     </View>
   );
@@ -64,6 +68,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.7)',
   },
+  tileLarge: { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.background },
   image: { width: 26, height: 26, resizeMode: 'contain' },
+  imageLarge: { width: 38, height: 38 },
   initials: { color: colors.text, fontSize: fontSize.s, fontWeight: fontWeight.heavy },
+  initialsLarge: { fontSize: 20 },
 });

@@ -38,8 +38,12 @@ const DEFAULT_ANSWERS: Record<string, Answer> = {
  * Renders the screen on a fake server.
  *
  * @param answer Returns the answer for a path; the default server otherwise.
+ * @param onOpenService Called when a card is pressed.
  */
-async function renderScreen(answer: (path: string) => Answer | undefined = () => undefined) {
+async function renderScreen(
+  answer: (path: string) => Answer | undefined = () => undefined,
+  onOpenService: (name: string) => void = jest.fn(),
+) {
   const fetchImpl: typeof fetch = async (input) => {
     const path = new URL((input as Request).url).pathname;
     const own = answer(path);
@@ -52,7 +56,9 @@ async function renderScreen(answer: (path: string) => Answer | undefined = () =>
     });
   };
   const api = createApiClient(BASE_URL, () => TOKEN, { fetchImpl });
-  await render(<ServicesScreen api={api} serverAddress={BASE_URL} token={TOKEN} />);
+  await render(
+    <ServicesScreen api={api} serverAddress={BASE_URL} token={TOKEN} onOpenService={onOpenService} />,
+  );
 }
 
 describe('ServicesScreen', () => {
@@ -74,6 +80,16 @@ describe('ServicesScreen', () => {
       uri: `${BASE_URL}/static/services/github.png`,
       headers: { Authorization: `Bearer ${TOKEN}` },
     });
+  });
+
+  test('opens the service of the pressed card', async () => {
+    const user = userEvent.setup();
+    const onOpenService = jest.fn();
+    await renderScreen(undefined, onOpenService);
+
+    await user.press(await screen.findByRole('button', { name: /^Gmail, / }));
+
+    expect(onOpenService).toHaveBeenCalledWith('gmail');
   });
 
   test('shows the error and loads again on retry', async () => {

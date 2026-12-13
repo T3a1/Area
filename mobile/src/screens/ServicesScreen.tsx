@@ -26,6 +26,8 @@ type Props = {
   serverAddress: string;
   /** Session token, sent with the logo requests: the server protects them. */
   token: string;
+  /** Opens the screen of a service, by its id. */
+  onOpenService: (name: string) => void;
 };
 
 /** State of the first load (pull-to-refresh keeps the grid on screen). */
@@ -41,9 +43,10 @@ type LoadState =
  * @param props.api Client of the configured server, with the session token.
  * @param props.serverAddress Address of the configured server.
  * @param props.token Session token, for the logo requests.
+ * @param props.onOpenService Called with the service id when a card is pressed.
  * @returns The services screen.
  */
-export function ServicesScreen({ api, serverAddress, token }: Props) {
+export function ServicesScreen({ api, serverAddress, token, onOpenService }: Props) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
@@ -115,6 +118,7 @@ export function ServicesScreen({ api, serverAddress, token }: Props) {
                 index={index}
                 logoUri={logoUri(serverAddress, item.icon_url)}
                 logoHeaders={logoHeaders}
+                onPress={() => onOpenService(item.name)}
               />
             </View>
           )}

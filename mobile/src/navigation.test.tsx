@@ -114,7 +114,7 @@ describe('navigation', () => {
     expect(router.canGoBack()).toBe(false);
   });
 
-  test('opens the services tab, with the services of the server', async () => {
+  test('opens the services tab, then a service, then goes back', async () => {
     await AsyncStorage.setItem(SERVER_ADDRESS_KEY, ADDRESS);
     await saveSession(SESSION);
     fakeServer((path) => {
@@ -130,6 +130,16 @@ describe('navigation', () => {
     expect(await screen.findByRole('header', { name: strings.servicesTitle })).toBeOnTheScreen();
     expect(await screen.findByText('GitHub')).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: strings.servicesTitle })).toBeSelected();
+    expect(app.getPathname()).toBe('/services');
+
+    await user.press(screen.getByRole('button', { name: /^GitHub, / }));
+
+    expect(await screen.findByRole('header', { name: 'GitHub' })).toBeOnTheScreen();
+    expect(app.getPathname()).toBe('/service/github');
+
+    await user.press(screen.getByRole('button', { name: strings.back }));
+
+    expect(await screen.findByRole('header', { name: strings.servicesTitle })).toBeOnTheScreen();
     expect(app.getPathname()).toBe('/services');
   });
 
