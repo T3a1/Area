@@ -55,6 +55,7 @@ export const en = {
   yesterdayAt: 'yesterday, {time}',
   settingsTitle: 'Settings',
   appVersion: 'AREA for Android · version',
+  accountLoadFailed: 'Your account could not be loaded.',
 };
 
 /** Type every string table must match. */

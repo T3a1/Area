@@ -10,15 +10,16 @@ const VERSION = Constants.expoConfig?.version ?? '?';
  * Route `/settings`, a tab of the signed-in user. After sign-out, the guard of the root stack
  * goes back to the login screen.
  *
- * @returns The settings screen, or nothing while no server is set.
+ * @returns The settings screen, or nothing while the client does not exist.
  */
 export default function SettingsRoute() {
-  const { serverAddress, signOut } = useSession();
+  const { api, serverAddress, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
-  if (serverAddress === null)
+  if (api === null || serverAddress === null)
     return null;
   return (
     <SettingsScreen
+      api={api}
       serverAddress={serverAddress}
       version={VERSION}
       signingOut={signingOut}

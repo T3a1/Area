@@ -10,6 +10,7 @@ const ADDRESS = 'https://area.example.com';
 const EMAIL = 'ada@example.com';
 const PASSWORD = 'correct-horse-1';
 const SESSION = { token: 'abc', expiresAt: '2999-01-01T00:00:00.000Z' };
+const USER = { id: 'u1', email: EMAIL, createdAt: '2026-12-01T00:00:00.000Z' };
 
 /** Requests seen by the fake server, in order. */
 let requests: Request[];
@@ -44,7 +45,11 @@ function renderApp() {
 describe('navigation', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
-    fakeServer((path) => ({ status: 200, body: path === '/workflows' ? [] : {} }));
+    fakeServer((path) => {
+      if (path === '/me')
+        return { status: 200, body: USER };
+      return { status: 200, body: path === '/workflows' ? [] : {} };
+    });
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -92,6 +97,7 @@ describe('navigation', () => {
     await user.press(screen.getByRole('tab', { name: strings.settingsTitle }));
     expect(await screen.findByRole('header', { name: strings.settingsTitle })).toBeOnTheScreen();
     expect(screen.getByText(ADDRESS)).toBeOnTheScreen();
+    expect(await screen.findByText(EMAIL)).toBeOnTheScreen();
     expect(screen.getByRole('tab', { name: strings.settingsTitle })).toBeSelected();
     expect(app.getPathname()).toBe('/settings');
 
@@ -108,6 +114,8 @@ describe('navigation', () => {
     fakeServer((path) => {
       if (path === '/auth/login')
         return { status: 200, body: SESSION };
+      if (path === '/me')
+        return { status: 200, body: USER };
       return path === '/workflows' ? { status: 200, body: [] } : { status: 204 };
     });
     const user = userEvent.setup();

@@ -57,4 +57,5 @@ export const fr: Strings = {
   yesterdayAt: 'hier, {time}',
   settingsTitle: 'Paramètres',
   appVersion: 'AREA pour Android · version',
+  accountLoadFailed: "Votre compte n'a pas pu être chargé.",
 };
