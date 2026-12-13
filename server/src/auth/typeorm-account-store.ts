@@ -10,6 +10,7 @@ import {
   AccountStore,
   type AccountRecord,
   type Credentials,
+  type Profile,
 } from './account-store.js';
 
 const UNIQUE_VIOLATION = '23505';
@@ -105,5 +106,15 @@ export class TypeormAccountStore extends AccountStore {
 
   async deleteSession(tokenHash: Buffer): Promise<void> {
     await this.dataSource.getRepository(Session).delete({ tokenHash });
+  }
+
+  async findProfile(userId: string): Promise<Profile | null> {
+    const user = await this.dataSource.getRepository(User).findOne({
+      select: { id: true, email: true, createdAt: true },
+      where: { id: userId },
+    });
+    return user
+      ? { id: user.id, email: user.email, createdAt: user.createdAt }
+      : null;
   }
 }

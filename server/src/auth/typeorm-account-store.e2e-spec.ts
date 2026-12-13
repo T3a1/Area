@@ -158,4 +158,17 @@ describe('auth against PostgreSQL (e2e)', () => {
       0,
     );
   });
+
+  it('reads the profile of a user, and null for an unknown id', async () => {
+    const email = `${randomUUID()}@example.com`;
+    await auth.register(email, 'correct horse battery');
+    const user = await userByEmail(email);
+    const store = moduleRef.get(AccountStore);
+    expect(await store.findProfile(user.id)).toEqual({
+      id: user.id,
+      email,
+      createdAt: user.createdAt,
+    });
+    expect(await store.findProfile(randomUUID())).toBeNull();
+  });
 });

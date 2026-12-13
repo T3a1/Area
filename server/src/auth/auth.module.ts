@@ -6,11 +6,12 @@ import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { MailConfig } from './mail-config.js';
 import { Mailer } from './mailer.js';
+import { MeController } from './me.controller.js';
 import { SmtpMailer } from './smtp-mailer.js';
 import { TypeormAccountStore } from './typeorm-account-store.js';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, MeController],
   providers: [
     AuthService,
     MailConfig,
