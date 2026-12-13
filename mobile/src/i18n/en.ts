@@ -53,6 +53,8 @@ export const en = {
   minutesAgo: '{n} min ago',
   hoursAgo: '{n} h ago',
   yesterdayAt: 'yesterday, {time}',
+  settingsTitle: 'Settings',
+  appVersion: 'AREA for Android · version',
 };
 
 /** Type every string table must match. */
