@@ -996,6 +996,70 @@
           "host"
         ]
       },
+      "NodeSchemaDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "array",
+              "object"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "Text shown in the builder"
+          },
+          "properties": {
+            "type": "object",
+            "description": "`object` only: its fields",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NodeSchemaDto"
+            }
+          },
+          "required": {
+            "description": "`object` only: names of the mandatory fields",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "description": "`array` only: the schema of every element",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NodeSchemaDto"
+              }
+            ]
+          },
+          "enum": {
+            "type": "array",
+            "description": "`string`, `number`, `integer` only: allowed values",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          "format": {
+            "type": "string",
+            "description": "`string` only, informative (`uri`, `date-time`, `email`): not checked",
+            "example": "uri"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "AboutNodeDto": {
         "type": "object",
         "properties": {
@@ -1012,12 +1076,30 @@
           "description": {
             "type": "string",
             "example": "A new issue is opened in a repository."
+          },
+          "params": {
+            "description": "Schema of the step `params`; `{ \"type\": \"object\", \"properties\": {} }` when there are none",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NodeSchemaDto"
+              }
+            ]
+          },
+          "output": {
+            "description": "Schema of what the node produces: the fields a key path such as `{{ trigger.title }}` may read",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NodeSchemaDto"
+              }
+            ]
           }
         },
         "required": [
           "name",
           "display_name",
-          "description"
+          "description",
+          "params",
+          "output"
         ]
       },
       "AboutServiceDto": {
@@ -1044,6 +1126,11 @@
             "example": "#181717",
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
+          "needs_subscription": {
+            "type": "boolean",
+            "description": "The user must connect an account (OAuth2 subscription, `POST /subscriptions/{service}`) before using it",
+            "example": true
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -1061,6 +1148,7 @@
           "name",
           "display_name",
           "icon_url",
+          "needs_subscription",
           "actions",
           "reactions"
         ]
