@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.3.0](https://github.com/T3a1/Area/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* **mobile:** generated API client, register and login ([#88](https://github.com/T3a1/Area/issues/88)) ([#183](https://github.com/T3a1/Area/issues/183)) ([496e549](https://github.com/T3a1/Area/commit/496e5498b02efff670c7aa4768ee7f4a73cdc83e))
+* **mobile:** i18n string tables and base components ([#87](https://github.com/T3a1/Area/issues/87)) ([#175](https://github.com/T3a1/Area/issues/175)) ([cb7886d](https://github.com/T3a1/Area/commit/cb7886d6411cb38ea820a6b9cd2555ce2f682625))
+* **mobile:** sign in with Google through the server ([#89](https://github.com/T3a1/Area/issues/89)) ([#202](https://github.com/T3a1/Area/issues/202)) ([0e75ca6](https://github.com/T3a1/Area/commit/0e75ca601eca914daf1cd15165014bb8d97425e5))
+* **mobile:** tab bar and settings screen ([#186](https://github.com/T3a1/Area/issues/186)) ([#200](https://github.com/T3a1/Area/issues/200)) ([393312c](https://github.com/T3a1/Area/commit/393312cafdc28cccc7bd33585c2ff0183ed04fe2))
+* **mobile:** workflow cards with service logo and last run ([#92](https://github.com/T3a1/Area/issues/92)) ([#198](https://github.com/T3a1/Area/issues/198)) ([a00f290](https://github.com/T3a1/Area/commit/a00f29093352a50c50631a8e25471f057822df62))
+* **server:** about.json display names, icons and colors ([#187](https://github.com/T3a1/Area/issues/187)) ([#195](https://github.com/T3a1/Area/issues/195)) ([10b1171](https://github.com/T3a1/Area/commit/10b1171e4b7efdcf490340298715f1e23e1a2f16))
+* **server:** add email_confirmations and sessions tables ([#172](https://github.com/T3a1/Area/issues/172)) ([#178](https://github.com/T3a1/Area/issues/178)) ([1c4be49](https://github.com/T3a1/Area/commit/1c4be4993cdc73d5ba5ad2deb69bfc459c21730d))
+* **server:** add lastRun to WorkflowDto ([#188](https://github.com/T3a1/Area/issues/188)) ([#193](https://github.com/T3a1/Area/issues/193)) ([b52eff3](https://github.com/T3a1/Area/commit/b52eff37f8bd9263348c3a769c52ef2711ef71fe))
+* **server:** complete register and add login with sessions ([#61](https://github.com/T3a1/Area/issues/61)) ([#180](https://github.com/T3a1/Area/issues/180)) ([1029edf](https://github.com/T3a1/Area/commit/1029edf78559773c37db268eaa11d531fff7017e))
+* **server:** get /me returns the signed-in user's account ([#189](https://github.com/T3a1/Area/issues/189)) ([#191](https://github.com/T3a1/Area/issues/191)) ([769df72](https://github.com/T3a1/Area/commit/769df72d9ee409778ab4f0e68132dd008199823f))
+* **server:** register and confirm email ([#60](https://github.com/T3a1/Area/issues/60)) ([#174](https://github.com/T3a1/Area/issues/174)) ([7431c81](https://github.com/T3a1/Area/commit/7431c812f0683f9c1e859884d9637951d941fa43))
+* **server:** runs record the service to reconnect ([#190](https://github.com/T3a1/Area/issues/190)) ([#196](https://github.com/T3a1/Area/issues/196)) ([950fdc6](https://github.com/T3a1/Area/commit/950fdc68fc8264b27ffc5be939b276ce9c191701))
+* **server:** sign in with Google through OIDC ([#62](https://github.com/T3a1/Area/issues/62)) ([#197](https://github.com/T3a1/Area/issues/197)) ([02fc99c](https://github.com/T3a1/Area/commit/02fc99c14adac26bff96b32a35d05b6dde499cf9))
+* **web:** condition node and keyboard link form in the builder ([#83](https://github.com/T3a1/Area/issues/83)) ([#201](https://github.com/T3a1/Area/issues/201)) ([aec0617](https://github.com/T3a1/Area/commit/aec0617f9508adf3e6feab5b1c71f6d6ab5b4491))
+* **web:** register, confirm and login screens on the generated API client ([#79](https://github.com/T3a1/Area/issues/79)) ([#203](https://github.com/T3a1/Area/issues/203)) ([f7514f0](https://github.com/T3a1/Area/commit/f7514f0c3bb90c5dce0fedf4aaea7f7a3cd6e0dc))
+* **web:** workflow list and run history ([#85](https://github.com/T3a1/Area/issues/85)) ([#206](https://github.com/T3a1/Area/issues/206)) ([57363a8](https://github.com/T3a1/Area/commit/57363a82016dfd2a566517c42e0feccdc3b3e67c))
+
+
+### Bug fixes
+
+* **server:** sync openapi.json with workflow validation errors ([#75](https://github.com/T3a1/Area/issues/75)) ([#176](https://github.com/T3a1/Area/issues/176)) ([1accf21](https://github.com/T3a1/Area/commit/1accf21eac790c8d9d066536c31d4910ff82bbc4))
+
 ## [0.2.0](https://github.com/T3a1/Area/compare/v0.1.0...v0.2.0) (2026-12-11)
 
 
