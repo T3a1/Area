@@ -35,6 +35,9 @@ services:
       OAUTH_CALLBACK_BASE_URL: ${OAUTH_CALLBACK_BASE_URL:-}
       OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:-}
       AUTH_RETURN_URLS: ${AUTH_RETURN_URLS:-}
+      # Where the subscription callback may send the user back (web services
+      # page, Android app). Comma separated.
+      OAUTH_RETURN_URLS: ${OAUTH_RETURN_URLS:-http://localhost:8081/services,area://services}
     ports:
       - "8080:8080"
     depends_on:
