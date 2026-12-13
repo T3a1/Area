@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
@@ -23,6 +24,7 @@ import {
 } from '@nestjs/swagger';
 import { type AuthenticatedUser, CurrentUser } from './current-user.js';
 import type { Workflow } from '../database/entities/index.js';
+import { ListRunsQueryDto, RunPageDto } from './dto/run.dto.js';
 import {
   CreateWorkflowDto,
   UpdateWorkflowDto,
@@ -144,6 +146,23 @@ export class WorkflowsController {
     return this.withLastRun(
       await this.workflows.setEnabled(user.id, id, false),
     );
+  }
+
+  @Get(':id/runs')
+  @ApiOkResponse({ type: RunPageDto })
+  @ApiBadRequestResponse({
+    description: 'Invalid `limit` or `before`.',
+    type: InvalidWorkflowDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'No workflow with this id for this user.',
+  })
+  runs(
+    @CurrentUser() user: AuthenticatedUser,
+    @Id() id: string,
+    @Query() query: ListRunsQueryDto,
+  ): Promise<RunPageDto> {
+    return this.workflows.listRuns(user.id, id, query);
   }
 
   private async withLastRun(workflow: Workflow): Promise<WorkflowDto> {
