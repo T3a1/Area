@@ -63,7 +63,7 @@
     "catalogue": {
       "title": "Ajouter une étape",
       "loading": "Chargement des services…",
-      "error": "La liste des services n’a pas pu être chargée.",
+      "error": "La liste des services n'a pas pu être chargée.",
       "retry": "Réessayer",
       "empty": "Le serveur ne propose encore aucun service.",
       "triggers": "Déclencheurs",
@@ -79,7 +79,7 @@
     "canvas": {
       "title": "Workflow",
       "empty": "Choisissez un déclencheur et au moins une réaction dans la liste.",
-      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l’étape sélectionnée."
+      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l'étape sélectionnée."
     },
     "node": {
       "label": "{{kind}} : {{description}} ({{service}})",
@@ -108,7 +108,7 @@
       "zoomOut": "Zoom arrière",
       "fitView": "Ajuster le workflow à la vue",
       "interactive": "Verrouiller ou déverrouiller le canevas",
-      "minimap": "Vue d’ensemble du workflow",
+      "minimap": "Vue d'ensemble du workflow",
       "handle": "Point de connexion"
     },
     "condition": {
@@ -158,7 +158,7 @@
       "submit": "Créer mon compte",
       "busy": "Création du compte…",
       "sentTitle": "Consultez votre boîte mail",
-      "sentBody": "Si {{email}} n’a pas encore de compte, nous lui avons envoyé un lien de confirmation. Le lien est valable 24 heures.",
+      "sentBody": "Si {{email}} n'a pas encore de compte, nous lui avons envoyé un lien de confirmation. Le lien est valable 24 heures.",
       "haveAccount": "Vous avez déjà un compte ?",
       "logInLink": "Se connecter"
     },
@@ -183,11 +183,60 @@
       "passwordTooShort": "Utilisez au moins 12 caractères.",
       "invalidRequest": "Le serveur a refusé cette adresse e-mail ou ce mot de passe. Vérifiez-les et réessayez.",
       "wrongCredentials": "Adresse e-mail ou mot de passe incorrect.",
-      "notConfirmed": "Confirmez d’abord votre adresse e-mail avec le lien que nous vous avons envoyé. Pour recevoir un nouveau lien, recréez votre compte avec la même adresse.",
+      "notConfirmed": "Confirmez d'abord votre adresse e-mail avec le lien que nous vous avons envoyé. Pour recevoir un nouveau lien, recréez votre compte avec la même adresse.",
       "tokenMissing": "Ce lien est incomplet. Rouvrez le lien du mail de confirmation.",
       "tokenInvalid": "Ce lien a expiré ou a déjà été utilisé.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-      "server": "Le serveur n’a pas pu traiter la demande. Réessayez dans un instant."
+      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
     }
+  },
+  "workflows": {
+    "new": "Nouveau workflow",
+    "loading": "Chargement de vos workflows…",
+    "empty": "Vous n'avez encore aucun workflow. Créez-en un pour commencer.",
+    "lastRun": "Dernière exécution :",
+    "neverRan": "Pas encore exécuté.",
+    "needsReconnect": "La dernière exécution demande de reconnecter le service {{service}}.",
+    "reconnectLink": "Aller aux services",
+    "historyLink": "Historique des exécutions",
+    "retry": "Réessayer",
+    "toggle": {
+      "label": "Actif",
+      "enabled": "{{name}} est activé.",
+      "disabled": "{{name}} est désactivé.",
+      "enableFailed": "{{name}} n'a pas pu être activé.",
+      "disableFailed": "{{name}} n'a pas pu être désactivé."
+    },
+    "errors": {
+      "signedOut": "Votre session a expiré. Connectez-vous pour voir vos workflows.",
+      "notFound": "Ce workflow n'existe pas, ou il ne vous appartient pas.",
+      "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
+    }
+  },
+  "runs": {
+    "titleFor": "Exécutions de {{name}}",
+    "backToWorkflows": "Retour aux workflows",
+    "loading": "Chargement des exécutions…",
+    "empty": "Ce workflow ne s'est pas encore exécuté.",
+    "loadMore": "Charger les exécutions plus anciennes",
+    "loadingMore": "Chargement des exécutions plus anciennes…",
+    "status": {
+      "running": "En cours",
+      "succeeded": "Réussie",
+      "failed": "Échouée"
+    },
+    "branch": {
+      "then": "condition remplie",
+      "else": "condition non remplie"
+    },
+    "finishedAt": "Terminée :",
+    "stillRunning": "Toujours en cours.",
+    "error": "Erreur :",
+    "steps": "Étapes",
+    "noSteps": "Aucune étape exécutée.",
+    "stepLabel": "{{service}} · {{reaction}}",
+    "removedStep": "Étape {{id}} (plus dans le workflow)",
+    "pickWorkflow": "Choisissez un workflow"
   }
 }

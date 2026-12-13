@@ -189,5 +189,54 @@
       "network": "Cannot reach the server. Check your connection and try again.",
       "server": "The server could not handle the request. Try again in a moment."
     }
+  },
+  "workflows": {
+    "new": "New workflow",
+    "loading": "Loading your workflows…",
+    "empty": "You have no workflow yet. Create one to get started.",
+    "lastRun": "Last run:",
+    "neverRan": "Has not run yet.",
+    "needsReconnect": "The last run needs the {{service}} service connected again.",
+    "reconnectLink": "Go to services",
+    "historyLink": "Run history",
+    "retry": "Try again",
+    "toggle": {
+      "label": "Active",
+      "enabled": "{{name}} is on.",
+      "disabled": "{{name}} is off.",
+      "enableFailed": "{{name}} could not be turned on.",
+      "disableFailed": "{{name}} could not be turned off."
+    },
+    "errors": {
+      "signedOut": "Your session has ended. Log in to see your workflows.",
+      "notFound": "This workflow does not exist, or it is not yours.",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "server": "The server could not handle the request. Try again in a moment."
+    }
+  },
+  "runs": {
+    "titleFor": "Runs of {{name}}",
+    "backToWorkflows": "Back to workflows",
+    "loading": "Loading the runs…",
+    "empty": "This workflow has not run yet.",
+    "loadMore": "Load older runs",
+    "loadingMore": "Loading older runs…",
+    "status": {
+      "running": "Running",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "branch": {
+      "then": "condition met",
+      "else": "condition not met"
+    },
+    "finishedAt": "Finished:",
+    "stillRunning": "Still running.",
+    "error": "Error:",
+    "steps": "Steps",
+    "noSteps": "No step ran.",
+    "stepLabel": "{{service}} · {{reaction}}",
+    "removedStep": "Step {{id}} (no longer in the workflow)",
+    "pickWorkflow": "Pick a workflow"
   }
 }
