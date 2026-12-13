@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ObjectSchema } from '../../node-schema.js';
 import type { ActionNode, NodeContext, PollResult } from '../../node.types.js';
 import { GithubApi, assertRepo } from './github-api.js';
+import { GITHUB } from './github.info.js';
 
 interface NewIssueParams {
   repo: string;
@@ -41,8 +42,10 @@ export class GithubNewIssueAction implements ActionNode<
   NewIssueOutput
 > {
   readonly kind = 'action';
-  readonly service: string = 'github';
+  readonly service: string = GITHUB.name;
+  readonly serviceInfo = GITHUB;
   readonly name: string = 'new_issue';
+  readonly displayName = 'New issue';
   readonly description = 'A new issue is opened in a repository.';
 
   readonly params: ObjectSchema = {

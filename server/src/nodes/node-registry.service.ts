@@ -5,12 +5,15 @@ import type {
   AreaNode,
   NodeKind,
   ReactionNode,
+  ServiceInfo,
 } from './node.types.js';
 
 /** Injection token for the list of node instances built from `nodes.list.ts`. */
 export const NODES = Symbol('NODES');
 
 const ID = /^[a-z][a-z0-9_]*$/;
+const COLOR = /^#[0-9a-f]{6}$/i;
+const ICON = /^[a-z0-9_-]+\.png$/;
 
 function keyOf(kind: NodeKind, service: string, name: string): string {
   return `${kind}:${service}.${name}`;
@@ -23,6 +26,7 @@ function keyOf(kind: NodeKind, service: string, name: string): string {
 @Injectable()
 export class NodeRegistry {
   private readonly nodes = new Map<string, AreaNode>();
+  private readonly infos = new Map<string, ServiceInfo>();
 
   constructor(@Inject(NODES) nodes: AreaNode[]) {
     for (const node of nodes) this.register(node);
@@ -44,11 +48,52 @@ export class NodeRegistry {
       const details = errors.map((e) => `${e.path}: ${e.message}`).join('; ');
       throw new Error(`Node ${label}: invalid schema (${details})`);
     }
+    if (node.displayName !== undefined && node.displayName.trim() === '') {
+      throw new Error(`Node ${label}: displayName must not be empty`);
+    }
     const key = keyOf(node.kind, node.service, node.name);
     if (this.nodes.has(key)) {
       throw new Error(`Node ${label} is registered twice`);
     }
+    if (node.serviceInfo)
+      this.registerInfo(label, node.service, node.serviceInfo);
     this.nodes.set(key, node);
+  }
+
+  /** Checks a node's service info and that every node of the service agrees. */
+  private registerInfo(
+    label: string,
+    service: string,
+    info: ServiceInfo,
+  ): void {
+    if (info.name !== service) {
+      throw new Error(
+        `Node ${label}: serviceInfo.name "${info.name}" differs from service`,
+      );
+    }
+    if (info.displayName.trim() === '') {
+      throw new Error(
+        `Node ${label}: serviceInfo.displayName must not be empty`,
+      );
+    }
+    if (!ICON.test(info.icon)) {
+      throw new Error(`Node ${label}: serviceInfo.icon must match ${ICON}`);
+    }
+    if (info.color !== undefined && !COLOR.test(info.color)) {
+      throw new Error(`Node ${label}: serviceInfo.color must match ${COLOR}`);
+    }
+    const known = this.infos.get(service);
+    if (!known) {
+      this.infos.set(service, info);
+    } else if (
+      known.displayName !== info.displayName ||
+      known.icon !== info.icon ||
+      known.color !== info.color
+    ) {
+      throw new Error(
+        `Node ${label}: serviceInfo differs from another node of "${service}"`,
+      );
+    }
   }
 
   private checkRoot(schema: unknown, path: string): SchemaError[] {
@@ -77,6 +122,11 @@ export class NodeRegistry {
   /** Service ids that have at least one node, in registration order. */
   services(): string[] {
     return [...new Set(this.list().map((node) => node.service))];
+  }
+
+  /** Display info of a service, if one of its nodes declares it. */
+  serviceInfo(service: string): ServiceInfo | undefined {
+    return this.infos.get(service);
   }
 
   /**

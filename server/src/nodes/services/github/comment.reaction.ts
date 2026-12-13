@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ObjectSchema } from '../../node-schema.js';
 import type { NodeContext, ReactionNode } from '../../node.types.js';
 import { GithubApi, GithubApiError, assertRepo } from './github-api.js';
+import { GITHUB } from './github.info.js';
 
 interface CommentParams {
   repo: string;
@@ -25,8 +26,10 @@ export class GithubCommentReaction implements ReactionNode<
   CommentOutput
 > {
   readonly kind = 'reaction';
-  readonly service: string = 'github';
+  readonly service: string = GITHUB.name;
+  readonly serviceInfo = GITHUB;
   readonly name: string = 'comment';
+  readonly displayName = 'Comment';
   readonly description = 'Comments on an issue or a pull request.';
 
   readonly params: ObjectSchema = {

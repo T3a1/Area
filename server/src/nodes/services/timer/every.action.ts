@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ObjectSchema } from '../../node-schema.js';
 import type { ActionNode, PollResult } from '../../node.types.js';
+import { TIMER } from './timer.info.js';
 
 interface EveryParams {
   every_minutes: number;
@@ -23,8 +24,10 @@ function readCursor(
 @Injectable()
 export class TimerEveryAction implements ActionNode<EveryParams, EveryOutput> {
   readonly kind = 'action';
-  readonly service: string = 'timer';
+  readonly service: string = TIMER.name;
+  readonly serviceInfo = TIMER;
   readonly name: string = 'every';
+  readonly displayName = 'Every N minutes';
   readonly description = 'A given number of minutes has passed.';
 
   readonly params: ObjectSchema = {

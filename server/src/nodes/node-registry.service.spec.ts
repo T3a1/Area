@@ -1,5 +1,5 @@
 import { NodeRegistry } from './node-registry.service.js';
-import type { ActionNode, AreaNode } from './node.types.js';
+import type { ActionNode, AreaNode, ServiceInfo } from './node.types.js';
 import { EchoReaction } from './testing/echo.reaction.js';
 
 function action(overrides: Partial<ActionNode> = {}): ActionNode {
@@ -14,6 +14,13 @@ function action(overrides: Partial<ActionNode> = {}): ActionNode {
     ...overrides,
   };
 }
+
+const TEST_INFO: ServiceInfo = {
+  name: 'test',
+  displayName: 'Test',
+  icon: 'test.png',
+  color: '#123456',
+};
 
 describe('NodeRegistry', () => {
   it('looks nodes up by kind, service and name', () => {
@@ -83,5 +90,61 @@ describe('NodeRegistry', () => {
       { path: 'then.1.params.text', message: 'is required' },
       { path: 'then.1.params.times', message: 'expected integer' },
     ]);
+  });
+  describe('display info', () => {
+    it('gives the service info its nodes declare', () => {
+      const registry = new NodeRegistry([
+        action({ serviceInfo: TEST_INFO }),
+        action({ name: 'tock', serviceInfo: { ...TEST_INFO } }),
+        new EchoReaction(),
+      ]);
+
+      expect(registry.serviceInfo('test')).toEqual(TEST_INFO);
+      expect(registry.serviceInfo('other')).toBeUndefined();
+    });
+
+    it('refuses an empty display name', () => {
+      expect(() => new NodeRegistry([action({ displayName: ' ' })])).toThrow(
+        'displayName must not be empty',
+      );
+      const info = { ...TEST_INFO, displayName: '' };
+      expect(() => new NodeRegistry([action({ serviceInfo: info })])).toThrow(
+        'serviceInfo.displayName must not be empty',
+      );
+    });
+
+    it('refuses service info for another service', () => {
+      const info = { ...TEST_INFO, name: 'github' };
+      expect(() => new NodeRegistry([action({ serviceInfo: info })])).toThrow(
+        'differs from service',
+      );
+    });
+
+    it('refuses an icon that is not a plain PNG file name', () => {
+      for (const icon of ['../secret.png', 'logo.svg', 'a/b.png']) {
+        const info = { ...TEST_INFO, icon };
+        expect(() => new NodeRegistry([action({ serviceInfo: info })])).toThrow(
+          'serviceInfo.icon',
+        );
+      }
+    });
+
+    it('refuses a color that is not #rrggbb', () => {
+      const info = { ...TEST_INFO, color: 'red' };
+      expect(() => new NodeRegistry([action({ serviceInfo: info })])).toThrow(
+        'serviceInfo.color',
+      );
+    });
+
+    it('refuses two nodes of a service that disagree on its info', () => {
+      const other = { ...TEST_INFO, displayName: 'Testing' };
+      expect(
+        () =>
+          new NodeRegistry([
+            action({ serviceInfo: TEST_INFO }),
+            action({ name: 'tock', serviceInfo: other }),
+          ]),
+      ).toThrow('differs from another node of "test"');
+    });
   });
 });
