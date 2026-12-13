@@ -5,11 +5,13 @@
 }
 
 .placeholder__description {
-  font-size: var(--text-lg);
-  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-muted);
 }
 
 .placeholder__issue {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
 }

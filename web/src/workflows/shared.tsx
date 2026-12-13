@@ -16,11 +16,11 @@ export function LoadError({ error, onRetry }: LoadErrorProps) {
   const { t } = useTranslation()
 
   return (
-    <div className="load-error" role="alert">
+    <div className="alert" role="alert">
       <p>{t(`workflows.errors.${error}`)}</p>
       {error === 'signedOut' && <a href="/login">{t('app.logIn')}</a>}
       {onRetry && (error === 'network' || error === 'server') && (
-        <button type="button" className="secondary-button" onClick={onRetry}>
+        <button type="button" className="button button--secondary" onClick={onRetry}>
           {t('workflows.retry')}
         </button>
       )}

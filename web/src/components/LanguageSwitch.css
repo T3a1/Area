@@ -1,28 +1,29 @@
+/* Blocs chips: 40 high, radius 20; active ink on paper text, idle surface. */
 .language-switch {
   display: inline-flex;
-  gap: var(--space-1);
-  padding-inline: var(--space-3);
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
 }
 
 .language-switch__option {
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
+  min-height: var(--chip-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .language-switch__option:hover {
-  color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--line);
 }
 
 .language-switch__option[aria-pressed='true'] {
-  border-color: var(--color-trigger);
-  background: var(--color-trigger-soft);
-  color: var(--color-text);
-  font-weight: var(--weight-medium);
+  background: var(--ink);
+  color: var(--paper);
 }

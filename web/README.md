@@ -18,8 +18,8 @@ In Docker, the client is built and served by Caddy on port 8081 (`docker compose
 |---|---|
 | `npm run lint` | oxlint |
 | `npm run typecheck` | `tsc -b` on the app, configs and tests |
-| `npm test` | Node test runner: design token contrast (WCAG AA), English and French resources match |
-| `npm run test:e2e` | Playwright: every page loads in both languages, navigation, skip link and language switch work with the keyboard, and axe finds no WCAG 2.2 A/AA violation on any page (English and French, light and dark). First run: `npx playwright install chromium` |
+| `npm test` | Node test runner: Blocs tokens match `docs/design/`, their contrast (WCAG AA), English and French resources match |
+| `npm run test:e2e` | Playwright: every page loads in both languages, navigation, skip link and language switch work with the keyboard, and axe finds no WCAG 2.2 A/AA violation on any page (English and French, with the system in light and in dark mode: the client stays light). First run: `npx playwright install chromium` |
 | `npm run build` | type-check and production build to `dist/` |
 | `npm run gen:api` | regenerate `src/api/schema.d.ts` from `../server/src/openapi/openapi.json` |
 
@@ -27,8 +27,9 @@ In Docker, the client is built and served by Caddy on port 8081 (`docker compose
 
 | Path | Content |
 |---|---|
-| `src/styles/tokens.css` | Design tokens: colours (light and dark), type scale, spacing, radii, focus |
-| `src/styles/base.css` | Element defaults built on the tokens |
+| `src/styles/blocs.css` | Copy of the Blocs tokens (`docs/design/tokens.css`): colours, spacing, radii, sizes, font |
+| `src/styles/tokens.css` | Web-only tokens on top of Blocs: mono font, page width, focus ring |
+| `src/styles/base.css` | Element defaults and the shared Blocs `.button`, `.field` and `.alert` |
 | `src/components/` | Shared components (`AppShell`: skip link, sidebar navigation, main region; `LanguageSwitch`) |
 | `src/i18n/` | i18next setup and the resource files `locales/en.json`, `locales/fr.json` |
 | `src/api/` | Server access: `client.ts` (the only module screens import), `session.ts`, generated `schema.d.ts` |
@@ -53,17 +54,24 @@ Screens call the server only through `api` from `src/api/client.ts`, typed by th
 
 ## Design tokens
 
-Use the tokens, never raw values, in component CSS.
+The client follows the AREA Blocs guidelines in [`docs/design/`](../docs/design/README.md): read them
+before styling a screen. Use the tokens, never raw colours, radii or spacing, in component CSS.
 
-- **Colours** come in pairs that `tests/tokens.test.ts` checks: 4.5:1 for text, 3:1 for control
-  outlines and focus. When you add a colour used for text or a control, add its pair to the test.
-- **Node roles** have their own colours, with the same meaning on every screen: `--color-trigger`
-  (the action that starts a workflow), `--color-condition`, `--color-reaction`, each with a `-soft`
-  background.
-- `--color-border` is for decorative separators only; inputs and buttons use `--color-border-strong`.
-- **Type**: system fonts; `--font-mono` is for data (key paths, payloads), not for labels.
-  Major-third scale from `--text-sm` to `--text-2xl`; keep text blocks within `--measure`.
-- **Spacing** follows a 4px grid (`--space-1` … `--space-12`).
+- **Source**: `src/styles/blocs.css` is a copy of `docs/design/tokens.css` (the web build only sees
+  `web/`). Never edit it: when the guidelines change, run
+  `cp ../docs/design/tokens.css src/styles/blocs.css`. `tests/tokens.test.ts` fails if they differ.
+- **Light only**: `ink` text and primary actions on `paper`, neutral blocks in `surface`. No dark theme
+  (it would need an ADR).
+- **Colour has a meaning**: `--violet` is the trigger, `--mint` the reactions and success, `--pink`
+  failure. Workflow cards take the pastel of their trigger service (`src/components/servicePastel.ts`),
+  `surface` when paused. On a pastel, secondary text is `--text-secondary`, never `--text-muted`.
+- **Contrast**: every colour pair the client draws is listed in `tests/tokens.test.ts` (4.5:1 for text,
+  3:1 for outlines, focus and graphics). Add a pair there when you draw a new one.
+- **Type**: Manrope, falling back to the system font (the font file is not loaded yet). Sizes and weights
+  are the Blocs text styles (`docs/design`, section 4), written in px; `--font-mono` is for data (key
+  paths, payloads), not labels.
+- **Shapes**: rounded blocks, no shadows, no borders around cards; fields and secondary buttons have a
+  2px `ink` outline; focus is a 2px `--accent` ring.
 
 ## Languages
 

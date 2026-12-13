@@ -79,7 +79,7 @@ export function LinkForm({ nodes, links, headingRef, onConnect, onRefused, onDis
             {t(`builder.links.error.${error}`)}
           </p>
         )}
-        <button type="submit" className="builder__button">
+        <button type="submit" className="button button--secondary">
           {t('builder.links.connect')}
         </button>
       </form>

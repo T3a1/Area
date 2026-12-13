@@ -123,7 +123,7 @@ function RunHistory({ workflowId }: { workflowId: string }) {
             {state.value.more && (
               <button
                 type="button"
-                className="secondary-button"
+                className="button button--secondary"
                 aria-disabled={loadingMore || undefined}
                 onClick={() => void loadMore()}
               >
