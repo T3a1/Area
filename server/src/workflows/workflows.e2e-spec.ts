@@ -196,4 +196,76 @@ describe('/workflows on PostgreSQL (e2e)', () => {
       .expect(200);
     expect(one.lastRun).toMatchObject({ status: 'failed' });
   });
+
+  it('pages the run history on (started_at, id), for the owner only', async () => {
+    const { body: wf } = await http()
+      .post('/workflows')
+      .set(TEST_USER_HEADER, alice)
+      .send({ name: 'History', definition: demoDefinition() })
+      .expect(201);
+    const sameInstant = new Date('2026-12-12T10:00:00Z');
+    const runs = db.getRepository(Run);
+    // Three runs share one start time: only the id orders them.
+    await runs.insert([
+      {
+        workflowId: wf.id,
+        status: 'succeeded',
+        startedAt: new Date('2026-12-10T10:00:00Z'),
+        finishedAt: new Date('2026-12-10T10:00:01Z'),
+        branch: 'then',
+        steps: [
+          {
+            id: 'notify',
+            service: 'discord',
+            reaction: 'post_message',
+            status: 'succeeded',
+            startedAt: '2026-12-10T10:00:00.000Z',
+            finishedAt: '2026-12-10T10:00:01.000Z',
+            output: { messageId: '42' },
+          },
+        ],
+      },
+      { workflowId: wf.id, status: 'failed', startedAt: sameInstant },
+      { workflowId: wf.id, status: 'failed', startedAt: sameInstant },
+      { workflowId: wf.id, status: 'running', startedAt: sameInstant },
+    ]);
+
+    const seen: { id: string; startedAt: string }[] = [];
+    let before: string | null = null;
+    do {
+      const url: string =
+        `/workflows/${wf.id}/runs?limit=2` +
+        (before ? `&before=${before}` : '');
+      const { body } = await http()
+        .get(url)
+        .set(TEST_USER_HEADER, alice)
+        .expect(200);
+      seen.push(...body.runs);
+      before = body.nextBefore;
+    } while (before);
+
+    expect(seen).toHaveLength(4);
+    expect(new Set(seen.map((r) => r.id)).size).toBe(4);
+    const tied = seen.slice(0, 3).map((r) => r.id);
+    expect(tied).toEqual([...tied].sort().reverse());
+    expect(seen[3]).toMatchObject({
+      status: 'succeeded',
+      branch: 'then',
+      steps: [
+        {
+          id: 'notify',
+          service: 'discord',
+          reaction: 'post_message',
+          status: 'succeeded',
+          error: null,
+        },
+      ],
+    });
+    expect(JSON.stringify(seen)).not.toContain('messageId');
+
+    await http()
+      .get(`/workflows/${wf.id}/runs`)
+      .set(TEST_USER_HEADER, bob)
+      .expect(404);
+  });
 });
