@@ -2,13 +2,15 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { NodeRegistry } from '../nodes/node-registry.service.js';
+import { findOauthProvider } from '../oauth/oauth-providers.js';
 import type { AboutDto, AboutServiceDto } from './about.types.js';
 import { DEFAULT_ICON, ICONS_DIR, iconUrl } from './service-icons.js';
 
 /**
  * Builds `about.json` from the node registry only: there is no second
  * catalogue, so a node added to `nodes.list.ts` appears here unchanged, with
- * the display name, logo and color its service declares.
+ * the display name, logo and color its service declares, and its parameter
+ * and output schemas as the save-time validator reads them (ADR-0011).
  */
 @Injectable()
 export class AboutService implements OnModuleInit {
@@ -43,6 +45,9 @@ export class AboutService implements OnModuleInit {
         display_name: info?.displayName ?? name,
         icon_url: iconUrl(info?.icon ?? DEFAULT_ICON),
         ...(info?.color !== undefined && { color: info.color }),
+        // True as soon as the service has an OAuth provider, even when this
+        // server has no client ID for it (`POST /subscriptions` says 503).
+        needs_subscription: findOauthProvider(name) !== undefined,
         actions: [],
         reactions: [],
       });
@@ -52,6 +57,8 @@ export class AboutService implements OnModuleInit {
         name: node.name,
         display_name: node.displayName ?? node.name,
         description: node.description,
+        params: node.params,
+        output: node.output,
       };
       const service = services.get(node.service)!;
       (node.kind === 'action' ? service.actions : service.reactions).push(

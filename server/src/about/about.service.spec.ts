@@ -8,6 +8,7 @@ import type {
   ReactionNode,
   ServiceInfo,
 } from '../nodes/node.types.js';
+import { NodeRegistry } from '../nodes/node-registry.service.js';
 import { NodesModule } from '../nodes/nodes.module.js';
 import { EchoReaction } from '../nodes/testing/echo.reaction.js';
 import { AboutService } from './about.service.js';
@@ -76,11 +77,14 @@ describe('AboutService', () => {
             display_name: 'Clock',
             icon_url: '/static/services/timer.png',
             color: '#111111',
+            needs_subscription: false,
             actions: [
               {
                 name: 'tick',
                 display_name: 'Tick',
                 description: 'Fires on every poll.',
+                params: EMPTY,
+                output: EMPTY,
               },
             ],
             reactions: [
@@ -88,6 +92,8 @@ describe('AboutService', () => {
                 name: 'ping',
                 display_name: 'Ping',
                 description: 'Answers pong.',
+                params: EMPTY,
+                output: EMPTY,
               },
             ],
           },
@@ -104,16 +110,57 @@ describe('AboutService', () => {
         name: 'test',
         display_name: 'test',
         icon_url: '/static/services/default.png',
+        needs_subscription: false,
         actions: [],
         reactions: [
           {
             name: 'echo',
             display_name: 'Echo',
             description: 'Returns the given text.',
+            params: new EchoReaction().params,
+            output: new EchoReaction().output,
           },
         ],
       },
     ]);
+  });
+
+  it('publishes the schemas the validator uses, unchanged', async () => {
+    const module = await Test.createTestingModule({
+      imports: [NodesModule.forRoot([EchoReaction])],
+      providers: [AboutService],
+    }).compile();
+    await module.init();
+    const echo = module.get(NodeRegistry).getReaction('test', 'echo')!;
+
+    const about = module.get(AboutService).build('h', NOW);
+    const [node] = about.server.services[0].reactions;
+    expect(node.params).toBe(echo.params);
+    expect(node.output).toBe(echo.output);
+  });
+
+  it('tells which services need a subscription', async () => {
+    @Injectable()
+    class NewIssue implements ActionNode {
+      readonly kind = 'action';
+      readonly service = 'github';
+      readonly serviceInfo = { ...CLOCK, name: 'github', icon: 'github.png' };
+      readonly name = 'new_issue';
+      readonly description = 'A new issue is opened.';
+      readonly params = EMPTY;
+      readonly output = EMPTY;
+      poll(): Promise<PollResult> {
+        return Promise.resolve({ events: [], cursor: null });
+      }
+    }
+    const about = await aboutWith([NewIssue, PingReaction]);
+
+    const needs = Object.fromEntries(
+      about
+        .build('h', NOW)
+        .server.services.map((s) => [s.name, s.needs_subscription]),
+    );
+    expect(needs).toEqual({ github: true, clock: false });
   });
 
   it('lists every logo it can point to, the default one included', async () => {
