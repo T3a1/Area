@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { useSession } from '../../src/auth/SessionContext';
-import { HomeScreen } from '../../src/screens/HomeScreen';
+import { WorkflowsScreen } from '../../src/screens/WorkflowsScreen';
 
 /**
- * Route `/`, only reachable when signed in. After sign-out, the guard of the
- * root stack goes back to the login screen.
+ * Route `/`, only reachable when signed in: the user's workflows. After sign-out, the guard of
+ * the root stack goes back to the login screen.
  *
- * @returns The home screen.
+ * @returns The workflows screen, or nothing while the client does not exist.
  */
-export default function HomeRoute() {
-  const { serverAddress, signOut } = useSession();
+export default function WorkflowsRoute() {
+  const { api, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  if (api === null)
+    return null;
   return (
-    <HomeScreen
-      serverAddress={serverAddress ?? ''}
+    <WorkflowsScreen
+      api={api}
       signingOut={signingOut}
       onSignOut={async () => {
         setSigningOut(true);

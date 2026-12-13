@@ -39,6 +39,12 @@ export const fr: Strings = {
   loginInvalidCredentials: 'E-mail ou mot de passe incorrect.',
   loginNotConfirmed: "Confirmez d'abord votre e-mail : ouvrez le lien reçu par mail.",
   sessionSaveFailed: "La session n'a pas pu être enregistrée. Réessayez.",
-  homeTitle: 'Vous êtes connecté',
   signOut: 'Se déconnecter',
+  loading: 'Chargement',
+  retry: 'Réessayer',
+  workflowsTitle: 'Workflows',
+  workflowsLoadFailed: "Vos workflows n'ont pas pu être chargés. Réessayez.",
+  workflowsEmptyTitle: 'Pas encore de workflow',
+  workflowsEmptyText: "Un workflow relie deux services : quand quelque chose arrive dans l'un, AREA agit dans l'autre.",
+  workflowToggleFailed: "Le changement n'a pas pu être enregistré. Réessayez.",
 };
