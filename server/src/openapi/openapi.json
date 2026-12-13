@@ -351,7 +351,48 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AboutDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "About"
+        ]
+      }
+    },
+    "/static/services/{file}": {
+      "get": {
+        "operationId": "AboutController_icon",
+        "parameters": [
+          {
+            "name": "file",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG logo, 128×128",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No service has this logo"
           }
         },
         "tags": [
@@ -784,6 +825,123 @@
         "required": [
           "service",
           "status"
+        ]
+      },
+      "AboutClientDto": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string",
+            "description": "IP address of the client that made the request",
+            "example": "10.0.0.1"
+          }
+        },
+        "required": [
+          "host"
+        ]
+      },
+      "AboutNodeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Action or REAction id",
+            "example": "new_issue"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Human name",
+            "example": "New issue"
+          },
+          "description": {
+            "type": "string",
+            "example": "A new issue is opened in a repository."
+          }
+        },
+        "required": [
+          "name",
+          "display_name",
+          "description"
+        ]
+      },
+      "AboutServiceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Service id",
+            "example": "github"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Human name",
+            "example": "GitHub"
+          },
+          "icon_url": {
+            "type": "string",
+            "description": "Path of the 128×128 PNG logo, on this server",
+            "example": "/static/services/github.png"
+          },
+          "color": {
+            "type": "string",
+            "description": "Brand color, `#rrggbb`",
+            "example": "#181717",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutNodeDto"
+            }
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutNodeDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "display_name",
+          "icon_url",
+          "actions",
+          "reactions"
+        ]
+      },
+      "AboutServerDto": {
+        "type": "object",
+        "properties": {
+          "current_time": {
+            "type": "number",
+            "description": "Server time, in seconds since the Unix epoch",
+            "example": 1796810400
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AboutServiceDto"
+            }
+          }
+        },
+        "required": [
+          "current_time",
+          "services"
+        ]
+      },
+      "AboutDto": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "$ref": "#/components/schemas/AboutClientDto"
+          },
+          "server": {
+            "$ref": "#/components/schemas/AboutServerDto"
+          }
+        },
+        "required": [
+          "client",
+          "server"
         ]
       },
       "TriggerDto": {

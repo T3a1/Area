@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ObjectSchema } from '../../node-schema.js';
 import type { NodeContext, ReactionNode } from '../../node.types.js';
 import { GmailApi, GmailApiError } from './gmail-api.js';
+import { GMAIL } from './gmail.info.js';
 
 const ADDRESS = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
@@ -42,8 +43,10 @@ export function buildMessage(params: SendParams): string {
 @Injectable()
 export class GmailSendReaction implements ReactionNode<SendParams, SendOutput> {
   readonly kind = 'reaction';
-  readonly service: string = 'gmail';
+  readonly service: string = GMAIL.name;
+  readonly serviceInfo = GMAIL;
   readonly name: string = 'send';
+  readonly displayName = 'Send an email';
   readonly description = 'Sends an email from the connected Gmail account.';
 
   readonly params: ObjectSchema = {

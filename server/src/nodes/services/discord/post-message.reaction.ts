@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { ObjectSchema } from '../../node-schema.js';
 import type { ReactionNode } from '../../node.types.js';
 import { DiscordApi, DiscordApiError, assertChannelId } from './discord-api.js';
+import { DISCORD } from './discord.info.js';
 
 const MAX_LENGTH = 2000;
 
@@ -26,8 +27,10 @@ export class DiscordPostMessageReaction implements ReactionNode<
   PostMessageOutput
 > {
   readonly kind = 'reaction';
-  readonly service: string = 'discord';
+  readonly service: string = DISCORD.name;
+  readonly serviceInfo = DISCORD;
   readonly name: string = 'post_message';
+  readonly displayName = 'Post a message';
   readonly description = 'Posts a message in a Discord channel.';
 
   readonly params: ObjectSchema = {

@@ -17,6 +17,7 @@ export class EchoReaction implements ReactionNode<EchoParams, EchoOutput> {
   readonly kind = 'reaction';
   readonly service: string = 'test';
   readonly name: string = 'echo';
+  readonly displayName = 'Echo';
   readonly description = 'Returns the given text.';
 
   readonly params: ObjectSchema = {

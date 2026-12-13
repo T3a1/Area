@@ -12,11 +12,37 @@ export interface NodeContext {
   userId: string;
 }
 
+/**
+ * How the clients show a service. Declared once per service (e.g.
+ * `services/github/github.info.ts`) and referenced by each of its nodes.
+ */
+export interface ServiceInfo {
+  /** Service id: the same value as the node's `service`. */
+  readonly name: string;
+  /** Human name, e.g. `"GitHub"`. */
+  readonly displayName: string;
+  /** PNG file name in `server/static/services/`, e.g. `"github.png"`. */
+  readonly icon: string;
+  /** Brand color, `#rrggbb`. */
+  readonly color?: string;
+}
+
 interface NodeBase {
   /** Service id, as in the workflow (`github`, `discord`): `^[a-z][a-z0-9_]*$`. */
   readonly service: string;
   /** Action or REAction id inside the service: `^[a-z][a-z0-9_]*$`. */
   readonly name: string;
+  /**
+   * Human name, e.g. `"New issue"`. Every node of `nodes.list.ts` declares it
+   * (checked by a test); `about.json` falls back to `name` otherwise.
+   */
+  readonly displayName?: string;
+  /**
+   * Display info of the service. Every node of `nodes.list.ts` declares it
+   * (checked by a test); `about.json` falls back to the service id and a
+   * default icon otherwise.
+   */
+  readonly serviceInfo?: ServiceInfo;
   /** One sentence shown in `about.json` and in the builder. */
   readonly description: string;
   /** Schema of the step's `params` (ADR-0011). */
