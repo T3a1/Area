@@ -33,3 +33,4 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0015](0015-hook-polling-and-deduplication.fr.md) | Polling des hooks et déduplication des événements | Proposé |
 | [0016](0016-local-auth.fr.md) | Authentification locale : hash des mots de passe, mail de confirmation, session | Proposé |
 | [0017](0017-mobile-navigation.fr.md) | Navigation du mobile | Accepté |
+| [0019](0019-mobile-vector-icons.fr.md) | Icônes vectorielles du mobile | Accepté |
