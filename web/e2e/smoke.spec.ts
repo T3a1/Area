@@ -19,6 +19,7 @@ const pages = [
   { path: '/', key: 'home' },
   { path: '/login', key: 'login' },
   { path: '/register', key: 'register' },
+  { path: '/confirm', key: 'confirm' },
   { path: '/services', key: 'services' },
   { path: '/workflows', key: 'workflows' },
   { path: '/workflows/new', key: 'workflowBuilder' },

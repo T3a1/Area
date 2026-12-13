@@ -1,6 +1,7 @@
 import { Suspense, type ComponentType } from 'react'
 import { AppShell } from './components/AppShell'
 import {
+  ConfirmPage,
   HomePage,
   LoginPage,
   NotFoundPage,
@@ -16,6 +17,7 @@ const pages: Record<string, ComponentType> = {
   '/': HomePage,
   '/login': LoginPage,
   '/register': RegisterPage,
+  '/confirm': ConfirmPage,
   '/services': ServicesPage,
   '/workflows': WorkflowsPage,
   '/workflows/new': WorkflowBuilderPage,

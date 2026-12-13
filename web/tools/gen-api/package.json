@@ -1,0 +1,9 @@
+{
+  "name": "web-gen-api",
+  "private": true,
+  "description": "Generates src/api/schema.d.ts. Kept apart from the app: openapi-typescript needs TypeScript 5 as a peer, the app uses TypeScript 7 (ADR-0009).",
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}
