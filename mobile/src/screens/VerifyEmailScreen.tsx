@@ -4,7 +4,7 @@ import { MailIllustration } from '../components/MailIllustration';
 import { Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight } from '../theme';
 
 type Props = {
   email: string;
@@ -49,12 +49,13 @@ const styles = StyleSheet.create({
   texts: { gap: 10 },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.heavy,
     lineHeight: 38,
     letterSpacing: -1,
   },
-  body: { color: colors.textSecondary, fontSize: fontSize.m, lineHeight: 24 },
+  body: { color: colors.textSecondary, fontFamily, fontSize: fontSize.m, lineHeight: 24 },
   email: { color: colors.text, fontWeight: fontWeight.bold },
   spacer: { flex: 1 },
   actions: { gap: 10 },

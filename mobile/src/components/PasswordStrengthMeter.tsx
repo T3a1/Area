@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { PASSWORD_MIN_LENGTH, passwordStrength } from '../auth/password';
 import { strings } from '../i18n';
-import { colors, fontSize, spacing } from '../theme';
+import { colors, fontFamily, fontSize, spacing } from '../theme';
 
 /** Bar color for each score from 1 to 4. */
 const BAR_COLORS = [colors.danger, colors.warning, colors.accent, colors.success];
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
   container: { gap: spacing.s },
   bars: { flexDirection: 'row', gap: spacing.xs },
   bar: { flex: 1, height: 6, borderRadius: 3 },
-  label: { color: colors.textMuted, fontSize: fontSize.xs },
+  label: { color: colors.textMuted, fontFamily, fontSize: fontSize.xs },
 });

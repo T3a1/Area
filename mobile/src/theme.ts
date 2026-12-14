@@ -34,6 +34,13 @@ export const radius = { s: 12, m: 16, l: 20, xl: 24, xxl: 28, xxxl: 32 } as cons
 /** Font sizes (sp, follow the system text size). */
 export const fontSize = { xs: 13, s: 14, ms: 15, m: 16, ml: 17, l: 18, xl: 24, xxl: 32, xxxl: 34 } as const;
 
+/**
+ * Font family of every text: Manrope, bundled by the `expo-font` config plugin as an
+ * Android font family with the weights 400, 600, 700 and 800 (ADR-0022), so
+ * `fontWeight` picks the matching file.
+ */
+export const fontFamily = 'Manrope';
+
 /** Font weights, as the strings React Native expects. */
 export const fontWeight = { regular: '400', semibold: '600', bold: '700', heavy: '800' } as const;
 

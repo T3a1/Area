@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import { colors, fontSize } from '../theme';
+import { colors, fontFamily, fontSize } from '../theme';
 
 type Props = { children: string };
 
@@ -17,5 +17,5 @@ export function ErrorMessage({ children }: Props) {
 }
 
 const styles = StyleSheet.create({
-  error: { color: colors.danger, fontSize: fontSize.m },
+  error: { color: colors.danger, fontFamily, fontSize: fontSize.m },
 });

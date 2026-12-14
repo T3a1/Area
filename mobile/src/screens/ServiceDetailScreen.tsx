@@ -12,7 +12,7 @@ import { format, strings } from '../i18n';
 import { loadServiceCatalog, type ServiceEntry } from '../services/catalog';
 import { logoUri } from '../services/logo';
 import { subscribeService } from '../services/subscribe';
-import { cardColors, colors, fontWeight, spacing } from '../theme';
+import { cardColors, colors, fontFamily, fontWeight, spacing } from '../theme';
 
 /** Action or reaction of a service, as `GET /about.json` describes it. */
 type Node = ServiceEntry['actions'][number];
@@ -202,15 +202,15 @@ const styles = StyleSheet.create({
   },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   titleBlock: { flex: 1, gap: spacing.xs, alignItems: 'flex-start' },
-  title: { color: colors.text, fontSize: 30, fontWeight: fontWeight.heavy, letterSpacing: -1 },
+  title: { color: colors.text, fontFamily, fontSize: 30, fontWeight: fontWeight.heavy, letterSpacing: -1 },
   badge: { height: 26, paddingHorizontal: 10, borderRadius: 13, justifyContent: 'center' },
   badgeOn: { backgroundColor: colors.background },
   badgeOff: { backgroundColor: colors.primary },
-  badgeText: { fontSize: 12, fontWeight: fontWeight.heavy },
+  badgeText: { fontFamily, fontSize: 12, fontWeight: fontWeight.heavy },
   badgeTextOn: { color: colors.success },
   badgeTextOff: { color: colors.onPrimary },
   section: { paddingHorizontal: 20, gap: 10 },
-  sectionTitle: { color: colors.text, fontSize: 12, fontWeight: fontWeight.heavy, letterSpacing: 1 },
+  sectionTitle: { color: colors.text, fontFamily, fontSize: 12, fontWeight: fontWeight.heavy, letterSpacing: 1 },
   node: {
     paddingVertical: 14,
     paddingHorizontal: spacing.l,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors.surface,
   },
-  nodeName: { color: colors.text, fontSize: 16, fontWeight: fontWeight.bold },
-  nodeDescription: { color: colors.textSecondary, fontSize: 13 },
+  nodeName: { color: colors.text, fontFamily, fontSize: 16, fontWeight: fontWeight.bold },
+  nodeDescription: { color: colors.textSecondary, fontFamily, fontSize: 13 },
   footer: { paddingHorizontal: 20, paddingTop: spacing.m, paddingBottom: spacing.l, gap: spacing.m },
 });

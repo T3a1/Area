@@ -14,7 +14,7 @@ import { Screen } from '../components/Screen';
 import { ServerChip } from '../components/ServerChip';
 import { TextLink } from '../components/TextLink';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, spacing } from '../theme';
 
 /** Message for each error status of `POST /auth/login`; any other status means the server failed. */
 const LOGIN_ERRORS: Record<number, string> = {
@@ -195,6 +195,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, gap: 18 },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxxl,
     fontWeight: fontWeight.heavy,
     lineHeight: 40,
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
   form: { gap: spacing.m },
   divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.m },
   line: { flex: 1, height: 1, backgroundColor: colors.track },
-  dividerText: { color: colors.textMuted, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+  dividerText: { color: colors.textMuted, fontFamily, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
   spacer: { flex: 1 },
   footer: {
     flexDirection: 'row',
@@ -212,5 +213,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  footerText: { color: colors.textMuted, fontSize: fontSize.ms },
+  footerText: { color: colors.textMuted, fontFamily, fontSize: fontSize.ms },
 });

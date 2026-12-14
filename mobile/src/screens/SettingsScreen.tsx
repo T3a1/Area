@@ -5,7 +5,7 @@ import { AppButton } from '../components/AppButton';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Screen } from '../components/Screen';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, radius, spacing } from '../theme';
 
 type Props = {
   api: ApiClient;
@@ -124,6 +124,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.l, paddingBottom: 0, gap: 14 },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxxl,
     fontWeight: fontWeight.heavy,
     letterSpacing: -1,
@@ -148,10 +149,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
-  initials: { color: colors.onPrimary, fontSize: fontSize.l, fontWeight: fontWeight.heavy },
+  initials: { color: colors.onPrimary, fontFamily, fontSize: fontSize.l, fontWeight: fontWeight.heavy },
   identity: { flex: 1, gap: 2 },
-  name: { color: colors.text, fontSize: fontSize.ml, fontWeight: fontWeight.heavy },
-  email: { color: colors.textSecondary, fontSize: fontSize.s },
+  name: { color: colors.text, fontFamily, fontSize: fontSize.ml, fontWeight: fontWeight.heavy },
+  email: { color: colors.textSecondary, fontFamily, fontSize: fontSize.s },
   group: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
@@ -159,8 +160,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.l,
   },
   row: { minHeight: 64, justifyContent: 'center', gap: 2 },
-  rowTitle: { color: colors.text, fontSize: fontSize.ms, fontWeight: fontWeight.bold },
-  rowValue: { color: colors.textMuted, fontSize: fontSize.xs },
+  rowTitle: { color: colors.text, fontFamily, fontSize: fontSize.ms, fontWeight: fontWeight.bold },
+  rowValue: { color: colors.textMuted, fontFamily, fontSize: fontSize.xs },
   account: { gap: 10 },
-  version: { color: colors.textMuted, fontSize: fontSize.xs, textAlign: 'center' },
+  version: { color: colors.textMuted, fontFamily, fontSize: fontSize.xs, textAlign: 'center' },
 });

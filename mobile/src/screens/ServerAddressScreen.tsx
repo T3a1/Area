@@ -6,7 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { Screen } from '../components/Screen';
 import { normalizeServerAddress, saveServerAddress } from '../config/serverAddress';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight } from '../theme';
 
 type Props = {
   initialAddress?: string;
@@ -65,6 +65,6 @@ export function ServerAddressScreen({ initialAddress = '', onSaved }: Props) {
 
 const styles = StyleSheet.create({
   centered: { justifyContent: 'center' },
-  title: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
-  hint: { fontSize: fontSize.m, color: colors.text },
+  title: { fontFamily, fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+  hint: { fontFamily, fontSize: fontSize.m, color: colors.text },
 });

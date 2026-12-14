@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, fontWeight, minTouchSize, radius, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, minTouchSize, radius, spacing } from '../theme';
 
 type Props = {
   title: string;
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { color: colors.text, fontSize: fontSize.ms, fontWeight: fontWeight.bold },
+  title: { color: colors.text, fontFamily, fontSize: fontSize.ms, fontWeight: fontWeight.bold },
   inactive: { opacity: 0.5 },
   pressed: { opacity: 0.8 },
 });

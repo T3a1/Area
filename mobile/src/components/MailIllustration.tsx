@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontWeight, radius } from '../theme';
+import { colors, fontFamily, fontWeight, radius } from '../theme';
 
 /** Stroke width of the envelope (dp). */
 const STROKE = 6;
@@ -90,5 +90,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.text,
   },
-  check: { color: colors.yellow, fontSize: 16, fontWeight: fontWeight.heavy },
+  check: { color: colors.yellow, fontFamily, fontSize: 16, fontWeight: fontWeight.heavy },
 });
