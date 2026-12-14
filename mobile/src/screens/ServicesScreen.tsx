@@ -16,7 +16,7 @@ import { ServiceCard } from '../components/ServiceCard';
 import { strings } from '../i18n';
 import { loadServiceCatalog, type ServiceEntry } from '../services/catalog';
 import { logoUri } from '../services/logo';
-import { colors, fontSize, fontWeight, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, spacing } from '../theme';
 
 /** Test id of the grid. */
 export const GRID_TEST_ID = 'services-grid';
@@ -155,6 +155,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.l, paddingBottom: 0 },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxxl,
     fontWeight: fontWeight.heavy,
     letterSpacing: -1,

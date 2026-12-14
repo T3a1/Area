@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { plural, strings } from '../i18n';
 import type { ServiceEntry } from '../services/catalog';
-import { cardColors, colors, fontWeight } from '../theme';
+import { cardColors, colors, fontFamily, fontWeight } from '../theme';
 import { ServiceLogo } from './ServiceLogo';
 
 type Props = {
@@ -104,9 +104,9 @@ const styles = StyleSheet.create({
   badge: { height: 24, paddingHorizontal: 9, borderRadius: 12, justifyContent: 'center' },
   badgeOn: { backgroundColor: 'rgba(255, 255, 255, 0.75)' },
   badgeOff: { backgroundColor: colors.primary },
-  badgeText: { color: colors.text, fontSize: 11, fontWeight: fontWeight.heavy },
+  badgeText: { color: colors.text, fontFamily, fontSize: 11, fontWeight: fontWeight.heavy },
   badgeTextOff: { color: colors.onPrimary },
   bottom: { gap: 2 },
-  name: { color: colors.text, fontSize: 16, fontWeight: fontWeight.heavy },
-  counts: { color: colors.textSecondary, fontSize: 12, fontWeight: fontWeight.semibold },
+  name: { color: colors.text, fontFamily, fontSize: 16, fontWeight: fontWeight.heavy },
+  counts: { color: colors.textSecondary, fontFamily, fontSize: 12, fontWeight: fontWeight.semibold },
 });
