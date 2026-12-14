@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.4.0](https://github.com/T3a1/Area/compare/v0.3.0...v0.4.0) (2026-12-14)
+
+
+### Features
+
+* **mobile:** adaptive app icon from the brand mark ([#219](https://github.com/T3a1/Area/issues/219)) ([#223](https://github.com/T3a1/Area/issues/223)) ([8574de4](https://github.com/T3a1/Area/commit/8574de4d71e4d17063f1296ba94791b9a63862b4))
+* **mobile:** animated startup screen ([#221](https://github.com/T3a1/Area/issues/221)) ([#225](https://github.com/T3a1/Area/issues/225)) ([a62bb8e](https://github.com/T3a1/Area/commit/a62bb8e300ad52032d40dc1b0e3d93b58c7a53e0))
+* **mobile:** disconnect a service from its screen ([#91](https://github.com/T3a1/Area/issues/91)) ([#229](https://github.com/T3a1/Area/issues/229)) ([b9391cf](https://github.com/T3a1/Area/commit/b9391cfb9e973e63915ac0289c790832e28a86be))
+* **mobile:** native splash screen with the brand mark ([#220](https://github.com/T3a1/Area/issues/220)) ([#224](https://github.com/T3a1/Area/issues/224)) ([1c9ec50](https://github.com/T3a1/Area/commit/1c9ec5071e47e815abdcad7a0f8e03006fa235a1))
+* **mobile:** services list and subscribe through Custom Tabs ([#90](https://github.com/T3a1/Area/issues/90)) ([#218](https://github.com/T3a1/Area/issues/218)) ([b9f1d04](https://github.com/T3a1/Area/commit/b9f1d04e6a5c610ba6400409ae7306bfc3af0a4c))
+* **mobile:** use the Manrope font across the app ([#222](https://github.com/T3a1/Area/issues/222)) ([#227](https://github.com/T3a1/Area/issues/227)) ([99a0e6b](https://github.com/T3a1/Area/commit/99a0e6b9b8b0310aa85bede528ba67ebe3d91f5b))
+* **server:** about.json publishes node schemas and needs_subscription ([#207](https://github.com/T3a1/Area/issues/207)) ([#214](https://github.com/T3a1/Area/issues/214)) ([7a41f74](https://github.com/T3a1/Area/commit/7a41f74ceb59552c025912a3e565b0badde0a6aa))
+* **server:** connect Gmail and refresh expired OAuth tokens ([#217](https://github.com/T3a1/Area/issues/217)) ([#235](https://github.com/T3a1/Area/issues/235)) ([8e6efaf](https://github.com/T3a1/Area/commit/8e6efaf12f822a80e6484339c2a86d1ae29e650d))
+* **web:** add Google sign-in ([#80](https://github.com/T3a1/Area/issues/80)) ([#234](https://github.com/T3a1/Area/issues/234)) ([1e86c52](https://github.com/T3a1/Area/commit/1e86c5236828893e544d538ec97e9a5d5b957792))
+* **web:** add the services page to connect and disconnect services ([#81](https://github.com/T3a1/Area/issues/81)) ([#237](https://github.com/T3a1/Area/issues/237)) ([7105b39](https://github.com/T3a1/Area/commit/7105b39b036da6829e9b2fbc67d6f6b2f13b67c7))
+* **web:** apply the Blocs brand guidelines ([#211](https://github.com/T3a1/Area/issues/211)) ([#213](https://github.com/T3a1/Area/issues/213)) ([f8f4771](https://github.com/T3a1/Area/commit/f8f4771e730326738fa2856fedbcf55d0b8cca67))
+
+
+### Bug fixes
+
+* **compose:** pass GitHub OAuth app and token keys to the server ([#216](https://github.com/T3a1/Area/issues/216)) ([#228](https://github.com/T3a1/Area/issues/228)) ([225f959](https://github.com/T3a1/Area/commit/225f959442cf1ce3c8df6a422f0bab18e400a9de))
+* **server:** land the run history route on main ([#230](https://github.com/T3a1/Area/issues/230)) ([#231](https://github.com/T3a1/Area/issues/231)) ([73ef4f1](https://github.com/T3a1/Area/commit/73ef4f1b958e33b59516a806cc5feaeb1f8ff0d8))
+* **server:** link the confirmation mail to the web /confirm page ([#217](https://github.com/T3a1/Area/issues/217)) ([#238](https://github.com/T3a1/Area/issues/238)) ([ef49da1](https://github.com/T3a1/Area/commit/ef49da1952ccd24f121c5a74d4cba6f1e1a50b99))
+* **server:** point the confirmation mail link to /confirm ([#204](https://github.com/T3a1/Area/issues/204)) ([#236](https://github.com/T3a1/Area/issues/236)) ([8b558c9](https://github.com/T3a1/Area/commit/8b558c922eaa88add239c207a52974ae39401620))
+
 ## [0.3.0](https://github.com/T3a1/Area/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
