@@ -12,7 +12,7 @@ The product is made of three parts that only communicate through a documented HT
 | `web/` | Web client: account, service subscriptions, **workflow builder**, monitoring |
 | `mobile/` | Android client: account, service subscriptions, workflow list, enable/disable, run history |
 
-> Status: **Milestone 2 (MVP)** in progress; the Plan phase is done. Stack: **NestJS** (server), **PostgreSQL** (persistence), **React** (web), **React Native with Expo** (Android); see [`docs/adr/`](docs/adr/README.md). See [Getting started](#getting-started) to run the stack.
+> Status: **Milestone 2 (MVP)** in progress; the Plan phase is done. Stack: **NestJS** (server), **PostgreSQL** (persistence), **React** (web), **React Native with Expo** (Android); see [`docs/adr/`](docs/adr/README.md) and the [architecture overview](docs/architecture.md). See [Getting started](#getting-started) to run the stack.
 
 ## Team
 
@@ -39,6 +39,7 @@ The product is made of three parts that only communicate through a documented HT
 | Path | Content |
 |---|---|
 | `docs/plan/` | Milestone 1 deliverables: technology selection, additional features, architecture questions, project management |
+| `docs/architecture.md` | Technical documentation: the parts, how they talk, why |
 | `docs/adr/` | Architecture Decision Records |
 | `planning/` | Work breakdown structure (WBS), schedule, critical path |
 | `spikes/` | Exploratory code (proofs of concept) used as evidence for technology choices |
