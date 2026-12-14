@@ -38,6 +38,11 @@ services:
       # Where the subscription callback may send the user back (web services
       # page, Android app). Comma separated.
       OAUTH_RETURN_URLS: ${OAUTH_RETURN_URLS:-http://localhost:8081/services,area://services}
+      # GitHub subscription (OAuth app) and token encryption (ADR-0014).
+      # Empty values: POST /subscriptions/github and the callback answer 503.
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      TOKEN_ENCRYPTION_KEYS: ${TOKEN_ENCRYPTION_KEYS:-}
     ports:
       - "8080:8080"
     depends_on:
