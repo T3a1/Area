@@ -2,7 +2,7 @@
 
 > 🇬🇧 [architecture.md](architecture.md) (version de référence) · Statut : **v1 (2026-12-14)**, décrit `main` à la soutenance du MVP (jalon 2).
 
-AREA exécute un workflow quand une **Action** se produit dans un service : il vérifie une condition facultative, puis exécute une ou plusieurs **REActions** dans d'autres services. Cette page explique les parties du produit, comment elles communiquent et pourquoi elles sont construites ainsi. Chaque choix renvoie à son Architecture Decision Record (ADR), qui contient les alternatives et les preuves. L'authentification, OAuth et les secrets ont leur propre documentation (M28-D, #102).
+AREA exécute un workflow quand une **Action** se produit dans un service : il vérifie une condition facultative, puis exécute une ou plusieurs **REActions** dans d'autres services. Cette page explique les parties du produit, comment elles communiquent et pourquoi elles sont construites ainsi. Chaque choix renvoie à son Architecture Decision Record (ADR), qui contient les alternatives et les preuves. L'authentification, OAuth et les secrets ont [leur propre section](#authentification-oauth-et-secrets).
 
 ## Les parties
 
@@ -189,6 +189,83 @@ erDiagram
 | `runs` | Une par exécution : état, étapes (`jsonb`), erreur, service à reconnecter, horodatages |
 
 Le schéma ne change que par des migrations TypeORM dans `server/src/database/migrations/`, appliquées au démarrage du serveur (il fait partie des contrats partagés, voir `WORKFLOW.md`). Les clés UUIDv7 se trient par date de création.
+
+## Authentification, OAuth et secrets
+
+« Se connecter » désigne deux choses différentes. **La connexion** dit qui est l'utilisateur d'AREA. **L'abonnement à un service** permet à AREA d'agir sur son compte GitHub ou Gmail. Chacun a ses routes, ses tables et sa durée de vie. Le code est dans `server/src/auth/` et `server/src/oauth/`.
+
+### Comptes et sessions ([ADR-0016](adr/0016-local-auth.fr.md))
+
+| Route | Rôle |
+|---|---|
+| `POST /auth/register` | Crée le compte et envoie un lien de confirmation par mail. Répond `202` pour une adresse nouvelle comme déjà utilisée |
+| `POST /auth/confirm` | Active le compte. Le jeton sert une fois, pendant 24 h |
+| `POST /auth/login` | Renvoie `{ token, expiresAt }`, valable 7 jours. `401` pour un mauvais mail ou mot de passe, `403` seulement après un bon mot de passe sur une adresse non confirmée |
+| `POST /auth/logout` | Supprime la session en cours |
+| `GET /me` | Le compte connecté |
+
+- **Les mots de passe** sont hachés avec Argon2id de `node:crypto` (19 Mio, 2 passes, 1 voie) et stockés au format PHC, ce qui permet de changer les paramètres plus tard. Ils font de 12 à 128 caractères. Une connexion avec un mail inconnu vérifie quand même un hachage factice : le temps de réponse ne révèle pas qui a un compte.
+- **Les jetons** (session et confirmation) sont 32 octets aléatoires. La base ne stocke que leur SHA-256.
+- **Toute route exige une session**, sauf ouverture volontaire : un guard global lit `Authorization: Bearer <token>`. Les routes publiques portent `@Public()` ou sont listées dans `server/src/auth/public.ts` (`/health`, `about.json`, les pages OpenAPI, les retours OAuth).
+- **Les mails** passent par SMTP (`MAIL_*`) ; avec Compose, Mailpit les intercepte. Sans `MAIL_HOST`, l'inscription répond `503`.
+
+### Connexion avec Google ([ADR-0018](adr/0018-google-sign-in.fr.md))
+
+Le serveur est le seul client de Google : les applications web et Android n'ont aucun secret Google.
+
+```
+ client ── GET /auth/google (redirect_uri, state, défi PKCE) ──▶ serveur ──▶ Google
+ client ◀── redirect_uri?code=…&state=… ── serveur ◀── /auth/google/callback ── Google
+ client ── POST /auth/google/session (code, codeVerifier) ──▶ { token, expiresAt }
+```
+
+- `redirect_uri` doit figurer dans une liste autorisée (`AUTH_RETURN_URLS`).
+- Le `state` envoyé à Google est signé et expire après 10 minutes ; l'ID token doit porter le bon `nonce`, le bon émetteur, la bonne audience et ne pas être expiré.
+- Le code à usage unique sert une fois, pendant 60 secondes, et seulement avec le vérificateur PKCE. Le jeton de session n'apparaît jamais dans une URL.
+- Un compte existant avec la même adresse n'est lié que si Google héberge la boîte mail (Gmail ou Workspace). Si ce compte n'avait jamais été confirmé, son mot de passe est supprimé.
+- Le résultat est la même session qu'avec un mot de passe.
+
+### Abonnements aux services (OAuth2)
+
+| Service | Comment AREA obtient l'accès | Portée |
+|---|---|---|
+| GitHub | OAuth2, par utilisateur | `public_repo` |
+| Gmail | OAuth2, par utilisateur, avec un refresh token (même client Google que la connexion) | `gmail.send` |
+| Discord | Un jeton de bot pour le serveur (`DISCORD_BOT_TOKEN`), sans abonnement par utilisateur | réglée sur le bot |
+| Timer | Aucun accès | — |
+
+`POST /subscriptions/{service}` renvoie l'adresse du fournisseur à ouvrir. Le fournisseur redirige vers `/oauth/callback/{service}`, où le serveur vérifie le `state` signé (utilisateur, service, adresse de retour, 10 minutes), échange le code et stocke les jetons. `GET /subscriptions` liste les connexions ; `DELETE /subscriptions/{service}` les supprime avec leurs jetons.
+
+Un nœud ne lit jamais la table `tokens` : il appelle `SubscriptionsService.accessToken(userId, service)`. Un jeton qui expire dans moins d'une minute est d'abord renouvelé. Quand seule une reconnexion peut aider (pas d'abonnement, pas de refresh token, `invalid_grant`), l'exécution note le service à reconnecter.
+
+Un nouveau service OAuth2 demande une entrée dans `server/src/oauth/oauth-providers.ts`, plus son identifiant et son secret client dans l'environnement.
+
+### Chiffrement des jetons ([ADR-0014](adr/0014-token-encryption.fr.md), [SEC-CRYPTO](security/SEC-CRYPTO.fr.md))
+
+Les access tokens et refresh tokens sont chiffrés en **AES-256-GCM**, avec un nouvel IV aléatoire à chaque fois, et stockés sous la forme `v1:<id de clé>:<iv>:<chiffré>:<tag>`. La donnée associée `<service>:<id utilisateur>:<access|refresh>` lie un chiffré à sa ligne : copié chez un autre utilisateur ou dans une autre colonne, il ne se déchiffre pas.
+
+Les clés viennent de `TOKEN_ENCRYPTION_KEYS`. La première chiffre, toutes déchiffrent : on change de clé en ajoutant la nouvelle en tête (les lignes existantes ne sont pas rechiffrées automatiquement). Sans clé, le serveur démarre mais l'abonnement répond `503` ; une valeur mal formée l'arrête au démarrage. **Perdre la clé oblige chaque utilisateur à reconnecter ses services.**
+
+### Secrets
+
+Les secrets viennent de variables d'environnement, lues dans un fichier `.env` jamais commité. [`.env.example`](../.env.example) les documente ; `docker-compose.yml` les transmet au serveur.
+
+| Variable | Protège |
+|---|---|
+| `POSTGRES_PASSWORD` | La base de données (la valeur par défaut est réservée au développement local) |
+| `MAIL_USER`, `MAIL_PASSWORD` | Un vrai serveur SMTP |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | La connexion Google et Gmail |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Les abonnements GitHub |
+| `DISCORD_BOT_TOKEN` | Le bot Discord (pas encore listé dans `.env.example`) |
+| `OAUTH_STATE_SECRET` | La signature du `state` ; aléatoire à chaque démarrage si vide |
+| `TOKEN_ENCRYPTION_KEYS` | Les jetons OAuth stockés |
+
+### Limites du MVP
+
+- Pas de limite de tentatives de connexion, pas de réinitialisation de mot de passe, pas de suppression de compte.
+- Les codes Google à usage unique sont gardés en mémoire : un seul processus serveur, et un redémarrage perd les connexions en cours.
+- Déconnecter un service supprime nos jetons mais ne les révoque pas chez le fournisseur.
+- Pas encore de recherche automatique de secrets dans la CI (#58).
 
 ## Clients
 
