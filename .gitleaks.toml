@@ -1,0 +1,18 @@
+# gitleaks configuration: the default rules, plus the known false positives.
+[extend]
+useDefault = true
+
+# Example and test values already in the history (skill docs, a spike, a unit
+# test, one sentence of prose). Add an exact value here, never a whole folder.
+[[allowlists]]
+description = "Known example values"
+regexes = [
+  '''^Hangfire/Quartz$''',
+  '''^XjgouQNjqq_-8YdzvdL$''',
+  '''^abc123def456$''',
+  '''^pk_live_abc123$''',
+  '''^sk_live_789xyz$''',
+  '''^sk_live_abc123def456$''',
+  '''^test-verification-abc123$''',
+  '''^wJalrXUtnFEMI/K7MDENG$''',
+]
