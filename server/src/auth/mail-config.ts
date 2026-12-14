@@ -33,6 +33,6 @@ export class MailConfig {
       /\/+$/,
       '',
     );
-    return `${base}/confirm-email?token=${encodeURIComponent(token)}`;
+    return `${base}/confirm?token=${encodeURIComponent(token)}`;
   }
 }
