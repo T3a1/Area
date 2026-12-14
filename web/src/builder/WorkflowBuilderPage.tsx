@@ -12,16 +12,19 @@ import {
   linksWithout,
   removeStep,
   updateCondition,
+  updateParams,
   type Comparison,
   type Link,
   type LinkError,
   type NodeKind,
+  type ParamInput,
   type StepNode,
 } from './builderState'
 import { BuilderCanvas } from './BuilderCanvas'
 import { Catalogue } from './Catalogue'
 import { ConditionForm } from './ConditionForm'
 import { LinkForm } from './LinkForm'
+import { StepParamsForm } from './StepParamsForm'
 import { describeStep, stepLabel } from './stepText'
 import './WorkflowBuilderPage.css'
 
@@ -37,12 +40,18 @@ export function WorkflowBuilderPage() {
   const title = t('pages.workflowBuilder.title')
   const [catalogue, setCatalogue] = useState<CatalogueState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [name, setName] = useState('')
+  const [nameLeft, setNameLeft] = useState(false)
   const [nodes, setNodes] = useState<StepNode[]>([])
   const [links, setLinks] = useState<Link[]>([])
   const [announcement, setAnnouncement] = useState('')
   const canvasHeading = useRef<HTMLHeadingElement>(null)
   const linksHeading = useRef<HTMLHeadingElement>(null)
   const condition = nodes.find((node) => node.data.kind === 'condition')
+  // The form follows the selected step; with several selected, the first one.
+  const configured = nodes.find((node) => node.selected && node.data.kind !== 'condition')
+  // POST /workflows needs a name (CreateWorkflowDto.name): said once the user has left the field empty.
+  const nameError = nameLeft && name.trim() === ''
 
   useEffect(() => {
     document.title = t('app.documentTitle', { title })
@@ -69,7 +78,16 @@ export function WorkflowBuilderPage() {
       setAnnouncement(t('builder.catalogue.triggerTaken'))
       return
     }
-    setNodes(addStep(nodes, { kind, service, name: entry.name, description: entry.description }))
+    setNodes(
+      addStep(nodes, {
+        kind,
+        service,
+        name: entry.name,
+        description: entry.description,
+        paramsSchema: entry.params,
+        params: {},
+      }),
+    )
     setAnnouncement(t('builder.announce.added', { kind: t(`builder.kind.${kind}`), description: entry.description }))
   }
 
@@ -84,6 +102,10 @@ export function WorkflowBuilderPage() {
 
   function changeCondition(comparison: Comparison) {
     setNodes((current) => updateCondition(current, comparison))
+  }
+
+  function changeParams(id: string, params: Record<string, ParamInput>) {
+    setNodes((current) => updateParams(current, id, params))
   }
 
   function remove(ids: string[]) {
@@ -131,6 +153,28 @@ export function WorkflowBuilderPage() {
       <header className="builder__header">
         <h1 id="page-title">{title}</h1>
         <p className="builder__description">{t('pages.workflowBuilder.description')}</p>
+        <div className="field">
+          <label htmlFor="workflow-name">
+            {t('builder.name.label')}
+            <span className="field__required"> {t('builder.params.required')}</span>
+          </label>
+          <input
+            id="workflow-name"
+            type="text"
+            value={name}
+            autoComplete="off"
+            aria-required
+            aria-invalid={nameError || undefined}
+            aria-describedby={nameError ? 'workflow-name-error' : undefined}
+            onChange={(event) => setName(event.target.value)}
+            onBlur={() => setNameLeft(true)}
+          />
+          {nameError && (
+            <p id="workflow-name-error" className="field__error">
+              {t('builder.name.required')}
+            </p>
+          )}
+        </div>
       </header>
 
       <div className="builder__layout">
@@ -177,6 +221,14 @@ export function WorkflowBuilderPage() {
               onDisconnect={(ids) => unlink(ids, 'canvas')}
             />
           </ReactFlowProvider>
+          {configured && configured.data.kind !== 'condition' && (
+            <StepParamsForm
+              key={configured.id}
+              id={configured.id}
+              data={configured.data}
+              onChange={(params) => changeParams(configured.id, params)}
+            />
+          )}
           {condition?.data.kind === 'condition' && (
             <ConditionForm comparison={condition.data.comparison} onChange={changeCondition} />
           )}

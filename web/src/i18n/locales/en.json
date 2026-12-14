@@ -83,12 +83,31 @@
     "canvas": {
       "title": "Workflow",
       "empty": "Pick a trigger and at least one reaction in the list.",
-      "help": "Tab to a step, press Enter to select it, then move it with the arrow keys (Shift for bigger steps). Delete removes the selected step."
+      "help": "Tab to a step, press Enter to select it and fill its settings below the canvas, then move it with the arrow keys (Shift for bigger steps). Delete removes the selected step."
     },
     "node": {
       "label": "{{kind}}: {{description}} ({{service}})",
       "remove": "Remove {{description}}",
       "removeShort": "Remove"
+    },
+    "name": {
+      "label": "Workflow name",
+      "required": "Give the workflow a name."
+    },
+    "params": {
+      "title": "Settings: {{description}}",
+      "help": "Fill in the settings of the selected step. A field can also read a value from an earlier step.",
+      "empty": "This step has no settings.",
+      "required": "(required)",
+      "choose": "Choose…",
+      "numberHint": "A number, or a value from an earlier step such as {{example}}.",
+      "unsupported": "This setting cannot be filled in the builder yet.",
+      "error": {
+        "required": "Fill in this field.",
+        "notNumber": "Type a number.",
+        "notInteger": "Type a whole number.",
+        "unsupported": "This setting cannot be filled in the builder yet."
+      }
     },
     "announce": {
       "added": "{{kind}} added: {{description}}.",

@@ -1,6 +1,11 @@
 import type { Edge, Node } from '@xyflow/react'
+import type { NodeSchema } from '../api/about.ts'
+import type { components } from '../api/schema.d.ts'
 
 export type NodeKind = 'trigger' | 'reaction'
+
+// What the user typed in a parameter field: text, or the state of a checkbox.
+export type ParamInput = string | boolean
 
 export type ServiceStepData = {
   kind: NodeKind
@@ -8,6 +13,9 @@ export type ServiceStepData = {
   // Action name for the trigger, REAction name for a reaction (ADR-0008).
   name: string
   description: string
+  // The node's parameter schema from about.json (ADR-0011), and the values typed in its form.
+  paramsSchema: NodeSchema
+  params: Record<string, ParamInput>
 }
 
 // ADR-0008 operators; `right` is ignored for `exists`.
@@ -90,6 +98,13 @@ export function updateCondition(nodes: StepNode[], comparison: Comparison): Step
   )
 }
 
+// Replaces the typed values of one trigger or reaction.
+export function updateParams(nodes: StepNode[], id: string, params: Record<string, ParamInput>): StepNode[] {
+  return nodes.map((node) =>
+    node.id === id && node.data.kind !== 'condition' ? { ...node, data: { ...node.data, params } } : node,
+  )
+}
+
 export type LinkError = 'same' | 'intoTrigger' | 'conditionAfterTrigger' | 'sourceTaken' | 'targetTaken' | 'cycle'
 
 export function linkId(source: string, target: string): string {
@@ -123,4 +138,124 @@ export function disconnect(links: Link[], id: string): Link[] {
 // The links that touched the removed steps go with them.
 export function linksWithout(links: Link[], ids: string[]): Link[] {
   return links.filter((link) => !ids.includes(link.source) && !ids.includes(link.target))
+}
+
+export type WorkflowDefinition = components['schemas']['WorkflowDefinitionDto']
+type ParamValue = string | number | boolean
+
+// The parameter fields the builder can render; `array` and `object` parameters have no form yet.
+export function isFormField(schema: NodeSchema): boolean {
+  return schema.type !== 'array' && schema.type !== 'object'
+}
+
+export function isRequired(schema: NodeSchema, key: string): boolean {
+  return schema.required?.includes(key) ?? false
+}
+
+export type ParamError = 'required' | 'notNumber' | 'notInteger' | 'unsupported'
+
+// A whole value that is one key path keeps the type of what it reads (ADR-0008, ADR-0011): "{{ trigger.number }}".
+const singleKeyPath = /^\{\{\s*[^{}\s]+\s*\}\}$/
+
+// Turns what the user typed into the value the workflow stores, or says why it cannot.
+// `undefined` means "leave the parameter out".
+export function paramValue(
+  schema: NodeSchema,
+  input: ParamInput | undefined,
+  required: boolean,
+): { value: ParamValue | undefined } | { error: ParamError } {
+  if (!isFormField(schema)) return required ? { error: 'unsupported' } : { value: undefined }
+  if (schema.type === 'boolean') {
+    // An untouched checkbox is false: send it only when the server needs it.
+    if (typeof input === 'boolean') return { value: input }
+    return { value: required ? false : undefined }
+  }
+  const text = typeof input === 'string' ? input : ''
+  if (text.trim() === '') return required ? { error: 'required' } : { value: undefined }
+  if (schema.type === 'string') return { value: text }
+  const trimmed = text.trim()
+  if (singleKeyPath.test(trimmed)) return { value: trimmed }
+  const number = Number(trimmed)
+  if (!Number.isFinite(number)) return { error: 'notNumber' }
+  if (schema.type === 'integer' && !Number.isInteger(number)) return { error: 'notInteger' }
+  return { value: number }
+}
+
+export type DefinitionError =
+  | { code: 'noTrigger' | 'noReaction' | 'conditionUnset' }
+  | { code: 'unlinked'; step: string }
+  | { code: ParamError; step: string; param: string }
+
+export type DefinitionResult = { ok: true; definition: WorkflowDefinition } | { ok: false; errors: DefinitionError[] }
+
+function paramsOf(id: string, data: ServiceStepData, errors: DefinitionError[]): Record<string, ParamValue> {
+  const params: Record<string, ParamValue> = {}
+  for (const [key, schema] of Object.entries(data.paramsSchema.properties ?? {})) {
+    const result = paramValue(schema, data.params[key], isRequired(data.paramsSchema, key))
+    if ('error' in result) errors.push({ code: result.error, step: id, param: key })
+    else if (result.value !== undefined) params[key] = result.value
+  }
+  return params
+}
+
+// The steps in run order: the trigger, then each next step along the links.
+function chain(nodes: StepNode[], links: Link[]): StepNode[] {
+  const ordered: StepNode[] = []
+  for (let current = nodes.find((node) => node.id === triggerId); current; ) {
+    ordered.push(current)
+    const next: string | undefined = links.find((link) => link.source === current?.id)?.target
+    current = nodes.find((node) => node.id === next && !ordered.includes(node))
+  }
+  return ordered
+}
+
+// Turns the canvas into the workflow definition the server stores (ADR-0008), or lists what is missing.
+// The MVP builder fills `then` only: `else` and condition groups come with builder v2 (F11).
+export function buildDefinition(nodes: StepNode[], links: Link[]): DefinitionResult {
+  const errors: DefinitionError[] = []
+  const triggerNode = nodes.find((node) => node.id === triggerId)
+  if (triggerNode?.data.kind !== 'trigger') errors.push({ code: 'noTrigger' })
+  if (nodes.every((node) => node.data.kind !== 'reaction')) errors.push({ code: 'noReaction' })
+  const triggerParams = triggerNode?.data.kind === 'trigger' ? paramsOf(triggerId, triggerNode.data, errors) : {}
+
+  // Without a trigger nothing is linked yet: "no trigger" already says what to do first.
+  const ordered = chain(nodes, links)
+  if (triggerNode) {
+    for (const node of nodes) {
+      if (!ordered.includes(node)) errors.push({ code: 'unlinked', step: node.id })
+    }
+  }
+
+  const conditionNode = ordered.find((node) => node.data.kind === 'condition')
+  const comparison = conditionNode?.data.kind === 'condition' ? conditionNode.data.comparison : null
+  if (comparison && comparison.left.trim() === '') errors.push({ code: 'conditionUnset' })
+
+  const then: WorkflowDefinition['then'] = []
+  for (const node of ordered) {
+    if (node.data.kind !== 'reaction') continue
+    const params = paramsOf(node.id, node.data, errors)
+    then.push({ id: node.id, service: node.data.service, reaction: node.data.name, params })
+  }
+
+  if (errors.length > 0 || triggerNode?.data.kind !== 'trigger') return { ok: false, errors }
+  return {
+    ok: true,
+    definition: {
+      version: 1,
+      trigger: {
+        id: triggerId,
+        service: triggerNode.data.service,
+        action: triggerNode.data.name,
+        params: triggerParams,
+      },
+      condition: comparison ? conditionValue(comparison) : null,
+      then,
+      else: [],
+    },
+  }
+}
+
+// `exists` has no right side in the workflow format (ADR-0008).
+function conditionValue({ left, operator, right }: Comparison): Record<string, string> {
+  return operator === 'exists' ? { left, operator } : { left, operator, right }
 }

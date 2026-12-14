@@ -3,6 +3,8 @@ import type { Comparison, StepData } from './builderState'
 
 // A key path example for the condition hints: passed as a value, since i18next reads {{ }} in its own strings.
 export const keyPathExample = '{{ trigger.title }}'
+// The same for a number parameter, which can also read a number from an earlier step.
+export const numberKeyPathExample = '{{ trigger.number }}'
 
 // The condition as a sentence: "{{ trigger.title }} contains critical".
 export function describeComparison(t: TFunction, { left, operator, right }: Comparison): string {

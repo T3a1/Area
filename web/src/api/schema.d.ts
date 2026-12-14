@@ -322,6 +322,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workflows/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WorkflowsController_runs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -394,6 +410,27 @@ export interface components {
              */
             host: string;
         };
+        NodeSchemaDto: {
+            /** @enum {string} */
+            type: "string" | "number" | "integer" | "boolean" | "array" | "object";
+            /** @description Text shown in the builder */
+            description?: string;
+            /** @description `object` only: its fields */
+            properties?: {
+                [key: string]: components["schemas"]["NodeSchemaDto"];
+            };
+            /** @description `object` only: names of the mandatory fields */
+            required?: string[];
+            /** @description `array` only: the schema of every element */
+            items?: components["schemas"]["NodeSchemaDto"];
+            /** @description `string`, `number`, `integer` only: allowed values */
+            enum?: (string | number)[];
+            /**
+             * @description `string` only, informative (`uri`, `date-time`, `email`): not checked
+             * @example uri
+             */
+            format?: string;
+        };
         AboutNodeDto: {
             /**
              * @description Action or REAction id
@@ -407,6 +444,10 @@ export interface components {
             display_name: string;
             /** @example A new issue is opened in a repository. */
             description: string;
+            /** @description Schema of the step `params`; `{ "type": "object", "properties": {} }` when there are none */
+            params: components["schemas"]["NodeSchemaDto"];
+            /** @description Schema of what the node produces: the fields a key path such as `{{ trigger.title }}` may read */
+            output: components["schemas"]["NodeSchemaDto"];
         };
         AboutServiceDto: {
             /**
@@ -429,6 +470,11 @@ export interface components {
              * @example #181717
              */
             color?: string;
+            /**
+             * @description The user must connect an account (OAuth2 subscription, `POST /subscriptions/{service}`) before using it
+             * @example true
+             */
+            needs_subscription: boolean;
             actions: components["schemas"]["AboutNodeDto"][];
             reactions: components["schemas"]["AboutNodeDto"][];
         };
@@ -551,6 +597,59 @@ export interface components {
         UpdateWorkflowDto: {
             name?: string;
             definition?: components["schemas"]["WorkflowDefinitionDto"];
+        };
+        /**
+         * @description Branch taken after the condition; null until evaluated.
+         * @enum {string}
+         */
+        RunBranch: "then" | "else";
+        /** @enum {string} */
+        StepStatus: "succeeded" | "failed" | "skipped";
+        RunStepDto: {
+            /** @description Step id from the workflow definition. */
+            id: string;
+            service: string;
+            reaction: string;
+            status: components["schemas"]["StepStatus"];
+            /**
+             * Format: date-time
+             * @description Null for a skipped step.
+             */
+            startedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Null for a skipped step.
+             */
+            finishedAt: string | null;
+            /** @description Why the step failed; null unless it failed. */
+            error: string | null;
+        };
+        RunDto: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["RunStatus"];
+            /** @description Branch taken after the condition; null until evaluated. */
+            branch: components["schemas"]["RunBranch"] | null;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Null while the run is still running.
+             */
+            finishedAt: string | null;
+            /** @description Why the run failed, if it failed before or outside a step. */
+            error: string | null;
+            /** @description Steps of the branch taken, in execution order. */
+            steps: components["schemas"]["RunStepDto"][];
+        };
+        RunPageDto: {
+            /** @description Newest first. */
+            runs: components["schemas"]["RunDto"][];
+            /**
+             * Format: uuid
+             * @description Pass it as `before` to load the next page; null when there is none.
+             */
+            nextBefore: string | null;
         };
     };
     responses: never;
@@ -1263,6 +1362,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkflowDto"];
+                };
+            };
+            /** @description No authenticated user. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No workflow with this id for this user. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WorkflowsController_runs: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Returns the runs older than this one: pass `nextBefore` of the previous page. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunPageDto"];
+                };
+            };
+            /** @description Invalid `limit` or `before`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidWorkflowDto"];
                 };
             };
             /** @description No authenticated user. */

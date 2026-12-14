@@ -9,7 +9,14 @@ import {
 } from '../src/services/servicesState.ts'
 
 function aboutService(name: string, displayName: string) {
-  return { name, display_name: displayName, icon_url: `/static/services/${name}.png`, actions: [], reactions: [] }
+  return {
+    name,
+    display_name: displayName,
+    icon_url: `/static/services/${name}.png`,
+    needs_subscription: true,
+    actions: [],
+    reactions: [],
+  }
 }
 
 const about = [aboutService('github', 'GitHub'), aboutService('discord', 'Discord'), aboutService('timer', 'Timer')]

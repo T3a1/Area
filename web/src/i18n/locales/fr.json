@@ -83,12 +83,31 @@
     "canvas": {
       "title": "Workflow",
       "empty": "Choisissez un déclencheur et au moins une réaction dans la liste.",
-      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l'étape sélectionnée."
+      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner et remplir ses réglages sous le canevas, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l'étape sélectionnée."
     },
     "node": {
       "label": "{{kind}} : {{description}} ({{service}})",
       "remove": "Retirer {{description}}",
       "removeShort": "Retirer"
+    },
+    "name": {
+      "label": "Nom du workflow",
+      "required": "Donnez un nom au workflow."
+    },
+    "params": {
+      "title": "Réglages : {{description}}",
+      "help": "Remplissez les réglages de l'étape sélectionnée. Un champ peut aussi lire une valeur d'une étape précédente.",
+      "empty": "Cette étape n'a aucun réglage.",
+      "required": "(obligatoire)",
+      "choose": "Choisir…",
+      "numberHint": "Un nombre, ou une valeur d'une étape précédente comme {{example}}.",
+      "unsupported": "Ce réglage ne peut pas encore être rempli dans l'éditeur.",
+      "error": {
+        "required": "Remplissez ce champ.",
+        "notNumber": "Saisissez un nombre.",
+        "notInteger": "Saisissez un nombre entier.",
+        "unsupported": "Ce réglage ne peut pas encore être rempli dans l'éditeur."
+      }
     },
     "announce": {
       "added": "Étape ajoutée ({{kind}}) : {{description}}.",
@@ -141,15 +160,15 @@
       "source": "Depuis",
       "target": "Puis lancer",
       "connect": "Relier les étapes",
-      "empty": "Aucun lien pour l’instant.",
+      "empty": "Aucun lien pour l'instant.",
       "label": "{{source}} puis {{target}}",
       "remove": "Retirer le lien {{link}}",
       "error": {
         "same": "Une étape ne peut pas être reliée à elle-même.",
-        "intoTrigger": "Rien ne se lance avant le déclencheur : il ne peut pas être l’étape suivante.",
+        "intoTrigger": "Rien ne se lance avant le déclencheur : il ne peut pas être l'étape suivante.",
         "conditionAfterTrigger": "La condition doit venir juste après le déclencheur.",
-        "sourceTaken": "Cette étape a déjà une étape suivante. Retirez d’abord ce lien.",
-        "targetTaken": "Cette étape se lance déjà après une autre. Retirez d’abord ce lien.",
+        "sourceTaken": "Cette étape a déjà une étape suivante. Retirez d'abord ce lien.",
+        "targetTaken": "Cette étape se lance déjà après une autre. Retirez d'abord ce lien.",
         "cycle": "Ce lien ferait revenir le workflow à une étape précédente."
       }
     }

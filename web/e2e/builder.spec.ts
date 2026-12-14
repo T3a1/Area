@@ -13,13 +13,48 @@ const about = {
     services: [
       {
         name: 'github',
-        actions: [{ name: 'issue_opened', description: 'An issue is opened' }],
+        actions: [
+          {
+            name: 'issue_opened',
+            description: 'An issue is opened',
+            params: {
+              type: 'object',
+              required: ['repo'],
+              properties: { repo: { type: 'string', description: 'owner/name' } },
+            },
+          },
+        ],
         reactions: [{ name: 'comment_issue', description: 'Comment on an issue' }],
       },
       {
         name: 'discord',
         actions: [],
-        reactions: [{ name: 'post_message', description: 'Post a message in a channel' }],
+        reactions: [
+          {
+            name: 'post_message',
+            description: 'Post a message in a channel',
+            params: {
+              type: 'object',
+              required: ['channel_id', 'content'],
+              properties: { channel_id: { type: 'string' }, content: { type: 'string' } },
+            },
+          },
+        ],
+      },
+      {
+        name: 'timer',
+        actions: [
+          {
+            name: 'every',
+            description: 'Every few minutes',
+            params: {
+              type: 'object',
+              required: ['every_minutes'],
+              properties: { every_minutes: { type: 'integer' } },
+            },
+          },
+        ],
+        reactions: [],
       },
     ],
   },
@@ -171,6 +206,71 @@ test.describe('builder', () => {
     await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(0)
   })
 
+  test('names the workflow and fills the step settings with the keyboard alone', async ({ page }) => {
+    await page.goto('/workflows/new')
+
+    // The name is required: leaving it empty says so next to the field.
+    const name = page.getByLabel('Workflow name (required)')
+    await name.focus()
+    await page.keyboard.press('Tab')
+    await expect(name).toHaveAccessibleDescription(en.builder.name.required)
+    await expect(name).toHaveAttribute('aria-invalid', 'true')
+    await name.focus()
+    await page.keyboard.type('Bug triage')
+    await expect(name).not.toHaveAttribute('aria-invalid')
+
+    await page.getByRole('button', { name: 'Add trigger: An issue is opened' }).focus()
+    await page.keyboard.press('Enter')
+    const triggerForm = page.getByRole('region', { name: 'Settings: An issue is opened' })
+    const repo = triggerForm.getByLabel('Repo (required)')
+    await expect(repo).toHaveAttribute('aria-required', 'true')
+    await expect(repo).toHaveAccessibleDescription('owner/name')
+    await repo.focus()
+    await page.keyboard.press('Tab')
+    await expect(repo).toHaveAccessibleDescription(`owner/name ${en.builder.params.error.required}`)
+    await repo.focus()
+    await page.keyboard.type('team/area')
+    await expect(repo).toHaveAccessibleDescription('owner/name')
+
+    // The form follows the selected step.
+    await page.getByRole('button', { name: 'Add reaction: Post a message in a channel' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(triggerForm).toHaveCount(0)
+    const reactionForm = page.getByRole('region', { name: 'Settings: Post a message in a channel' })
+    await reactionForm.getByLabel('Channel id (required)').focus()
+    await page.keyboard.type('42')
+    await reactionForm.getByLabel('Content (required)').focus()
+    await page.keyboard.type('Bug: {{ trigger.title }}')
+
+    // Back on the trigger, its value is still there.
+    const reaction = step(page, 'Reaction: Post a message in a channel (discord)')
+    await reaction.focus()
+    await page.keyboard.press('Escape')
+    const trigger = step(page, 'Trigger: An issue is opened (github)')
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(triggerForm.getByLabel('Repo (required)')).toHaveValue('team/area')
+    await reaction.focus()
+    await page.keyboard.press('Enter')
+    await expect(reactionForm.getByLabel('Content (required)')).toHaveValue('Bug: {{ trigger.title }}')
+  })
+
+  test('accepts a number or a key path in a number setting', async ({ page }) => {
+    await page.goto('/workflows/new')
+    await page.getByRole('button', { name: 'Add trigger: Every few minutes' }).click()
+    const minutes = page.getByRole('region', { name: 'Settings: Every few minutes' }).getByLabel('Every minutes (required)')
+    const hint = en.builder.params.numberHint.replace('{{example}}', '{{ trigger.number }}')
+    await minutes.fill('ten')
+    await minutes.blur()
+    await expect(minutes).toHaveAccessibleDescription(`${hint} ${en.builder.params.error.notNumber}`)
+    await minutes.fill('2.5')
+    await expect(minutes).toHaveAccessibleDescription(`${hint} ${en.builder.params.error.notInteger}`)
+    await minutes.fill('{{ trigger.number }}')
+    await expect(minutes).toHaveAccessibleDescription(hint)
+    await minutes.fill('15')
+    await expect(minutes).toHaveAccessibleDescription(hint)
+  })
+
   test('shows the step names in French', async ({ page }) => {
     await useLanguage(page, 'fr')
     await page.goto('/workflows/new')
@@ -213,6 +313,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       // A link drawn from the form, so axe also checks the edges and the link list.
       await page.getByRole('button', { name: locale.builder.links.connect }).click()
       await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(1)
+      // The selected reaction's settings, with one field in error.
+      const content = page.getByLabel(`Content ${locale.builder.params.required}`)
+      await content.focus()
+      await content.blur()
+      await expect(content).toHaveAttribute('aria-invalid', 'true')
       const results = await new AxeBuilder({ page }).withTags(axeTags).analyze()
       expect(results.violations).toEqual([])
     })
