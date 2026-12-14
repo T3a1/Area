@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import './auth.css'
 
 type AuthPageProps = {
-  page: 'login' | 'register' | 'confirm'
+  page: 'login' | 'register' | 'confirm' | 'google'
   children: ReactNode
 }
 
-// Title, description and document title shared by the register, confirm and login screens.
+// Title, description and document title shared by the register, confirm, login and Google return screens.
 export function AuthPage({ page, children }: AuthPageProps) {
   const { t } = useTranslation()
   const title = t(`pages.${page}.title`)

@@ -33,6 +33,10 @@
       "title": "Confirm your email address",
       "description": "Activate your account to be able to log in."
     },
+    "google": {
+      "title": "Sign in with Google",
+      "description": "We are logging you in with your Google account."
+    },
     "services": {
       "title": "Services",
       "description": "Connect the services your workflows can use, or disconnect them."
@@ -176,6 +180,13 @@
       "logInLink": "Log in",
       "registerLink": "Get a new link by creating your account again"
     },
+    "google": {
+      "or": "or",
+      "start": "Continue with Google",
+      "busy": "Opening Google…",
+      "finishing": "Finishing your Google sign-in…",
+      "backLink": "Back to log in"
+    },
     "errors": {
       "emailRequired": "Enter your email address.",
       "emailInvalid": "Enter an email address like name@example.com.",
@@ -187,7 +198,12 @@
       "tokenMissing": "This link is incomplete. Open the link from the confirmation mail again.",
       "tokenInvalid": "This link is expired or was already used.",
       "network": "Cannot reach the server. Check your connection and try again.",
-      "server": "The server could not handle the request. Try again in a moment."
+      "server": "The server could not handle the request. Try again in a moment.",
+      "googleCancelled": "Google sign-in was cancelled. You can try again or log in with your email address.",
+      "googleAccountExists": "An account already uses this email address. Log in with your password instead.",
+      "googleEmailNotVerified": "Google has not verified the email address of this Google account. Verify it at Google, then try again.",
+      "googleExpired": "This Google sign-in has expired or was started in another tab. Try again.",
+      "googleUnavailable": "This browser cannot start a Google sign-in. Try another browser or log in with your email address."
     }
   },
   "workflows": {

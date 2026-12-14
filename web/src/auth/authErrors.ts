@@ -10,7 +10,17 @@ export type ServerErrorKey =
   | 'network'
   | 'server'
 
-export type AuthRequest = 'register' | 'confirm' | 'login'
+// `googleUnavailable`: the browser cannot compute the PKCE challenge (no Web Crypto, blocked storage).
+export type GoogleErrorKey =
+  | 'googleCancelled'
+  | 'googleAccountExists'
+  | 'googleEmailNotVerified'
+  | 'googleExpired'
+  | 'googleUnavailable'
+  | 'network'
+  | 'server'
+
+export type AuthRequest ='register' | 'confirm' | 'login'
 
 export type FieldErrors = {
   email?: FieldErrorKey
