@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Request } from '@playwright/test'
@@ -75,7 +76,7 @@ test.describe('register', () => {
     await answer(page, '/auth/register', { status: 400 })
     await page.goto('/register')
     await typeCredentials(page, 'ada@example.com', 'correct horse battery')
-    await expect(page.getByRole('alert')).toHaveText(en.auth.errors.invalidRequest)
+    await expect(page.locator('form').getByRole('alert')).toHaveText(en.auth.errors.invalidRequest)
   })
 })
 
@@ -145,7 +146,8 @@ test.describe('login', () => {
         await page.getByLabel(locale.auth.password).fill('correct horse battery')
         await page.getByLabel(locale.auth.password).press('Enter')
       }
-      const alert = page.getByRole('alert')
+      // The Google button below the form has its own alert.
+      const alert = page.locator('form').getByRole('alert')
 
       await submit()
       await expect(alert).toHaveText(locale.auth.errors.wrongCredentials)
@@ -172,5 +174,81 @@ test.describe('login', () => {
     await page.getByRole('link', { name: en.auth.login.registerLink }).focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { level: 1, name: en.pages.register.title })).toBeVisible()
+  })
+})
+
+test.describe('Google sign-in', () => {
+  // Plays the server and Google: GET /auth/google sends the browser straight back with `back(state)`.
+  async function fakeGoogle(page: Page, back: (state: string) => string): Promise<URL[]> {
+    const starts: URL[] = []
+    await page.route(
+      (url) => url.pathname.endsWith('/auth/google') && url.searchParams.has('code_challenge'),
+      (route) => {
+        const url = new URL(route.request().url())
+        starts.push(url)
+        return route.fulfill({ status: 302, headers: { location: `/auth/google?${back(url.searchParams.get('state')!)}` } })
+      },
+    )
+    return starts
+  }
+
+  test('logs in with the keyboard alone', async ({ page }) => {
+    const starts = await fakeGoogle(page, (state) => `state=${state}&code=one-time`)
+    const sessions = await answer(page, '/auth/google/session', { status: 200, json: session })
+    await page.goto('/login')
+    await page.getByRole('button', { name: en.auth.google.start }).focus()
+    await page.keyboard.press('Enter')
+
+    await expect(page).toHaveURL('/workflows')
+    const start = starts[0].searchParams
+    expect(start.get('redirect_uri')).toBe(new URL('/auth/google', page.url()).href)
+    expect(start.get('code_challenge_method')).toBe('S256')
+    const { code, codeVerifier } = sessions[0].postDataJSON()
+    expect(code).toBe('one-time')
+    // The server can only trade the code if the verifier matches the challenge sent at the start.
+    expect(createHash('sha256').update(codeVerifier).digest('base64url')).toBe(start.get('code_challenge'))
+  })
+
+  test('is offered on the register page too', async ({ page }) => {
+    await page.goto('/register')
+    await expect(page.getByRole('button', { name: en.auth.google.start })).toBeVisible()
+    await expectNoAxeViolation(page)
+  })
+
+  for (const [language, locale] of [['en', en], ['fr', fr]] as const) {
+    test(`explains a cancelled sign-in, in ${language}`, async ({ page }) => {
+      await useLanguage(page, language)
+      await fakeGoogle(page, (state) => `state=${state}&error=access_denied`)
+      const sessions = await answer(page, '/auth/google/session', { status: 200, json: session })
+      await page.goto('/login')
+      await page.getByRole('button', { name: locale.auth.google.start }).click()
+
+      const alert = page.getByRole('alert')
+      await expect(alert).toHaveText(locale.auth.errors.googleCancelled)
+      await expect(alert).toBeFocused()
+      await expect(page).toHaveURL('/auth/google')
+      await expect(page.getByRole('link', { name: locale.auth.google.backLink })).toHaveAttribute('href', '/login')
+      expect(sessions).toHaveLength(0)
+      await expectNoAxeViolation(page)
+    })
+  }
+
+  test('refuses a return it did not start', async ({ page }) => {
+    const sessions = await answer(page, '/auth/google/session', { status: 200, json: session })
+    await page.goto('/auth/google?state=forged&code=stolen')
+
+    await expect(page.getByRole('alert')).toHaveText(en.auth.errors.googleExpired)
+    // The code leaves the address bar even when it is refused.
+    await expect(page).toHaveURL('/auth/google')
+    expect(sessions).toHaveLength(0)
+  })
+
+  test('explains a code the server no longer accepts', async ({ page }) => {
+    await fakeGoogle(page, (state) => `state=${state}&code=expired`)
+    await answer(page, '/auth/google/session', { status: 400 })
+    await page.goto('/login')
+    await page.getByRole('button', { name: en.auth.google.start }).click()
+
+    await expect(page.getByRole('alert')).toHaveText(en.auth.errors.googleExpired)
   })
 })

@@ -33,6 +33,10 @@
       "title": "Confirmer votre adresse e-mail",
       "description": "Activez votre compte pour pouvoir vous connecter."
     },
+    "google": {
+      "title": "Connexion avec Google",
+      "description": "Nous vous connectons avec votre compte Google."
+    },
     "services": {
       "title": "Services",
       "description": "Connectez les services que vos workflows peuvent utiliser, ou déconnectez-les."
@@ -176,6 +180,13 @@
       "logInLink": "Se connecter",
       "registerLink": "Recevoir un nouveau lien en recréant votre compte"
     },
+    "google": {
+      "or": "ou",
+      "start": "Continuer avec Google",
+      "busy": "Ouverture de Google…",
+      "finishing": "Finalisation de la connexion avec Google…",
+      "backLink": "Retour à la connexion"
+    },
     "errors": {
       "emailRequired": "Saisissez votre adresse e-mail.",
       "emailInvalid": "Saisissez une adresse e-mail comme nom@exemple.fr.",
@@ -187,7 +198,12 @@
       "tokenMissing": "Ce lien est incomplet. Rouvrez le lien du mail de confirmation.",
       "tokenInvalid": "Ce lien a expiré ou a déjà été utilisé.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
+      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant.",
+      "googleCancelled": "La connexion avec Google a été annulée. Vous pouvez réessayer ou vous connecter avec votre adresse e-mail.",
+      "googleAccountExists": "Un compte utilise déjà cette adresse e-mail. Connectez-vous plutôt avec votre mot de passe.",
+      "googleEmailNotVerified": "Google n'a pas vérifié l'adresse e-mail de ce compte Google. Vérifiez-la chez Google, puis réessayez.",
+      "googleExpired": "Cette connexion avec Google a expiré ou a été lancée dans un autre onglet. Réessayez.",
+      "googleUnavailable": "Ce navigateur ne peut pas lancer une connexion avec Google. Essayez un autre navigateur ou connectez-vous avec votre adresse e-mail."
     }
   },
   "workflows": {

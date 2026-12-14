@@ -2,6 +2,14 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { parseSession } from '../src/api/session.ts'
 import { serverErrorKey, validateCredentials } from '../src/auth/authErrors.ts'
+import {
+  codeChallenge,
+  googleErrorKey,
+  googleStartUrl,
+  parseAttempt,
+  randomValue,
+  readGoogleReturn,
+} from '../src/auth/googleSignIn.ts'
 
 const now = new Date('2026-12-13T12:00:00Z')
 
@@ -61,5 +69,72 @@ describe('parseSession', () => {
     assert.equal(parseSession('"abc"', now), null)
     assert.equal(parseSession(JSON.stringify({ token: '', expiresAt: session.expiresAt }), now), null)
     assert.equal(parseSession(JSON.stringify({ token: 'abc', expiresAt: 'soon' }), now), null)
+  })
+})
+
+describe('Google sign-in', () => {
+  const attempt = { state: 'state-1', codeVerifier: 'verifier-1' }
+
+  it('computes the S256 challenge of the RFC 7636 example', async () => {
+    assert.equal(
+      await codeChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'),
+      'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+    )
+  })
+
+  it('draws 43 URL-safe characters, never twice the same', () => {
+    const value = randomValue()
+    assert.match(value, /^[A-Za-z0-9_-]{43}$/)
+    assert.notEqual(randomValue(), value)
+  })
+
+  it('builds the start address with every parameter the server asks for', () => {
+    const url = new URL(googleStartUrl('http://api.test', 'http://web.test/auth/google', 's', 'c'))
+    assert.equal(url.pathname, '/auth/google')
+    assert.deepEqual(Object.fromEntries(url.searchParams), {
+      redirect_uri: 'http://web.test/auth/google',
+      state: 's',
+      code_challenge: 'c',
+      code_challenge_method: 'S256',
+    })
+  })
+
+  it('maps the documented return errors', () => {
+    assert.equal(googleErrorKey('access_denied'), 'googleCancelled')
+    assert.equal(googleErrorKey('account_exists'), 'googleAccountExists')
+    assert.equal(googleErrorKey('email_not_verified'), 'googleEmailNotVerified')
+    assert.equal(googleErrorKey('server_error'), 'server')
+    assert.equal(googleErrorKey('anything_new'), 'server')
+  })
+
+  it('gives the code and verifier when the state matches', () => {
+    const query = new URLSearchParams({ state: 'state-1', code: 'one-time' })
+    assert.deepEqual(readGoogleReturn(query, attempt), { code: 'one-time', codeVerifier: 'verifier-1' })
+  })
+
+  it('refuses a return that does not belong to this attempt', () => {
+    const code = new URLSearchParams({ state: 'state-1', code: 'one-time' })
+    assert.deepEqual(readGoogleReturn(code, null), { error: 'googleExpired' })
+    assert.deepEqual(readGoogleReturn(new URLSearchParams({ state: 'other', code: 'x' }), attempt), {
+      error: 'googleExpired',
+    })
+    // Even an error is not trusted without the right state.
+    assert.deepEqual(readGoogleReturn(new URLSearchParams({ error: 'access_denied' }), attempt), {
+      error: 'googleExpired',
+    })
+    assert.deepEqual(readGoogleReturn(new URLSearchParams({ state: 'state-1' }), attempt), { error: 'googleExpired' })
+  })
+
+  it('reports the error of a matching return', () => {
+    const query = new URLSearchParams({ state: 'state-1', error: 'access_denied' })
+    assert.deepEqual(readGoogleReturn(query, attempt), { error: 'googleCancelled' })
+  })
+
+  it('reads back only a complete stored attempt', () => {
+    assert.deepEqual(parseAttempt(JSON.stringify(attempt)), attempt)
+    assert.equal(parseAttempt(null), null)
+    assert.equal(parseAttempt('not json'), null)
+    assert.equal(parseAttempt(JSON.stringify({ state: 's' })), null)
+    assert.equal(parseAttempt(JSON.stringify({ state: '', codeVerifier: 'v' })), null)
   })
 })

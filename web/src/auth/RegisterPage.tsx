@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { serverErrorKey } from './authErrors'
 import { AuthPage } from './AuthPage'
 import { CredentialsForm, type Credentials } from './CredentialsForm'
+import { GoogleButton } from './GoogleButton'
 
 export function RegisterPage() {
   const { t } = useTranslation()
@@ -37,7 +38,10 @@ export function RegisterPage() {
           <p>{t('auth.register.sentBody', { email: sentTo })}</p>
         </div>
       ) : (
-        <CredentialsForm mode="register" onSubmit={register} />
+        <>
+          <CredentialsForm mode="register" onSubmit={register} />
+          <GoogleButton />
+        </>
       )}
       <p className="auth__switch">
         {t('auth.register.haveAccount')} <a href="/login">{t('auth.register.logInLink')}</a>

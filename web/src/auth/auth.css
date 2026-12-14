@@ -26,6 +26,31 @@
   align-self: stretch;
 }
 
+/* "or" between the password form and the Google button. */
+.auth-google {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-google__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+}
+
+.auth-google__or::before,
+.auth-google__or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid currentColor;
+}
+
+.auth-google .button {
+  align-self: stretch;
+}
+
 /* Empty until there is an error: kept in the page so readers announce its text. */
 .auth-alert:not(:empty) {
   padding: var(--space-4);
