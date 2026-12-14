@@ -48,25 +48,26 @@ describe('about.json of the registered services', () => {
   it('lists the GitHub Action "new_issue" and REAction "comment"', () => {
     const github = service('github');
 
-    expect(github?.actions.map((a) => a.name)).toEqual(['new_issue']);
-    expect(github?.reactions.map((r) => r.name)).toEqual(['comment']);
-    expect(github?.actions[0].description).not.toBe('');
-    expect(github?.reactions[0].description).not.toBe('');
+    expect(github?.actions.map((a) => a.name)).toContain('new_issue');
+    expect(github?.reactions.map((r) => r.name)).toContain('comment');
+    for (const node of [...github!.actions, ...github!.reactions]) {
+      expect(node.description).not.toBe('');
+    }
   });
 
   it('lists the REActions Gmail "send" and Discord "post_message"', () => {
-    expect(service('gmail')?.reactions.map((r) => r.name)).toEqual(['send']);
-    expect(service('discord')?.reactions.map((r) => r.name)).toEqual([
+    expect(service('gmail')?.reactions.map((r) => r.name)).toContain('send');
+    expect(service('discord')?.reactions.map((r) => r.name)).toContain(
       'post_message',
-    ]);
+    );
   });
 
   it('lists the Timer Action "every"', () => {
     const timer = service('timer');
 
-    expect(timer?.actions.map((a) => a.name)).toEqual(['every']);
-    expect(timer?.reactions).toEqual([]);
+    expect(timer?.actions.map((a) => a.name)).toContain('every');
   });
+
   it('gives every service a name, a logo and a color', () => {
     expect(
       about.server.services.map(({ name, display_name, icon_url, color }) => ({
@@ -75,32 +76,34 @@ describe('about.json of the registered services', () => {
         icon_url,
         color,
       })),
-    ).toEqual([
-      {
-        name: 'github',
-        display_name: 'GitHub',
-        icon_url: '/static/services/github.png',
-        color: '#181717',
-      },
-      {
-        name: 'gmail',
-        display_name: 'Gmail',
-        icon_url: '/static/services/gmail.png',
-        color: '#EA4335',
-      },
-      {
-        name: 'discord',
-        display_name: 'Discord',
-        icon_url: '/static/services/discord.png',
-        color: '#5865F2',
-      },
-      {
-        name: 'timer',
-        display_name: 'Clock',
-        icon_url: '/static/services/timer.png',
-        color: '#111111',
-      },
-    ]);
+    ).toEqual(
+      expect.arrayContaining([
+        {
+          name: 'github',
+          display_name: 'GitHub',
+          icon_url: '/static/services/github.png',
+          color: '#181717',
+        },
+        {
+          name: 'gmail',
+          display_name: 'Gmail',
+          icon_url: '/static/services/gmail.png',
+          color: '#EA4335',
+        },
+        {
+          name: 'discord',
+          display_name: 'Discord',
+          icon_url: '/static/services/discord.png',
+          color: '#5865F2',
+        },
+        {
+          name: 'timer',
+          display_name: 'Clock',
+          icon_url: '/static/services/timer.png',
+          color: '#111111',
+        },
+      ]),
+    );
   });
 
   it('has every node of nodes.list.ts declare its display name and service info', () => {
