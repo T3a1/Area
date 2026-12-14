@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { cardColors, colors, fontSize, fontWeight, radius } from '../theme';
+import { cardColors, colors, fontFamily, fontSize, fontWeight, radius } from '../theme';
 import type { Workflow } from '../workflows/describe';
 import { ServiceLogo } from './ServiceLogo';
 import { Toggle } from './Toggle';
@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  name: { color: colors.text, fontSize: fontSize.l, fontWeight: fontWeight.heavy, lineHeight: 22 },
-  status: { color: colors.textSecondary, fontSize: fontSize.xs },
+  name: { color: colors.text, fontFamily, fontSize: fontSize.l, fontWeight: fontWeight.heavy, lineHeight: 22 },
+  status: { color: colors.textSecondary, fontFamily, fontSize: fontSize.xs },
 });

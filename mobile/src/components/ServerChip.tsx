@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight, minTouchSize } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, minTouchSize } from '../theme';
 
 /** Visible height of the chip (dp); the touch area is extended to `minTouchSize`. */
 const HEIGHT = 36;
@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.8 },
-  label: { color: colors.text, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+  label: { color: colors.text, fontFamily, fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
 });

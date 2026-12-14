@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, fontWeight, minTouchSize, radius, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, minTouchSize, radius, spacing } from '../theme';
 
 type Props = {
   title: string;
@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.8 },
-  title: { color: colors.text, fontSize: fontSize.m, fontWeight: fontWeight.bold },
-  subtitle: { color: colors.textMuted, fontSize: fontSize.s },
+  title: { color: colors.text, fontFamily, fontSize: fontSize.m, fontWeight: fontWeight.bold },
+  subtitle: { color: colors.textMuted, fontFamily, fontSize: fontSize.s },
 });

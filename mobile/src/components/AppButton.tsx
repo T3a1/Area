@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, controlHeight, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, controlHeight, fontFamily, fontSize, fontWeight, radius, spacing } from '../theme';
 
 type Props = {
   title: string;
@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
   inactive: { backgroundColor: colors.disabled },
   inactiveOutline: { borderColor: colors.disabled },
   pressed: { opacity: 0.8 },
-  title: { color: colors.onPrimary, fontSize: fontSize.ml, fontWeight: fontWeight.bold },
+  title: { color: colors.onPrimary, fontFamily, fontSize: fontSize.ml, fontWeight: fontWeight.bold },
   outlineTitle: { color: colors.primary },
 });

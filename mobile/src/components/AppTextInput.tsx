@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, controlHeight, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, controlHeight, fontFamily, fontSize, fontWeight, radius, spacing } from '../theme';
 
 type Props = Omit<TextInputProps, 'style' | 'accessibilityLabel' | 'placeholderTextColor'> & {
   label: string;
@@ -30,7 +30,7 @@ export function AppTextInput({ label, ...inputProps }: Props) {
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  label: { color: colors.text, fontSize: fontSize.s, fontWeight: fontWeight.bold },
+  label: { color: colors.text, fontFamily, fontSize: fontSize.s, fontWeight: fontWeight.bold },
   input: {
     minHeight: controlHeight.field,
     paddingHorizontal: spacing.l,
@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.m,
     color: colors.text,
     backgroundColor: colors.background,
+    fontFamily,
     fontSize: fontSize.m,
   },
 });

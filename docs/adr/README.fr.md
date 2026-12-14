@@ -37,3 +37,4 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0019](0019-mobile-vector-icons.fr.md) | Icônes vectorielles du mobile | Accepté |
 | [0020](0020-mobile-splash-screen.fr.md) | Écran de lancement natif du mobile | Accepté |
 | [0021](0021-mobile-animations.fr.md) | Animations du mobile | Accepté |
+| [0022](0022-mobile-font.fr.md) | Police du mobile : Manrope | Accepté |

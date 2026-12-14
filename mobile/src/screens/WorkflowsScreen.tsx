@@ -15,7 +15,7 @@ import { Screen } from '../components/Screen';
 import { WorkflowCard } from '../components/WorkflowCard';
 import { strings } from '../i18n';
 import { logoUri } from '../services/logo';
-import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, radius, spacing } from '../theme';
 import type { Service, Workflow } from '../workflows/describe';
 import { workflowStatus } from '../workflows/status';
 
@@ -247,6 +247,7 @@ const styles = StyleSheet.create({
   screen: { paddingHorizontal: spacing.l, paddingBottom: 0 },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxxl,
     fontWeight: fontWeight.heavy,
     letterSpacing: -1,
@@ -275,6 +276,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: colors.text,
+    fontFamily,
     fontSize: 26,
     fontWeight: fontWeight.heavy,
     lineHeight: 32,
@@ -283,6 +285,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: colors.textSecondary,
+    fontFamily,
     fontSize: fontSize.m,
     lineHeight: 24,
     paddingHorizontal: spacing.s,

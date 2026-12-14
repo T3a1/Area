@@ -11,7 +11,7 @@ import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
 import { Screen } from '../components/Screen';
 import { TextLink } from '../components/TextLink';
 import { strings } from '../i18n';
-import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight, radius, spacing } from '../theme';
 
 type Props = {
   api: ApiClient;
@@ -134,12 +134,13 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
+    fontFamily,
     fontSize: fontSize.xxl,
     fontWeight: fontWeight.heavy,
     lineHeight: 38,
     letterSpacing: -1,
   },
-  subtitle: { color: colors.textSecondary, fontSize: fontSize.ms, lineHeight: 22 },
+  subtitle: { color: colors.textSecondary, fontFamily, fontSize: fontSize.ms, lineHeight: 22 },
   form: { gap: spacing.m },
   password: { gap: spacing.s },
   spacer: { flex: 1 },
@@ -150,5 +151,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  footerText: { color: colors.textMuted, fontSize: fontSize.ms },
+  footerText: { color: colors.textMuted, fontFamily, fontSize: fontSize.ms },
 });

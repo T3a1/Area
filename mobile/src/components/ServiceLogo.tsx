@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, fontWeight } from '../theme';
+import { colors, fontFamily, fontSize, fontWeight } from '../theme';
 
 /** Test id of the logo image. */
 export const LOGO_TEST_ID = 'service-logo';
@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
   tileLarge: { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.background },
   image: { width: 26, height: 26, resizeMode: 'contain' },
   imageLarge: { width: 38, height: 38 },
-  initials: { color: colors.text, fontSize: fontSize.s, fontWeight: fontWeight.heavy },
-  initialsLarge: { fontSize: 20 },
+  initials: { color: colors.text, fontFamily, fontSize: fontSize.s, fontWeight: fontWeight.heavy },
+  initialsLarge: { fontFamily, fontSize: 20 },
 });
