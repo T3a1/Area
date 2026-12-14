@@ -3,12 +3,12 @@
   "paths": {
     "/health": {
       "get": {
-        "description": "Answers within 1 s even when a dependency does not answer. Never contains error details.",
+        "description": "Answers within 1 s even when a dependency does not answer. Never contains error details. `oidc` is informative: when it is `down` only external sign-in fails, so it never makes the answer `503`.",
         "operationId": "HealthController_check",
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Every check is `up`.",
+            "description": "`database` and `hookScheduler` are `up`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18,7 +18,7 @@
             }
           },
           "503": {
-            "description": "At least one check is `down`.",
+            "description": "`database` or `hookScheduler` is `down`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -917,11 +917,20 @@
               "down"
             ],
             "description": "`down` when the hook scheduler loop is not running."
+          },
+          "oidc": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "`down` when a configured OIDC provider does not serve its discovery document in time. `up` when none is configured. Never makes the answer `503`."
           }
         },
         "required": [
           "database",
-          "hookScheduler"
+          "hookScheduler",
+          "oidc"
         ]
       },
       "HealthDto": {
@@ -933,7 +942,7 @@
               "ok",
               "error"
             ],
-            "description": "`error` as soon as one check is `down`."
+            "description": "`error` as soon as `database` or `hookScheduler` is `down`."
           },
           "checks": {
             "$ref": "#/components/schemas/HealthChecksDto"

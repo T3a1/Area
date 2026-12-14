@@ -14,12 +14,20 @@ export class HealthChecksDto {
     description: '`down` when the hook scheduler loop is not running.',
   })
   hookScheduler: CheckStatus;
+
+  @ApiProperty({
+    enum: ['up', 'down'],
+    description:
+      '`down` when a configured OIDC provider does not serve its discovery document in time. ' +
+      '`up` when none is configured. Never makes the answer `503`.',
+  })
+  oidc: CheckStatus;
 }
 
 export class HealthDto {
   @ApiProperty({
     enum: ['ok', 'error'],
-    description: '`error` as soon as one check is `down`.',
+    description: '`error` as soon as `database` or `hookScheduler` is `down`.',
   })
   status: 'ok' | 'error';
 
