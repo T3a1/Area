@@ -1,220 +1,346 @@
-import { readFileSync } from 'node:fs'
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { about, answer, en, expectNoAxeViolation, fr, signIn, useLanguage, workflow } from './support.ts'
 
-const en = JSON.parse(readFileSync(new URL('../src/i18n/locales/en.json', import.meta.url), 'utf8'))
-const fr = JSON.parse(readFileSync(new URL('../src/i18n/locales/fr.json', import.meta.url), 'utf8'))
+// The settings row of a reaction in step 3.
+const row = (page: Page, id: string) => page.locator(`#step-${id}`)
+const branch = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
+const dialog = (page: Page) => page.getByRole('dialog', { name: en.builder.reactions.dialogTitle })
 
-// The subject's about.json format; the server is not running in these tests.
-const about = {
-  client: { host: '127.0.0.1' },
-  server: {
-    current_time: 1765000000,
-    services: [
-      {
-        name: 'github',
-        actions: [{ name: 'issue_opened', description: 'An issue is opened' }],
-        reactions: [{ name: 'comment_issue', description: 'Comment on an issue' }],
-      },
-      {
-        name: 'discord',
-        actions: [],
-        reactions: [{ name: 'post_message', description: 'Post a message in a channel' }],
-      },
-    ],
-  },
+// A field by its label; a required field's label ends with a "*".
+const field = (scope: Locator | Page, name: string) => scope.getByLabel(new RegExp(`^${name.replace(/[{}.]/g, '\\$&')}( \\*)?$`))
+
+// Step 1, then step 2: the trigger with its repo, and optionally the demo condition.
+async function pickTrigger(page: Page, withCondition = true) {
+  await page.getByRole('button', { name: 'GitHub' }).click()
+  await page.getByRole('button', { name: /^New issue/ }).click()
+  await field(page, 'Repo').fill('area/app')
+  if (withCondition) {
+    await page.getByRole('button', { name: en.builder.condition.add }).click()
+    await field(page, en.builder.condition.left).selectOption('{{ trigger.title }}')
+    await field(page, en.builder.condition.operatorLabel).selectOption('contains')
+    await field(page, en.builder.condition.right).fill('critical')
+  }
+  await page.getByRole('button', { name: en.builder.next }).click()
 }
 
-async function serveAbout(page: Page, status = 200) {
-  await page.route('**/about.json', (route) =>
-    status === 200 ? route.fulfill({ json: about }) : route.fulfill({ status, body: 'down' }),
-  )
+async function addReaction(page: Page, branchName: string, name: string) {
+  await branch(page, branchName).getByRole('button', { name: en.builder.reactions.add }).click()
+  await dialog(page).getByRole('button', { name: new RegExp(`^${name}`) }).click()
 }
 
-async function useLanguage(page: Page, language: string) {
-  await page.addInitScript((code) => localStorage.setItem('area.language', code), language)
+// The demo workflow (#84, #239, #240): a trigger, a condition, two reactions, and one when the condition is false.
+async function buildDemo(page: Page) {
+  await pickTrigger(page)
+  await field(page, en.builder.name).fill('Bug triage')
+  await addReaction(page, 'Then', 'Post a message · Discord')
+  const post = row(page, 'post_message')
+  await field(post, 'Channel id').fill('42')
+  await field(post, 'Content').fill('Bug: ')
+  await post.getByLabel('Insert data into Content').selectOption('trigger.title')
+  await addReaction(page, 'Then', 'Comment · GitHub')
+  const comment = row(page, 'comment')
+  await field(comment, 'Repo').fill('area/app')
+  await comment.getByLabel('Insert data into Issue number').selectOption('trigger.number')
+  await field(comment, 'Body').fill('Posted to Discord as {{ post_message.id }}')
+  await addReaction(page, 'Otherwise', 'Comment · GitHub')
+  const otherwise = row(page, 'comment_2')
+  await field(otherwise, 'Repo').fill('area/app')
+  await field(otherwise, 'Issue number').fill('{{ trigger.number }}')
+  await field(otherwise, 'Body').fill('Not critical')
 }
 
-const canvas = (page: Page) => page.locator('.react-flow')
-// Exact: a link is a group too, and its name contains the names of both its steps.
-const step = (page: Page, name: string) => canvas(page).getByRole('group', { name, exact: true })
+const demoDefinition = {
+  version: 1,
+  trigger: { id: 'trigger', service: 'github', action: 'new_issue', params: { repo: 'area/app' } },
+  condition: { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' },
+  then: [
+    { id: 'post_message', service: 'discord', reaction: 'post_message', params: { channel_id: '42', content: 'Bug: {{ trigger.title }}' } },
+    {
+      id: 'comment',
+      service: 'github',
+      reaction: 'comment',
+      params: { repo: 'area/app', issue_number: '{{ trigger.number }}', body: 'Posted to Discord as {{ post_message.id }}' },
+    },
+  ],
+  else: [{ id: 'comment_2', service: 'github', reaction: 'comment', params: { repo: 'area/app', issue_number: '{{ trigger.number }}', body: 'Not critical' } }],
+}
 
-test.describe('builder', () => {
-  test.beforeEach(({ page }) => serveAbout(page))
+test.beforeEach(({ page }) => signIn(page))
 
-  test('offers the actions and reactions of about.json', async ({ page }) => {
+test.describe('step 1: the trigger', () => {
+  test('offers the services that can start a workflow, then their actions', async ({ page }) => {
     await page.goto('/workflows/new')
-    const catalogue = page.getByRole('complementary', { name: 'Add a step' })
-    await expect(catalogue.getByRole('heading', { level: 3, name: 'github' })).toBeVisible()
-    await expect(catalogue.getByRole('button', { name: 'Add trigger: An issue is opened' })).toBeVisible()
-    await expect(catalogue.getByRole('button', { name: 'Add reaction: Comment on an issue' })).toBeVisible()
-    await expect(catalogue.getByRole('button', { name: 'Add reaction: Post a message in a channel' })).toBeVisible()
-    await expect(page.getByText('Pick a trigger and at least one reaction in the list.')).toBeVisible()
+    await expect(page.getByText('1/3')).toBeVisible()
+    const services = page.getByRole('group', { name: en.builder.trigger.services })
+    // Discord has no action: it cannot start a workflow.
+    await expect(services.getByRole('button')).toHaveText([/GitHub/, /Clock/])
+
+    await services.getByRole('button', { name: 'GitHub' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(services.getByRole('button', { name: 'GitHub' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { level: 2, name: 'Actions of GitHub' })).toBeVisible()
+    await expectNoAxeViolation(page)
+
+    await page.getByRole('button', { name: /^New issue/ }).focus()
+    await page.keyboard.press('Enter')
+    // Each step starts at its title, as a new page would.
+    await expect(page.getByRole('heading', { level: 1, name: en.builder.steps.settings })).toBeFocused()
+    await expect(page.getByText('GitHub · New issue')).toBeVisible()
   })
 
-  test('adds, moves and removes steps with the keyboard alone', async ({ page }) => {
+  test('leaves the flow from the close button', async ({ page }) => {
     await page.goto('/workflows/new')
-    const addTrigger = page.getByRole('button', { name: 'Add trigger: An issue is opened' })
-    await addTrigger.focus()
-    await page.keyboard.press('Enter')
-    await expect(page.getByRole('status').filter({ hasText: 'Trigger added: An issue is opened.' })).toBeAttached()
-
-    // A second trigger is refused, and the button says why.
-    await expect(addTrigger).toHaveAttribute('aria-disabled', 'true')
-    await expect(addTrigger).toHaveAccessibleDescription(en.builder.catalogue.triggerTaken)
-    await page.keyboard.press('Enter')
-    await expect(canvas(page).getByRole('group')).toHaveCount(1)
-
-    await page.getByRole('button', { name: 'Add reaction: Post a message in a channel' }).focus()
-    await page.keyboard.press('Enter')
-    const trigger = step(page, 'Trigger: An issue is opened (github)')
-    const reaction = step(page, 'Reaction: Post a message in a channel (discord)')
-    await expect(trigger).toBeVisible()
-    await expect(reaction).toBeVisible()
-
-    // A new step is selected: Shift+arrow moves it by a bigger step.
-    await reaction.focus()
-    await expect(reaction).toHaveClass(/selected/)
-    const before = await reaction.boundingBox()
-    await page.keyboard.press('Shift+ArrowRight')
-    await expect.poll(async () => (await reaction.boundingBox())?.x).toBeGreaterThan(before!.x)
-    await expect(page.getByText(/Step moved right\. New position: x \d+, y \d+\./)).toBeAttached()
-
-    // Delete removes the selected step and focus lands on the canvas heading, not on <body>.
-    await page.keyboard.press('Delete')
-    await expect(reaction).toHaveCount(0)
-    await expect(page.getByRole('heading', { level: 2, name: 'Workflow' })).toBeFocused()
-    await expect(page.getByRole('status').filter({ hasText: 'Removed: Post a message in a channel.' })).toBeAttached()
-
-    // Each step also has its own Remove button.
-    await trigger.getByRole('button', { name: 'Remove An issue is opened' }).focus()
-    await page.keyboard.press('Enter')
-    await expect(canvas(page).getByRole('group')).toHaveCount(0)
-    await expect(addTrigger).not.toHaveAttribute('aria-disabled')
+    await page.getByRole('button', { name: en.builder.leave }).click()
+    await expect(page).toHaveURL('/workflows')
   })
 
-  test('unselects a step with Escape and selects it again with Enter', async ({ page }) => {
+  test('explains a failed catalogue load and retries', async ({ page }) => {
+    let fail = true
+    await answer(page, '/about.json', () => (fail ? { status: 500 } : { status: 200, json: about }))
     await page.goto('/workflows/new')
-    await page.getByRole('button', { name: 'Add reaction: Comment on an issue' }).click()
-    const reaction = step(page, 'Reaction: Comment on an issue (github)')
-    await expect(reaction).toHaveClass(/selected/)
-    await reaction.focus()
+    await expect(page.getByRole('alert')).toContainText(en.builder.loadError)
+    fail = false
+    await page.getByRole('button', { name: en.common.retry }).click()
+    await expect(page.getByRole('heading', { level: 1, name: en.builder.steps.trigger })).toBeVisible()
+  })
+})
+
+test.describe('step 2: settings and condition (#239)', () => {
+  test('generates the trigger form from about.json and refuses it empty', async ({ page }) => {
+    await page.goto('/workflows/new')
+    await page.getByRole('button', { name: 'GitHub' }).click()
+    await page.getByRole('button', { name: /^New issue/ }).click()
+
+    const repo = field(page, 'Repo')
+    await expect(repo).toHaveAttribute('aria-required', 'true')
+    await page.getByRole('button', { name: en.builder.next }).click()
+    await expect(repo).toBeFocused()
+    await expect(repo).toHaveAttribute('aria-invalid', 'true')
+    await expect(repo).toHaveAccessibleDescription(/Fill in this field/)
+    await expect(page.getByText('2/3')).toBeVisible()
+    await expectNoAxeViolation(page)
+
+    // Fixing the field clears its error at once.
+    await repo.fill('area/app')
+    await expect(repo).not.toHaveAttribute('aria-invalid')
+  })
+
+  test('the condition reads the trigger output, and needs its value', async ({ page }) => {
+    await page.goto('/workflows/new')
+    await page.getByRole('button', { name: 'GitHub' }).click()
+    await page.getByRole('button', { name: /^New issue/ }).click()
+    await field(page, 'Repo').fill('area/app')
+    await page.getByRole('button', { name: en.builder.condition.add }).click()
+
+    const left = field(page, en.builder.condition.left)
+    await expect(left.locator('option')).toHaveText([en.builder.params.choose, 'Issue number', 'Issue title', 'Issue page'])
+    await page.getByRole('button', { name: en.builder.next }).click()
+    await expect(left).toBeFocused()
+    await expect(left).toHaveAccessibleDescription(en.builder.problems.conditionUnset)
+
+    // "exists" has nothing to compare with.
+    await left.selectOption('{{ trigger.title }}')
+    await field(page, en.builder.condition.operatorLabel).selectOption('exists')
+    await expect(field(page, en.builder.condition.right)).toHaveCount(0)
+    await expectNoAxeViolation(page)
+
+    await page.getByRole('button', { name: en.builder.condition.remove }).click()
+    await expect(left).toHaveCount(0)
+  })
+
+  test('changes the trigger, going back to step 1', async ({ page }) => {
+    await page.goto('/workflows/new')
+    await page.getByRole('button', { name: 'GitHub' }).click()
+    await page.getByRole('button', { name: /^New issue/ }).click()
+    await page.getByRole('button', { name: en.builder.trigger.change }).click()
+    await expect(page.getByRole('heading', { level: 1, name: en.builder.steps.trigger })).toBeFocused()
+    await page.getByRole('button', { name: 'Clock' }).click()
+    await page.getByRole('button', { name: /^Every N minutes/ }).click()
+    await expect(page.getByText('Clock · Every N minutes')).toBeVisible()
+  })
+})
+
+test.describe('step 3: reactions and saving (#84)', () => {
+  test('picks reactions in a dialog, by search, and marks the services to connect', async ({ page }) => {
+    await answer(page, '/subscriptions', { status: 200, json: [{ service: 'github', createdAt: '2026-12-10T08:00:00.000Z' }] })
+    await page.goto('/workflows/new')
+    await pickTrigger(page, false)
+    await expect(page.getByRole('heading', { level: 1, name: en.builder.steps.reactions })).toBeFocused()
+    // Without a condition there is no "otherwise".
+    await expect(branch(page, 'Otherwise')).toHaveCount(0)
+
+    await branch(page, 'Then').getByRole('button', { name: en.builder.reactions.add }).click()
+    await expect(dialog(page)).toBeVisible()
+    await expect(dialog(page).getByRole('button', { name: /^Post a message · Discord/ })).toContainText(en.services.badge.toConnect)
+    await expectNoAxeViolation(page)
+    await dialog(page).getByLabel(en.builder.reactions.search).fill('comment')
+    await expect(dialog(page).getByRole('listitem')).toHaveCount(1)
     await page.keyboard.press('Escape')
-    await expect(reaction).not.toHaveClass(/selected/)
-    // React Flow blurs a node when Escape unselects it: the user Tabs back to it first.
-    await expect(reaction).not.toBeFocused()
-    await reaction.focus()
-    await page.keyboard.press('Enter')
-    await expect(reaction).toHaveClass(/selected/)
+    await expect(dialog(page)).toHaveCount(0)
+    await expect(branch(page, 'Then').getByRole('button', { name: en.builder.reactions.add })).toBeFocused()
+
+    await addReaction(page, 'Then', 'Post a message · Discord')
+    // The new reaction opens on its settings, ready to fill in.
+    const toggle = row(page, 'post_message').getByRole('button', { expanded: true })
+    await expect(toggle).toBeFocused()
+    await expect(field(row(page, 'post_message'), 'Channel id')).toBeVisible()
+    await toggle.click()
+    await expect(field(row(page, 'post_message'), 'Channel id')).toBeHidden()
+
+    await row(page, 'post_message').getByRole('button', { name: 'Remove Post a message · Discord' }).click()
+    await expect(row(page, 'post_message')).toHaveCount(0)
   })
 
-  test('sets a condition and links the steps with the keyboard alone', async ({ page }) => {
+  test('lists everything to fix before saving', async ({ page }) => {
+    const creates = await answer(page, '/workflows', { status: 201, json: {} }, 'POST')
     await page.goto('/workflows/new')
-    const add = async (name: string) => {
-      await page.getByRole('button', { name }).focus()
-      await page.keyboard.press('Enter')
-    }
-    await add('Add trigger: An issue is opened')
-    await add('Add a condition')
-    await expect(page.getByRole('status').filter({ hasText: en.builder.announce.conditionAdded })).toBeAttached()
-    await expect(page.getByRole('button', { name: 'Add a condition' })).toHaveAttribute('aria-disabled', 'true')
-    await add('Add reaction: Post a message in a channel')
+    await pickTrigger(page, false)
+    await page.getByRole('button', { name: en.builder.save.create }).click()
 
-    // The condition's parameters, typed into plain fields.
-    const form = page.getByRole('region', { name: 'Condition' })
-    await form.getByLabel('Value to test').focus()
-    await page.keyboard.type('{{ trigger.title }}')
-    await form.getByLabel('Comparison').selectOption('contains')
-    await form.getByLabel('Compared with').fill('critical')
-    const conditionStep = step(page, 'Condition: {{ trigger.title }} contains critical')
-    await expect(conditionStep).toBeVisible()
-    await form.getByLabel('Comparison').selectOption('exists')
-    await expect(form.getByLabel('Compared with')).toHaveCount(0)
-    await expect(step(page, 'Condition: {{ trigger.title }} exists')).toBeVisible()
+    const summary = page.getByRole('alert').filter({ hasText: en.builder.save.failed })
+    await expect(summary).toBeFocused()
+    await expect(summary).toContainText(en.builder.problems.noName)
+    await expect(summary).toContainText(en.builder.problems.noReaction)
+    await expect(field(page, en.builder.name)).toHaveAccessibleDescription(en.builder.problems.noName)
 
-    // Trigger, then condition, then reaction.
-    const links = page.getByRole('region', { name: 'Links' })
-    const trigger = 'Trigger: An issue is opened (github)'
-    const conditionName = 'Condition: {{ trigger.title }} exists'
-    const reaction = 'Reaction: Post a message in a channel (discord)'
-    await links.getByLabel('From').selectOption({ label: trigger })
-    await links.getByLabel('Then run').selectOption({ label: conditionName })
-    await links.getByRole('button', { name: 'Link the steps' }).focus()
-    await page.keyboard.press('Enter')
-    await links.getByLabel('From').selectOption({ label: conditionName })
-    await links.getByLabel('Then run').selectOption({ label: reaction })
-    await page.keyboard.press('Enter')
-    await expect(links.getByRole('listitem')).toHaveText([
-      `${trigger} then ${conditionName}Remove`,
-      `${conditionName} then ${reaction}Remove`,
-    ])
-    await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(2)
-    await expect(step(page, `${trigger} then ${conditionName}`)).toBeAttached()
-
-    // A refused link says why, next to the field and out loud.
-    await links.getByLabel('From').selectOption({ label: reaction })
-    await links.getByLabel('Then run').selectOption({ label: trigger })
-    await links.getByRole('button', { name: 'Link the steps' }).click()
-    await expect(links.getByLabel('Then run')).toHaveAccessibleDescription(en.builder.links.error.intoTrigger)
-    await expect(page.getByRole('status').filter({ hasText: en.builder.links.error.intoTrigger })).toBeAttached()
-    await expect(links.getByRole('listitem')).toHaveCount(2)
-
-    // Each link has its own Remove button; focus stays in the Links section.
-    await links.getByRole('button', { name: `Remove the link ${conditionName} then ${reaction}` }).focus()
-    await page.keyboard.press('Enter')
-    await expect(links.getByRole('listitem')).toHaveCount(1)
-    await expect(links.getByRole('heading', { name: 'Links' })).toBeFocused()
-
-    // Removing a step removes its links.
-    await step(page, conditionName).getByRole('button', { name: 'Remove {{ trigger.title }} exists' }).click()
-    await expect(links.getByRole('listitem')).toHaveCount(0)
-    await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(0)
+    await addReaction(page, 'Then', 'Post a message · Discord')
+    await page.getByRole('button', { name: en.builder.save.create }).click()
+    await expect(summary).toContainText('Post a message · Discord: some settings are missing or wrong.')
+    await expect(row(page, 'post_message')).toContainText(en.builder.reactions.errors.replace('{{count}}', '2'))
+    expect(creates).toHaveLength(0)
+    await expectNoAxeViolation(page)
   })
 
-  test('shows the step names in French', async ({ page }) => {
-    await useLanguage(page, 'fr')
+  test('the picker lists the trigger output, then the reactions before in the same branch', async ({ page }) => {
     await page.goto('/workflows/new')
-    await page.getByRole('button', { name: 'Ajouter le déclencheur : An issue is opened' }).click()
-    await expect(step(page, 'Déclencheur : An issue is opened (github)')).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: fr.builder.canvas.title })).toBeVisible()
+    await pickTrigger(page)
+    await addReaction(page, 'Then', 'Post a message · Discord')
+    await addReaction(page, 'Then', 'Comment · GitHub')
+    await addReaction(page, 'Otherwise', 'Comment · GitHub')
+
+    const postPicker = row(page, 'post_message').getByLabel('Insert data into Content')
+    await expect(postPicker.locator('optgroup')).toHaveCount(1)
+    await expect(postPicker.locator('option[value="trigger.title"]')).toHaveText('Issue title (trigger.title)')
+    // The comment runs after the message: it can read the message id too.
+    await expect(row(page, 'comment').getByLabel('Insert data into Body').locator('optgroup')).toHaveCount(2)
+    // "Otherwise" never sees the "then" reactions: they did not run.
+    await expect(row(page, 'comment_2').getByLabel('Insert data into Body').locator('optgroup')).toHaveCount(1)
+
+    // The placeholder goes where the cursor is, and focus comes back to the field.
+    const content = field(row(page, 'post_message'), 'Content')
+    await content.fill('New bug: !')
+    await content.press('End')
+    await content.press('ArrowLeft')
+    await postPicker.selectOption('trigger.title')
+    await expect(content).toHaveValue('New bug: {{ trigger.title }}!')
+    await expect(content).toBeFocused()
+  })
+
+  test('saves the demo workflow, opens it, and edits it again', async ({ page }) => {
+    let saved: Record<string, unknown> | null = null
+    const creates = await answer(
+      page,
+      '/workflows',
+      (request) => {
+        saved = workflow('w9', request.postDataJSON().name, false, null, request.postDataJSON().definition)
+        return { status: 201, json: saved }
+      },
+      'POST',
+    )
+    await answer(page, '/workflows/w9', () => ({ status: 200, json: saved }), 'GET')
+    await answer(page, '/workflows/w9/runs', { status: 200, json: { runs: [], nextBefore: null } })
+    await page.goto('/workflows/new')
+    await buildDemo(page)
+    await page.getByRole('switch', { name: en.builder.enableAfterSave }).click()
+    await page.getByRole('button', { name: en.builder.save.create }).click()
+
+    await expect(page).toHaveURL('/workflows/w9')
+    expect(creates).toHaveLength(1)
+    expect(creates[0].postDataJSON()).toEqual({ name: 'Bug triage', enabled: false, definition: demoDefinition })
+    expect(creates[0].headers().authorization).toBe('Bearer session-token')
+    await expect(page.getByRole('status').filter({ hasText: 'Bug triage is saved.' })).toBeAttached()
+    await expect(page.getByRole('region', { name: en.workflows.detail.otherwise })).toContainText('Comment · GitHub')
+
+    await page.getByRole('link', { name: en.workflows.edit }).click()
+    await expect(page).toHaveURL('/workflows/w9/edit')
+    await expect(page.getByRole('heading', { level: 1, name: en.pages.workflowEdit.title })).toBeVisible()
+    await expect(page.getByText('3/3')).toBeVisible()
+    await expect(field(page, en.builder.name)).toHaveValue('Bug triage')
+    await expect(row(page, 'comment')).toContainText('area/app')
+    await page.getByRole('button', { name: en.builder.back }).click()
+    await expect(field(page, en.builder.condition.right)).toHaveValue('critical')
+  })
+
+  test('saves changes to an existing workflow with PATCH', async ({ page }) => {
+    const existing = workflow('w9', 'Bug triage', true, null, demoDefinition)
+    await answer(page, '/workflows/w9', { status: 200, json: existing }, 'GET')
+    await answer(page, '/workflows/w9/runs', { status: 200, json: { runs: [], nextBefore: null } })
+    const updates = await answer(page, '/workflows/w9', { status: 200, json: { ...existing, name: 'Critical bugs' } }, 'PATCH')
+    await page.goto('/workflows/w9/edit')
+    await field(page, en.builder.name).fill('Critical bugs')
+    // Editing never turns the workflow on or off.
+    await expect(page.getByRole('switch', { name: en.builder.enableAfterSave })).toHaveCount(0)
+    await page.getByRole('button', { name: en.builder.save.update }).click()
+
+    await expect(page).toHaveURL('/workflows/w9')
+    expect(updates[0].postDataJSON()).toEqual({ name: 'Critical bugs', definition: demoDefinition })
+  })
+
+  test('shows the server validation errors next to the faulty reaction and field', async ({ page }) => {
+    await answer(
+      page,
+      '/workflows',
+      {
+        status: 400,
+        json: {
+          statusCode: 400,
+          message: 'Invalid workflow',
+          errors: [
+            { path: 'definition.then.1.params.issue_number', message: 'trigger.number is not available here' },
+            { path: 'definition.then.0', message: 'Discord is not connected' },
+            { path: 'definition.trigger.params.repo', message: 'unknown repository' },
+          ],
+        },
+      },
+      'POST',
+    )
+    await page.goto('/workflows/new')
+    await buildDemo(page)
+    await page.getByRole('button', { name: en.builder.save.create }).click()
+
+    const summary = page.getByRole('alert').filter({ hasText: en.builder.save.failed })
+    await expect(summary).toBeFocused()
+    await expect(field(row(page, 'comment'), 'Issue number')).toHaveAttribute('aria-invalid', 'true')
+    await expect(row(page, 'comment')).toContainText('trigger.number is not available here')
+    await expect(row(page, 'post_message')).toContainText('Discord is not connected')
+    await expect(page).toHaveURL('/workflows/new')
+    await expectNoAxeViolation(page)
+
+    // The trigger error is on step 2: the summary leads there.
+    await summary.getByRole('button', { name: en.builder.save.toSettings }).click()
+    await expect(page.getByText('unknown repository')).toBeVisible()
   })
 })
 
-test('explains a failed catalogue load and retries', async ({ page }) => {
-  let fail = true
-  await page.route('**/about.json', (route) =>
-    fail ? route.fulfill({ status: 503, body: 'down' }) : route.fulfill({ json: about }),
-  )
-  await page.goto('/workflows/new')
-  await expect(page.getByRole('alert')).toContainText(en.builder.catalogue.error)
-  fail = false
-  await page.getByRole('button', { name: en.builder.catalogue.retry }).click()
-  await expect(page.getByRole('button', { name: 'Add trigger: An issue is opened' })).toBeVisible()
-})
-
-// Same WCAG tags as smoke.spec.ts, on the states smoke.spec.ts cannot reach: a loaded catalogue, selected steps,
-// the condition form and a link.
-const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
+// The states smoke.spec.ts cannot reach: each step with its content.
 for (const colorScheme of ['light', 'dark'] as const) {
   for (const [language, locale] of [['en', en], ['fr', fr]] as const) {
-    test(`the builder with steps in ${language}, ${colorScheme}, has no axe violation`, async ({ page }) => {
+    test(`the flow in ${language}, ${colorScheme}, has no axe violation`, async ({ page }) => {
       await page.emulateMedia({ colorScheme })
       await useLanguage(page, language)
-      await serveAbout(page)
       await page.goto('/workflows/new')
-      const services = locale.builder.catalogue
-      await page.getByRole('button', { name: `${services.addTrigger} An issue is opened` }).click()
-      await page.getByRole('button', { name: services.addCondition }).click()
-      await page
-        .getByRole('button', { name: `${services.addReaction} Post a message in a channel` })
-        .click()
-      await expect(canvas(page).getByRole('group')).toHaveCount(3)
-      // A link drawn from the form, so axe also checks the edges and the link list.
-      await page.getByRole('button', { name: locale.builder.links.connect }).click()
-      await expect(canvas(page).locator('.react-flow__edge')).toHaveCount(1)
-      const results = await new AxeBuilder({ page }).withTags(axeTags).analyze()
-      expect(results.violations).toEqual([])
+      await page.getByRole('button', { name: 'GitHub' }).click()
+      await expectNoAxeViolation(page)
+      await page.getByRole('button', { name: /^New issue/ }).click()
+      await page.getByRole('button', { name: locale.builder.condition.add }).click()
+      await expectNoAxeViolation(page)
+      await page.getByLabel(new RegExp(`^Repo`)).fill('area/app')
+      await page.getByLabel(new RegExp(`^${locale.builder.condition.left}`)).selectOption('{{ trigger.title }}')
+      await page.getByRole('button', { name: locale.builder.next }).click()
+      await page.getByRole('region', { name: locale.builder.reactions.then, exact: true }).getByRole('button', { name: locale.builder.reactions.add }).click()
+      await page.getByRole('dialog').getByRole('button', { name: /^Post a message/ }).click()
+      await expect(page.getByRole('heading', { level: 1, name: locale.builder.steps.reactions })).toBeVisible()
+      await expectNoAxeViolation(page)
     })
   }
 }

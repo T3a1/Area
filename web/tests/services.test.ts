@@ -1,57 +1,70 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import {
-  iconSrc,
-  mergeServices,
-  oauthReturnFromSearch,
-  serviceErrorKey,
-  setConnected,
-} from '../src/services/servicesState.ts'
+import type { components } from '../src/api/schema.d.ts'
+import { mergeServices, oauthReturnFromSearch, serviceStatus, setConnected } from '../src/features/services/servicesState.ts'
+import type { CatalogueService } from '../src/lib/catalogue.ts'
 
-function aboutService(name: string, displayName: string) {
-  return { name, display_name: displayName, icon_url: `/static/services/${name}.png`, actions: [], reactions: [] }
+function service(name: string, displayName: string, needsSubscription = true): CatalogueService {
+  return { name, displayName, needsSubscription, actions: [], reactions: [] }
 }
 
-const about = [aboutService('github', 'GitHub'), aboutService('discord', 'Discord'), aboutService('timer', 'Timer')]
+const catalogue = [service('github', 'GitHub'), service('discord', 'Discord'), service('timer', 'Timer', false)]
+const since = '2026-12-10T08:00:00.000Z'
+
+function workflow(needsReconnect: string | null): components['schemas']['WorkflowDto'] {
+  return {
+    id: 'w1',
+    name: 'Bug triage',
+    enabled: true,
+    definition: { version: 1, trigger: { id: 'trigger', service: 'github', action: 'issue_opened', params: {} }, condition: null, then: [] },
+    createdAt: since,
+    updatedAt: since,
+    lastRun: { status: 'failed', startedAt: since, finishedAt: since, needsReconnect },
+  }
+}
 
 describe('mergeServices', () => {
   it('marks the subscribed services as connected, in the about.json order', () => {
-    const rows = mergeServices(about, [{ service: 'discord', createdAt: '2026-12-10T08:00:00.000Z' }])
+    const rows = mergeServices(catalogue, [{ service: 'discord', createdAt: since }])
     assert.deepEqual(
       rows.map((row) => [row.name, row.displayName, row.connectedAt]),
       [
         ['github', 'GitHub', null],
-        ['discord', 'Discord', '2026-12-10T08:00:00.000Z'],
+        ['discord', 'Discord', since],
         ['timer', 'Timer', null],
       ],
     )
-    assert.equal(rows[0].iconUrl, '/static/services/github.png')
   })
 
   it('drops subscriptions to a service the server no longer lists', () => {
-    const rows = mergeServices(about, [{ service: 'gone', createdAt: '2026-12-10T08:00:00.000Z' }])
+    const rows = mergeServices(catalogue, [{ service: 'gone', createdAt: since }])
     assert.equal(rows.length, 3)
     assert.ok(rows.every((row) => row.connectedAt === null))
   })
 })
 
-describe('setConnected', () => {
-  it('changes only the named service', () => {
-    const rows = mergeServices(about, [{ service: 'github', createdAt: '2026-12-10T08:00:00.000Z' }])
-    const next = setConnected(rows, 'github', null)
-    assert.equal(next[0].connectedAt, null)
-    assert.equal(next[1], rows[1])
+describe('serviceStatus', () => {
+  it('gives the badge of each service', () => {
+    const rows = mergeServices(catalogue, [{ service: 'discord', createdAt: since }])
+    assert.deepEqual(rows.map(serviceStatus), ['toConnect', 'connected', 'ready'])
+  })
+
+  it('says a connection expired when a workflow failed for it', () => {
+    const subscriptions = [{ service: 'discord', createdAt: since }]
+    assert.equal(serviceStatus(mergeServices(catalogue, subscriptions, [workflow('discord')])[1]), 'expired')
+    assert.equal(serviceStatus(mergeServices(catalogue, subscriptions, [workflow(null)])[1]), 'connected')
+    // Not connected at all: "to connect", not "expired".
+    assert.equal(serviceStatus(mergeServices(catalogue, [], [workflow('discord')])[1]), 'toConnect')
   })
 })
 
-describe('iconSrc', () => {
-  it('serves server paths through the API base address', () => {
-    assert.equal(iconSrc('/api', '/static/services/github.png'), '/api/static/services/github.png')
-    assert.equal(iconSrc('http://localhost:8080', '/static/x.png'), 'http://localhost:8080/static/x.png')
-  })
-
-  it('keeps absolute addresses as they are', () => {
-    assert.equal(iconSrc('/api', 'https://cdn.example.com/x.png'), 'https://cdn.example.com/x.png')
+describe('setConnected', () => {
+  it('changes only the named service, and forgets the expiry on disconnect', () => {
+    const rows = mergeServices(catalogue, [{ service: 'github', createdAt: since }], [workflow('github')])
+    const next = setConnected(rows, 'github', null)
+    assert.equal(next[0].connectedAt, null)
+    assert.equal(next[0].expired, false)
+    assert.equal(next[1], rows[1])
   })
 })
 
@@ -66,22 +79,5 @@ describe('oauthReturnFromSearch', () => {
     assert.equal(oauthReturnFromSearch('?service=github'), null)
     assert.equal(oauthReturnFromSearch('?service=github&status=maybe'), null)
     assert.equal(oauthReturnFromSearch('?service=%20&status=connected'), null)
-  })
-})
-
-describe('serviceErrorKey', () => {
-  it('maps the documented answers', () => {
-    assert.equal(serviceErrorKey(400), 'refused')
-    assert.equal(serviceErrorKey(401), 'signedOut')
-    assert.equal(serviceErrorKey(404), 'unknownService')
-    assert.equal(serviceErrorKey(503), 'notConfigured')
-  })
-
-  it('reports a missing answer as a network problem', () => {
-    assert.equal(serviceErrorKey(null), 'network')
-  })
-
-  it('falls back to a server error for anything else', () => {
-    assert.equal(serviceErrorKey(500), 'server')
   })
 })

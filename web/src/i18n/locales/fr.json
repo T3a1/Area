@@ -5,22 +5,37 @@
     "homeLink": "Accueil AREA",
     "mainNav": "Principale",
     "logIn": "Se connecter",
-    "language": "Langue"
+    "language": "Langue",
+    "logOut": "Se déconnecter",
+    "account": "Paramètres, connecté en tant que {{email}}"
   },
   "nav": {
-    "home": "Accueil",
-    "services": "Services",
     "workflows": "Workflows",
-    "runs": "Exécutions"
+    "services": "Services",
+    "runs": "Historique",
+    "settings": "Paramètres"
   },
-  "placeholder": {
-    "builtIn": "Construit dans {{issue}}."
+  "common": {
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "close": "Fermer"
+  },
+  "errors": {
+    "signedOut": "Votre session a expiré. Reconnectez-vous.",
+    "notFound": "Cet élément n'existe pas, ou il ne vous appartient pas.",
+    "refused": "Le serveur a refusé la demande.",
+    "notConfigured": "Ce n'est pas encore configuré sur ce serveur. Demandez à l'administrateur.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant.",
+    "unreachable": "Le serveur {{host}} ne répond pas. Vérifiez votre connexion, puis réessayez."
+  },
+  "status": {
+    "running": "En cours",
+    "succeeded": "Réussi",
+    "failed": "Échec",
+    "skipped": "Ignoré"
   },
   "pages": {
-    "home": {
-      "title": "Accueil",
-      "description": "Quand quelque chose se passe dans un service, AREA lance des réactions dans d'autres."
-    },
     "login": {
       "title": "Se connecter",
       "description": "Connectez-vous avec votre adresse e-mail et votre mot de passe."
@@ -46,112 +61,30 @@
       "description": "Vos workflows, et si chacun est activé."
     },
     "workflowBuilder": {
-      "title": "Nouveau workflow",
-      "description": "Choisissez un déclencheur, ajoutez une condition si besoin, puis choisissez les réactions."
+      "title": "Nouveau workflow"
     },
     "runs": {
-      "title": "Exécutions",
-      "description": "Chaque exécution d'un workflow, et ce qui s'est passé."
+      "title": "Historique",
+      "description": "Chaque lancement d’un workflow, et ce qui s’est passé."
     },
     "notFound": {
       "title": "Page introuvable",
-      "description": "Vérifiez l'adresse, ou revenez à la page d'accueil."
-    }
-  },
-  "builder": {
-    "kind": {
-      "trigger": "Déclencheur",
-      "reaction": "Réaction",
-      "condition": "Condition"
+      "description": "Vérifiez l'adresse, ou revenez à la page d'accueil.",
+      "homeLink": "Retour aux workflows"
     },
-    "catalogue": {
-      "title": "Ajouter une étape",
-      "loading": "Chargement des services…",
-      "error": "La liste des services n'a pas pu être chargée.",
-      "retry": "Réessayer",
-      "empty": "Le serveur ne propose encore aucun service.",
-      "triggers": "Déclencheurs",
-      "reactions": "Réactions",
-      "addTrigger": "Ajouter le déclencheur :",
-      "addReaction": "Ajouter la réaction :",
-      "triggerTaken": "Ce workflow a déjà un déclencheur. Retirez-le pour en choisir un autre.",
-      "logic": "Logique",
-      "addCondition": "Ajouter une condition",
-      "conditionHint": "Lancer les réactions seulement si un test réussit",
-      "conditionTaken": "Ce workflow a déjà une condition. Retirez-la pour en créer une autre."
+    "forgotPassword": {
+      "title": "Mot de passe oublié ?",
+      "description": "Saisissez l'adresse e-mail de votre compte."
     },
-    "canvas": {
-      "title": "Workflow",
-      "empty": "Choisissez un déclencheur et au moins une réaction dans la liste.",
-      "help": "Atteignez une étape avec Tab, appuyez sur Entrée pour la sélectionner, puis déplacez-la avec les flèches (Maj pour aller plus vite). Suppr retire l'étape sélectionnée."
+    "workflowEdit": {
+      "title": "Modifier le workflow"
     },
-    "node": {
-      "label": "{{kind}} : {{description}} ({{service}})",
-      "remove": "Retirer {{description}}",
-      "removeShort": "Retirer"
+    "workflowDetail": {
+      "title": "Workflow"
     },
-    "announce": {
-      "added": "Étape ajoutée ({{kind}}) : {{description}}.",
-      "removed": "Étape retirée : {{description}}.",
-      "conditionAdded": "Condition ajoutée. Réglez-la dans la section Condition sous le canevas.",
-      "linked": "Lien créé : {{source}} puis {{target}}.",
-      "unlinked": "Lien retiré : {{source}} puis {{target}}."
-    },
-    "flow": {
-      "nodeDescription": "Appuyez sur Entrée ou Espace pour sélectionner cette étape, puis utilisez les flèches pour la déplacer. Suppr la retire, Échap annule.",
-      "edgeDescription": "Appuyez sur Entrée ou Espace pour sélectionner ce lien, puis Suppr pour le retirer ou Échap pour annuler.",
-      "moved": "Étape déplacée vers {{direction}}. Nouvelle position : x {{x}}, y {{y}}.",
-      "direction": {
-        "up": "le haut",
-        "down": "le bas",
-        "left": "la gauche",
-        "right": "la droite"
-      },
-      "controls": "Contrôles du canevas",
-      "zoomIn": "Zoom avant",
-      "zoomOut": "Zoom arrière",
-      "fitView": "Ajuster le workflow à la vue",
-      "interactive": "Verrouiller ou déverrouiller le canevas",
-      "minimap": "Vue d'ensemble du workflow",
-      "handle": "Point de connexion"
-    },
-    "condition": {
-      "title": "Condition",
-      "help": "Les réactions ne se lancent que si ce test est vrai.",
-      "label": "Condition : {{description}}",
-      "unset": "Pas encore définie",
-      "summary": "{{left}} {{operator}} {{right}}",
-      "summaryExists": "{{left}} {{operator}}",
-      "left": "Valeur à tester",
-      "right": "Comparée à",
-      "operatorLabel": "Comparaison",
-      "keyPathHint": "Une valeur fixe, ou une valeur du déclencheur comme {{example}}.",
-      "operator": {
-        "equals": "est égal à",
-        "not_equals": "est différent de",
-        "contains": "contient",
-        "exists": "existe",
-        "gt": "est supérieur à",
-        "lt": "est inférieur à"
-      }
-    },
-    "links": {
-      "title": "Liens",
-      "help": "Reliez chaque étape à celle qui se lance juste après, en partant du déclencheur.",
-      "source": "Depuis",
-      "target": "Puis lancer",
-      "connect": "Relier les étapes",
-      "empty": "Aucun lien pour l’instant.",
-      "label": "{{source}} puis {{target}}",
-      "remove": "Retirer le lien {{link}}",
-      "error": {
-        "same": "Une étape ne peut pas être reliée à elle-même.",
-        "intoTrigger": "Rien ne se lance avant le déclencheur : il ne peut pas être l’étape suivante.",
-        "conditionAfterTrigger": "La condition doit venir juste après le déclencheur.",
-        "sourceTaken": "Cette étape a déjà une étape suivante. Retirez d’abord ce lien.",
-        "targetTaken": "Cette étape se lance déjà après une autre. Retirez d’abord ce lien.",
-        "cycle": "Ce lien ferait revenir le workflow à une étape précédente."
-      }
+    "settings": {
+      "title": "Paramètres",
+      "description": "Votre compte et vos préférences."
     }
   },
   "auth": {
@@ -161,16 +94,19 @@
     "register": {
       "submit": "Créer mon compte",
       "busy": "Création du compte…",
-      "sentTitle": "Consultez votre boîte mail",
-      "sentBody": "Si {{email}} n'a pas encore de compte, nous lui avons envoyé un lien de confirmation. Le lien est valable 24 heures.",
+      "sentTitle": "Vérifiez votre boîte mail",
+      "sentBody": "Si <strong>{{email}}</strong> n’a pas encore de compte, nous lui avons envoyé un lien de confirmation. Ouvrez-le dans les 24 heures pour activer votre compte.",
       "haveAccount": "Vous avez déjà un compte ?",
-      "logInLink": "Se connecter"
+      "logInLink": "Se connecter",
+      "confirmedLink": "J’ai confirmé, me connecter",
+      "changeAddress": "Mauvaise adresse ? La modifier"
     },
     "login": {
       "submit": "Se connecter",
       "busy": "Connexion…",
       "noAccount": "Pas encore de compte ?",
-      "registerLink": "En créer un"
+      "registerLink": "En créer un",
+      "forgotLink": "Mot de passe oublié ?"
     },
     "confirm": {
       "submit": "Activer mon compte",
@@ -185,7 +121,8 @@
       "start": "Continuer avec Google",
       "busy": "Ouverture de Google…",
       "finishing": "Finalisation de la connexion avec Google…",
-      "backLink": "Retour à la connexion"
+      "backLink": "Retour à la connexion",
+      "signUp": "S’inscrire avec Google"
     },
     "errors": {
       "emailRequired": "Saisissez votre adresse e-mail.",
@@ -203,86 +140,398 @@
       "googleAccountExists": "Un compte utilise déjà cette adresse e-mail. Connectez-vous plutôt avec votre mot de passe.",
       "googleEmailNotVerified": "Google n'a pas vérifié l'adresse e-mail de ce compte Google. Vérifiez-la chez Google, puis réessayez.",
       "googleExpired": "Cette connexion avec Google a expiré ou a été lancée dans un autre onglet. Réessayez.",
-      "googleUnavailable": "Ce navigateur ne peut pas lancer une connexion avec Google. Essayez un autre navigateur ou connectez-vous avec votre adresse e-mail."
+      "googleUnavailable": "Ce navigateur ne peut pas lancer une connexion avec Google. Essayez un autre navigateur ou connectez-vous avec votre adresse e-mail.",
+      "passwordMismatch": "Les deux mots de passe ne sont pas identiques."
+    },
+    "forgot": {
+      "submit": "Réinitialiser mon mot de passe",
+      "unavailableTitle": "La réinitialisation n'est pas encore disponible",
+      "unavailableBody": "Ce serveur ne peut pas encore envoyer de lien de réinitialisation. Connectez-vous avec Google si votre compte l'utilise, ou demandez à l'administrateur de réinitialiser votre mot de passe.",
+      "backLink": "Retour à la connexion"
+    },
+    "emailPlaceholder": "vous@exemple.fr",
+    "confirmPassword": "Confirmer le mot de passe",
+    "strength": {
+      "1": "Trop court.",
+      "2": "Mot de passe moyen. Mélangez majuscules, chiffres et symboles.",
+      "3": "Bon mot de passe. Ajoutez un symbole pour le rendre excellent.",
+      "4": "Excellent mot de passe."
+    },
+    "server": {
+      "up": "Serveur : {{host}}",
+      "down": "Serveur injoignable : {{host}}",
+      "change": "Changer",
+      "dialogTitle": "Quel serveur ?",
+      "label": "Adresse du serveur",
+      "hint": "Par exemple https://area.example.com. En changer vous déconnecte.",
+      "save": "Utiliser ce serveur",
+      "checking": "Vérification du serveur…",
+      "useDefault": "Revenir au serveur par défaut",
+      "invalid": "Saisissez une adresse qui commence par http:// ou https://.",
+      "noAnswer": "{{address}} ne répond pas comme un serveur AREA. Vérifiez l’adresse, et que le serveur tourne."
+    },
+    "art": {
+      "login": {
+        "title": "Un service agit, un autre répond.",
+        "body": "Reliez GitHub, Gmail, Discord et les autres : quand quelque chose arrive dans l’un, AREA agit dans l’autre."
+      },
+      "register": {
+        "title": "Prêt en trois minutes.",
+        "body": "Créez un compte, reliez vos services, écrivez votre premier workflow."
+      },
+      "forgotPassword": {
+        "title": "Bloqué dehors ?",
+        "body": "Si votre compte utilise Google, la connexion avec Google fonctionne toujours."
+      }
     }
   },
-  "workflows": {
-    "new": "Nouveau workflow",
-    "loading": "Chargement de vos workflows…",
-    "empty": "Vous n'avez encore aucun workflow. Créez-en un pour commencer.",
-    "lastRun": "Dernière exécution :",
-    "neverRan": "Pas encore exécuté.",
-    "needsReconnect": "La dernière exécution demande de reconnecter le service {{service}}.",
-    "reconnectLink": "Aller aux services",
-    "historyLink": "Historique des exécutions",
-    "retry": "Réessayer",
-    "toggle": {
-      "label": "Actif",
-      "enabled": "{{name}} est activé.",
-      "disabled": "{{name}} est désactivé.",
-      "enableFailed": "{{name}} n'a pas pu être activé.",
-      "disableFailed": "{{name}} n'a pas pu être désactivé."
+  "dashboard": {
+    "loading": "Chargement du tableau de bord…",
+    "stats": {
+      "title": "Résumé",
+      "active": "Workflows activés",
+      "failing": "Dernière exécution en échec",
+      "services": "Services connectés"
     },
-    "errors": {
-      "signedOut": "Votre session a expiré. Connectez-vous pour voir vos workflows.",
-      "notFound": "Ce workflow n'existe pas, ou il ne vous appartient pas.",
-      "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
-    }
-  },
-  "runs": {
-    "titleFor": "Exécutions de {{name}}",
-    "backToWorkflows": "Retour aux workflows",
-    "loading": "Chargement des exécutions…",
-    "empty": "Ce workflow ne s'est pas encore exécuté.",
-    "loadMore": "Charger les exécutions plus anciennes",
-    "loadingMore": "Chargement des exécutions plus anciennes…",
-    "status": {
-      "running": "En cours",
-      "succeeded": "Réussie",
-      "failed": "Échouée"
-    },
-    "branch": {
-      "then": "condition remplie",
-      "else": "condition non remplie"
-    },
-    "finishedAt": "Terminée :",
-    "stillRunning": "Toujours en cours.",
-    "error": "Erreur :",
-    "steps": "Étapes",
-    "noSteps": "Aucune étape exécutée.",
-    "stepLabel": "{{service}} · {{reaction}}",
-    "removedStep": "Étape {{id}} (plus dans le workflow)",
-    "pickWorkflow": "Choisissez un workflow"
+    "connectFirst": "Connectez d'abord un service : vos workflows en ont besoin pour agir à votre place.",
+    "connectLink": "Connecter un service",
+    "recent": "Vos workflows",
+    "allWorkflows": "Tout voir",
+    "empty": "Vous n'avez pas encore de workflow. Créez le premier : c'est l'affaire d'une minute.",
+    "on": "Activé",
+    "off": "Désactivé"
   },
   "services": {
     "loading": "Chargement des services…",
-    "empty": "Aucun service n'est encore disponible sur ce serveur.",
-    "connectedSince": "Connecté depuis le",
-    "notConnected": "Non connecté",
-    "connect": "Connecter",
-    "disconnect": "Déconnecter",
+    "empty": "Aucun service n’est encore disponible sur ce serveur.",
+    "notFound": "Ce service n’existe pas sur ce serveur.",
+    "backToList": "Retour aux services",
+    "counts": "Actions : {{actions}} · réactions : {{reactions}}",
+    "actions": "Actions",
+    "reactions": "Réactions",
+    "noActions": "Ce service ne lance aucun workflow.",
+    "noReactions": "Ce service n’agit dans aucun workflow.",
+    "badge": {
+      "connected": "Connecté",
+      "expired": "Connexion expirée",
+      "toConnect": "À relier"
+    },
+    "status": {
+      "ready": "Rien à relier : ce service est prêt.",
+      "toConnect": "Reliez {{name}} pour que vos workflows puissent l’utiliser.",
+      "expired": "L’accès à {{name}} a expiré. Reconnectez-le pour que vos workflows reprennent.",
+      "connected": "Connecté depuis le {{date}}."
+    },
+    "connect": "Relier {{name}}",
+    "reconnect": "Reconnecter {{name}}",
+    "disconnect": "Déconnecter {{name}}",
     "redirecting": "Ouverture de {{name}} pour autoriser la connexion…",
-    "connectFailed": "{{name}} n'a pas pu être connecté.",
-    "disconnectFailed": "{{name}} n'a pas pu être déconnecté.",
+    "connectFailed": "{{name}} n’a pas pu être relié.",
+    "disconnectFailed": "{{name}} n’a pas pu être déconnecté.",
     "disconnected": "{{name}} est déconnecté.",
-    "retry": "Réessayer",
     "confirm": {
-      "question": "Déconnecter {{name}} ? Les workflows qui l'utilisent s'arrêteront jusqu'à ce que vous le reconnectiez.",
-      "yes": "Déconnecter",
-      "cancel": "Annuler"
+      "question": "Déconnecter {{name}} ? Les workflows qui l’utilisent s’arrêteront jusqu’à ce que vous le reliiez de nouveau.",
+      "yes": "Déconnecter"
     },
     "return": {
       "connected": "{{name}} est connecté.",
       "error": "{{name}} n'a pas été connecté : l'autorisation a été refusée ou a échoué. Réessayez."
     },
     "errors": {
-      "signedOut": "Votre session est terminée. Connectez-vous pour gérer vos services.",
-      "unknownService": "Ce service n'existe pas sur ce serveur.",
-      "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Contactez l'administrateur.",
+      "signedOut": "Votre session a expiré. Connectez-vous pour gérer vos services.",
+      "notFound": "Ce service n'existe pas sur ce serveur.",
+      "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Demandez à l'administrateur.",
       "refused": "Le serveur a refusé la demande.",
       "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
       "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
+    }
+  },
+  "workflows": {
+    "new": "Nouveau workflow",
+    "loading": "Chargement de vos workflows…",
+    "loadingOne": "Chargement du workflow…",
+    "stats": "Workflows : {{total}} · actifs : {{active}}",
+    "route": "{{from}} → {{to}}",
+    "paused": "en pause",
+    "on": "Actif",
+    "neverRan": "pas encore lancé",
+    "failedAt": "échec · {{when}}",
+    "lastRunAt": "dernière exécution {{when}}",
+    "needsReconnect": "{{name}} a échoué : reconnectez {{service}}.",
+    "fix": "Réparer",
+    "empty": {
+      "title": "Pas encore de workflow",
+      "body": "Un workflow relie deux services : quand quelque chose arrive dans l’un, AREA agit dans l’autre.",
+      "create": "Créer mon premier workflow",
+      "connect": "Relier d’abord un service"
+    },
+    "toggle": {
+      "label": "{{name}} actif",
+      "enabled": "{{name}} est activé.",
+      "disabled": "{{name}} est désactivé.",
+      "enableFailed": "{{name}} n'a pas pu être activé.",
+      "disableFailed": "{{name}} n'a pas pu être désactivé."
+    },
+    "edit": "Modifier",
+    "backToList": "Retour aux workflows",
+    "delete": {
+      "button": "Supprimer ce workflow",
+      "question": "Supprimer {{name}} ? Son historique est supprimé aussi.",
+      "yes": "Supprimer définitivement"
+    },
+    "detail": {
+      "if": "Si",
+      "then": "Alors",
+      "otherwise": "Sinon",
+      "onlyIf": "Seulement si {{condition}}",
+      "stepTitle": "{{step}} · {{service}}",
+      "runs": "Dernières exécutions"
+    }
+  },
+  "runs": {
+    "loading": "Chargement des exécutions…",
+    "empty": "Ce workflow ne s’est pas encore lancé.",
+    "loadMore": "Charger les exécutions plus anciennes",
+    "loadingMore": "Chargement des exécutions plus anciennes…",
+    "branch": {
+      "then": "condition remplie",
+      "else": "condition non remplie"
+    },
+    "stillRunning": "toujours en cours",
+    "error": "Erreur :",
+    "steps": "Étapes",
+    "noSteps": "Aucune étape lancée.",
+    "title": "Condition remplie",
+    "titleElse": "Condition non remplie",
+    "stepCount": "Étapes lancées : {{count}}",
+    "lastDay": "Dernières 24 heures",
+    "filter": "Afficher",
+    "filters": {
+      "all": "Toutes",
+      "succeeded": "Réussies",
+      "failed": "Échecs"
+    },
+    "counts": {
+      "succeeded": "réussies",
+      "failed": "échouées",
+      "running": "en cours"
+    },
+    "list": "Exécutions",
+    "none": "Aucun workflow ne s’est encore lancé.",
+    "noneForFilter": "Aucune exécution ne correspond à ce filtre."
+  },
+  "builder": {
+    "params": {
+      "none": "Cette étape n'a rien à régler.",
+      "choose": "Choisir…",
+      "true": "Oui",
+      "false": "Non",
+      "hint": {
+        "number": "Un nombre, ou une information d’une étape précédente.",
+        "json": "Une valeur JSON, par exemple [\"a\", \"b\"]."
+      },
+      "errors": {
+        "required": "Remplissez ce champ.",
+        "number": "Saisissez un nombre.",
+        "integer": "Saisissez un nombre entier.",
+        "boolean": "Choisissez oui ou non.",
+        "json": "Saisissez un JSON valide.",
+        "enum": "Choisissez une des valeurs de la liste."
+      }
+    },
+    "keyPath": {
+      "insert": "Ajouter une information d’une étape précédente…",
+      "label": "Insérer une donnée dans {{field}}"
+    },
+    "loading": "Chargement des services…",
+    "loadError": "La liste des services n’a pas pu être chargée.",
+    "progress": "Étape {{step}} sur 3",
+    "leave": "Quitter sans enregistrer",
+    "back": "Revenir à l’étape précédente",
+    "steps": {
+      "trigger": "Quand doit-il se lancer ?",
+      "settings": "Précisez les détails",
+      "reactions": "Que doit-il faire ?"
+    },
+    "next": "Suivant : ce qu’il fait",
+    "trigger": {
+      "services": "Choisissez une application",
+      "actionsOf": "Avec {{service}}, lancer le workflow quand…",
+      "when": "Quand",
+      "change": "Changer"
+    },
+    "condition": {
+      "title": "Ne continuer que si…",
+      "add": "Ne le lancer que dans certains cas",
+      "remove": "Retirer",
+      "left": "Quelle information ?",
+      "operatorLabel": "Comment la comparer ?",
+      "right": "Avec quelle valeur ?",
+      "unset": "Pas encore définie",
+      "summary": "{{left}} {{operator}} « {{right}} »",
+      "summaryExists": "{{left}} {{operator}}",
+      "operator": {
+        "equals": "est égal à",
+        "not_equals": "est différent de",
+        "contains": "contient",
+        "exists": "existe",
+        "gt": "est supérieur à",
+        "lt": "est inférieur à"
+      },
+      "otherwiseHint": "Si la condition n’est pas remplie, vous pourrez choisir d’autres réactions : « Sinon ».",
+      "preview": "En clair : le workflow ne continue que si {{condition}}."
+    },
+    "reactions": {
+      "then": "Alors, faire ceci",
+      "otherwise": "Sinon, faire ceci",
+      "otherwiseHint": "Ce qui se passe quand la condition n’est pas remplie. Facultatif.",
+      "add": "Ajouter une réaction",
+      "dialogTitle": "Que doit-il faire ?",
+      "search": "Rechercher une réaction",
+      "noMatch": "Aucune réaction ne correspond à cette recherche.",
+      "connectFirst": "Service à relier d’abord",
+      "remove": "Retirer {{name}}",
+      "settings": "Quelques détails à remplir",
+      "errors": "À corriger : {{count}}"
+    },
+    "name": "Nom du workflow",
+    "enableAfterSave": "L’activer après l’enregistrement",
+    "save": {
+      "create": "Créer le workflow",
+      "update": "Enregistrer les modifications",
+      "saving": "Enregistrement…",
+      "saved": "{{name}} est enregistré.",
+      "failed": "Le workflow n’a pas pu être enregistré",
+      "toSettings": "Aller aux réglages"
+    },
+    "problems": {
+      "noName": "Donnez un nom au workflow.",
+      "noTrigger": "Choisissez ce qui lance le workflow.",
+      "noReaction": "Ajoutez au moins une réaction.",
+      "conditionUnset": "Choisissez la valeur que teste la condition.",
+      "unknownStep": "{{step}} n’existe plus sur le serveur. Retirez-la.",
+      "params": "{{step}} : des réglages manquent ou sont faux."
+    },
+    "stepName": "{{step}} ({{service}})"
+  },
+  "settings": {
+    "loading": "Chargement de votre compte…",
+    "memberSince": "Membre depuis le {{date}}",
+    "preferences": "Préférences",
+    "session": "Session",
+    "sessionUntil": "Connecté jusqu’au {{date}}",
+    "version": "AREA pour le web · version {{version}}"
+  },
+  "catalogue": {
+    "timer": {
+      "name": "Horloge",
+      "actions": {
+        "every": {
+          "name": "À intervalle régulier",
+          "description": "Se lance encore et encore, toutes les quelques minutes.",
+          "params": {
+            "every_minutes": {
+              "label": "Combien de minutes entre deux lancements ?",
+              "hint": "1 ou plus."
+            }
+          },
+          "output": {
+            "time": "L’heure du lancement",
+            "tick": "Le nombre de lancements"
+          }
+        }
+      }
+    },
+    "github": {
+      "actions": {
+        "new_issue": {
+          "name": "Une nouvelle issue est ouverte",
+          "description": "Se lance quand quelqu’un ouvre une issue dans le dépôt GitHub de votre choix.",
+          "params": {
+            "repo": {
+              "label": "Quel dépôt surveiller ?",
+              "hint": "Sous la forme propriétaire/nom, par exemple octocat/hello-world."
+            }
+          },
+          "output": {
+            "repo": "Le dépôt",
+            "number": "Le numéro de l’issue",
+            "title": "Le titre de l’issue",
+            "body": "Le texte de l’issue",
+            "url": "Le lien vers l’issue",
+            "author": "La personne qui a ouvert l’issue"
+          }
+        }
+      },
+      "reactions": {
+        "comment": {
+          "name": "Commenter une issue",
+          "description": "Publie un commentaire sur une issue ou une pull request.",
+          "params": {
+            "repo": {
+              "label": "Dans quel dépôt ?",
+              "hint": "Sous la forme propriétaire/nom, par exemple octocat/hello-world."
+            },
+            "issue_number": {
+              "label": "Sur quelle issue ou pull request ?",
+              "hint": "Son numéro, par exemple 42."
+            },
+            "body": {
+              "label": "Que doit dire le commentaire ?"
+            }
+          },
+          "output": {
+            "id": "Le numéro du commentaire",
+            "url": "Le lien vers le commentaire"
+          }
+        }
+      }
+    },
+    "gmail": {
+      "reactions": {
+        "send": {
+          "name": "Envoyer un e-mail",
+          "description": "Envoie un e-mail depuis votre compte Gmail connecté.",
+          "params": {
+            "to": {
+              "label": "À qui l’envoyer ?",
+              "hint": "Une adresse e-mail, par exemple ada@example.com."
+            },
+            "subject": {
+              "label": "Quel est l’objet ?"
+            },
+            "body": {
+              "label": "Que doit dire l’e-mail ?"
+            }
+          },
+          "output": {
+            "id": "L’identifiant de l’e-mail",
+            "thread_id": "L’identifiant de la conversation"
+          }
+        }
+      }
+    },
+    "discord": {
+      "reactions": {
+        "post_message": {
+          "name": "Publier un message",
+          "description": "Publie un message dans un salon Discord.",
+          "params": {
+            "channel_id": {
+              "label": "Dans quel salon ?",
+              "hint": "L’identifiant du salon : dans Discord, clic droit sur le salon, puis « Copier l’identifiant du salon » (activez d’abord le mode développeur)."
+            },
+            "content": {
+              "label": "Que doit dire le message ?",
+              "hint": "Jusqu’à 2 000 caractères."
+            }
+          },
+          "output": {
+            "id": "L’identifiant du message",
+            "channel_id": "L’identifiant du salon"
+          }
+        }
+      }
     }
   }
 }

@@ -20,6 +20,21 @@ export function parseSession(raw: string | null, now: Date): Session | null {
   }
 }
 
+// Screens that show the account (layout, guards) subscribe to changes of the stored session.
+// `reason` tells the listeners why: a user logging out is not sent back to the page they left.
+export type SessionChange = 'saved' | 'loggedOut' | 'expired'
+
+const listeners = new Set<(change: SessionChange) => void>()
+
+export function onSessionChange(listener: (change: SessionChange) => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function notify(change: SessionChange) {
+  for (const listener of listeners) listener(change)
+}
+
 // localStorage can throw (private mode, blocked storage): the user is then simply logged out.
 export function readSession(): Session | null {
   try {
@@ -35,12 +50,14 @@ export function saveSession(session: Session): void {
   } catch {
     // Not persisted: the user has to log in again on the next page load.
   }
+  notify('saved')
 }
 
-export function clearSession(): void {
+export function clearSession(reason: 'loggedOut' | 'expired' = 'expired'): void {
   try {
     localStorage.removeItem(storageKey)
   } catch {
     // Nothing stored.
   }
+  notify(reason)
 }

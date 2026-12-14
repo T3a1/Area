@@ -5,22 +5,37 @@
     "homeLink": "AREA home",
     "mainNav": "Main",
     "logIn": "Log in",
-    "language": "Language"
+    "language": "Language",
+    "logOut": "Log out",
+    "account": "Settings, signed in as {{email}}"
   },
   "nav": {
-    "home": "Home",
-    "services": "Services",
     "workflows": "Workflows",
-    "runs": "Runs"
+    "services": "Services",
+    "runs": "History",
+    "settings": "Settings"
   },
-  "placeholder": {
-    "builtIn": "Built in {{issue}}."
+  "common": {
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "close": "Close"
+  },
+  "errors": {
+    "signedOut": "Your session has ended. Log in again.",
+    "notFound": "This item does not exist, or it is not yours.",
+    "refused": "The server refused the request.",
+    "notConfigured": "This is not set up on this server yet. Ask the administrator.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "server": "The server could not handle the request. Try again in a moment.",
+    "unreachable": "The server {{host}} does not answer. Check your connection, then try again."
+  },
+  "status": {
+    "running": "Running",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "skipped": "Skipped"
   },
   "pages": {
-    "home": {
-      "title": "Home",
-      "description": "When something happens in one service, AREA runs reactions in others."
-    },
     "login": {
       "title": "Log in",
       "description": "Log in with your email address and password."
@@ -46,112 +61,30 @@
       "description": "Your workflows, and whether each one is on."
     },
     "workflowBuilder": {
-      "title": "New workflow",
-      "description": "Pick a trigger, add a condition if you need one, then choose the reactions."
+      "title": "New workflow"
     },
     "runs": {
-      "title": "Runs",
+      "title": "History",
       "description": "Every time a workflow ran, and what happened."
     },
     "notFound": {
       "title": "Page not found",
-      "description": "Check the address, or go back to the home page."
-    }
-  },
-  "builder": {
-    "kind": {
-      "trigger": "Trigger",
-      "reaction": "Reaction",
-      "condition": "Condition"
+      "description": "Check the address, or go back to the home page.",
+      "homeLink": "Back to the workflows"
     },
-    "catalogue": {
-      "title": "Add a step",
-      "loading": "Loading the services…",
-      "error": "The list of services could not be loaded.",
-      "retry": "Try again",
-      "empty": "The server offers no service yet.",
-      "triggers": "Triggers",
-      "reactions": "Reactions",
-      "addTrigger": "Add trigger:",
-      "addReaction": "Add reaction:",
-      "triggerTaken": "This workflow already has a trigger. Remove it to pick another one.",
-      "logic": "Logic",
-      "addCondition": "Add a condition",
-      "conditionHint": "Run the reactions only when a test passes",
-      "conditionTaken": "This workflow already has a condition. Remove it to start a new one."
+    "forgotPassword": {
+      "title": "Forgot your password?",
+      "description": "Enter the email address of your account."
     },
-    "canvas": {
-      "title": "Workflow",
-      "empty": "Pick a trigger and at least one reaction in the list.",
-      "help": "Tab to a step, press Enter to select it, then move it with the arrow keys (Shift for bigger steps). Delete removes the selected step."
+    "workflowEdit": {
+      "title": "Edit workflow"
     },
-    "node": {
-      "label": "{{kind}}: {{description}} ({{service}})",
-      "remove": "Remove {{description}}",
-      "removeShort": "Remove"
+    "workflowDetail": {
+      "title": "Workflow"
     },
-    "announce": {
-      "added": "{{kind}} added: {{description}}.",
-      "removed": "Removed: {{description}}.",
-      "conditionAdded": "Condition added. Set it up in the Condition section below the canvas.",
-      "linked": "Linked: {{source}} then {{target}}.",
-      "unlinked": "Link removed: {{source}} then {{target}}."
-    },
-    "flow": {
-      "nodeDescription": "Press Enter or Space to select this step, then use the arrow keys to move it. Press Delete to remove it, Escape to cancel.",
-      "edgeDescription": "Press Enter or Space to select this link, then Delete to remove it or Escape to cancel.",
-      "moved": "Step moved {{direction}}. New position: x {{x}}, y {{y}}.",
-      "direction": {
-        "up": "up",
-        "down": "down",
-        "left": "left",
-        "right": "right"
-      },
-      "controls": "Canvas controls",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "fitView": "Fit the workflow to the view",
-      "interactive": "Lock or unlock the canvas",
-      "minimap": "Workflow overview",
-      "handle": "Connection point"
-    },
-    "condition": {
-      "title": "Condition",
-      "help": "The reactions run only when this test is true.",
-      "label": "Condition: {{description}}",
-      "unset": "Not set yet",
-      "summary": "{{left}} {{operator}} {{right}}",
-      "summaryExists": "{{left}} {{operator}}",
-      "left": "Value to test",
-      "right": "Compared with",
-      "operatorLabel": "Comparison",
-      "keyPathHint": "A fixed value, or a value from the trigger such as {{example}}.",
-      "operator": {
-        "equals": "equals",
-        "not_equals": "is not",
-        "contains": "contains",
-        "exists": "exists",
-        "gt": "is greater than",
-        "lt": "is less than"
-      }
-    },
-    "links": {
-      "title": "Links",
-      "help": "Link each step to the one that runs right after it, from the trigger down.",
-      "source": "From",
-      "target": "Then run",
-      "connect": "Link the steps",
-      "empty": "No link yet.",
-      "label": "{{source}} then {{target}}",
-      "remove": "Remove the link {{link}}",
-      "error": {
-        "same": "A step cannot be linked to itself.",
-        "intoTrigger": "Nothing runs before the trigger: it cannot be the step that runs next.",
-        "conditionAfterTrigger": "The condition must come right after the trigger.",
-        "sourceTaken": "This step already has a next step. Remove that link first.",
-        "targetTaken": "This step already runs after another one. Remove that link first.",
-        "cycle": "This link would make the workflow loop back to an earlier step."
-      }
+    "settings": {
+      "title": "Settings",
+      "description": "Your account and your preferences."
     }
   },
   "auth": {
@@ -162,15 +95,18 @@
       "submit": "Create my account",
       "busy": "Creating your account…",
       "sentTitle": "Check your mailbox",
-      "sentBody": "If {{email}} does not have an account yet, we sent it a confirmation link. The link works for 24 hours.",
+      "sentBody": "If <strong>{{email}}</strong> has no account yet, we sent it a confirmation link. Open it within 24 hours to activate your account.",
       "haveAccount": "Already have an account?",
-      "logInLink": "Log in"
+      "logInLink": "Log in",
+      "confirmedLink": "I confirmed, log me in",
+      "changeAddress": "Wrong address? Change it"
     },
     "login": {
       "submit": "Log in",
       "busy": "Logging in…",
       "noAccount": "No account yet?",
-      "registerLink": "Create one"
+      "registerLink": "Create one",
+      "forgotLink": "Forgot your password?"
     },
     "confirm": {
       "submit": "Activate my account",
@@ -185,7 +121,8 @@
       "start": "Continue with Google",
       "busy": "Opening Google…",
       "finishing": "Finishing your Google sign-in…",
-      "backLink": "Back to log in"
+      "backLink": "Back to log in",
+      "signUp": "Sign up with Google"
     },
     "errors": {
       "emailRequired": "Enter your email address.",
@@ -203,74 +140,98 @@
       "googleAccountExists": "An account already uses this email address. Log in with your password instead.",
       "googleEmailNotVerified": "Google has not verified the email address of this Google account. Verify it at Google, then try again.",
       "googleExpired": "This Google sign-in has expired or was started in another tab. Try again.",
-      "googleUnavailable": "This browser cannot start a Google sign-in. Try another browser or log in with your email address."
+      "googleUnavailable": "This browser cannot start a Google sign-in. Try another browser or log in with your email address.",
+      "passwordMismatch": "The two passwords are not the same."
+    },
+    "forgot": {
+      "submit": "Reset my password",
+      "unavailableTitle": "Password reset is not available yet",
+      "unavailableBody": "This server cannot send password reset links yet. Log in with Google if your account uses it, or ask the administrator to reset your password.",
+      "backLink": "Back to log in"
+    },
+    "emailPlaceholder": "you@example.com",
+    "confirmPassword": "Confirm the password",
+    "strength": {
+      "1": "Too short.",
+      "2": "Fair password. Mix capitals, digits and symbols.",
+      "3": "Good password. Add a symbol to make it excellent.",
+      "4": "Excellent password."
+    },
+    "server": {
+      "up": "Server: {{host}}",
+      "down": "Server unreachable: {{host}}",
+      "change": "Change",
+      "dialogTitle": "Which server?",
+      "label": "Server address",
+      "hint": "For example https://area.example.com. Changing it logs you out.",
+      "save": "Use this server",
+      "checking": "Checking the server…",
+      "useDefault": "Back to the default server",
+      "invalid": "Enter an address that starts with http:// or https://.",
+      "noAnswer": "{{address}} does not answer as an AREA server. Check the address, and that the server is running."
+    },
+    "art": {
+      "login": {
+        "title": "One service acts, another one answers.",
+        "body": "Link GitHub, Gmail, Discord and the others: when something happens in one, AREA acts in the other."
+      },
+      "register": {
+        "title": "Ready in three minutes.",
+        "body": "Create an account, connect your services, write your first workflow."
+      },
+      "forgotPassword": {
+        "title": "Locked out?",
+        "body": "If your account uses Google, Google sign-in still works."
+      }
     }
   },
-  "workflows": {
-    "new": "New workflow",
-    "loading": "Loading your workflows…",
-    "empty": "You have no workflow yet. Create one to get started.",
-    "lastRun": "Last run:",
-    "neverRan": "Has not run yet.",
-    "needsReconnect": "The last run needs the {{service}} service connected again.",
-    "reconnectLink": "Go to services",
-    "historyLink": "Run history",
-    "retry": "Try again",
-    "toggle": {
-      "label": "Active",
-      "enabled": "{{name}} is on.",
-      "disabled": "{{name}} is off.",
-      "enableFailed": "{{name}} could not be turned on.",
-      "disableFailed": "{{name}} could not be turned off."
+  "dashboard": {
+    "loading": "Loading your dashboard…",
+    "stats": {
+      "title": "Summary",
+      "active": "Workflows on",
+      "failing": "Failed last run",
+      "services": "Services connected"
     },
-    "errors": {
-      "signedOut": "Your session has ended. Log in to see your workflows.",
-      "notFound": "This workflow does not exist, or it is not yours.",
-      "network": "Cannot reach the server. Check your connection and try again.",
-      "server": "The server could not handle the request. Try again in a moment."
-    }
-  },
-  "runs": {
-    "titleFor": "Runs of {{name}}",
-    "backToWorkflows": "Back to workflows",
-    "loading": "Loading the runs…",
-    "empty": "This workflow has not run yet.",
-    "loadMore": "Load older runs",
-    "loadingMore": "Loading older runs…",
-    "status": {
-      "running": "Running",
-      "succeeded": "Succeeded",
-      "failed": "Failed"
-    },
-    "branch": {
-      "then": "condition met",
-      "else": "condition not met"
-    },
-    "finishedAt": "Finished:",
-    "stillRunning": "Still running.",
-    "error": "Error:",
-    "steps": "Steps",
-    "noSteps": "No step ran.",
-    "stepLabel": "{{service}} · {{reaction}}",
-    "removedStep": "Step {{id}} (no longer in the workflow)",
-    "pickWorkflow": "Pick a workflow"
+    "connectFirst": "Connect a service first: your workflows need it to act for you.",
+    "connectLink": "Connect a service",
+    "recent": "Your workflows",
+    "allWorkflows": "See all",
+    "empty": "You have no workflow yet. Create the first one: it takes a minute.",
+    "on": "On",
+    "off": "Off"
   },
   "services": {
     "loading": "Loading services…",
     "empty": "No service is available on this server yet.",
-    "connectedSince": "Connected since",
-    "notConnected": "Not connected",
-    "connect": "Connect",
-    "disconnect": "Disconnect",
+    "notFound": "This service does not exist on this server.",
+    "backToList": "Back to the services",
+    "counts": "Actions: {{actions}} · reactions: {{reactions}}",
+    "actions": "Actions",
+    "reactions": "Reactions",
+    "noActions": "This service starts no workflow.",
+    "noReactions": "This service does nothing in a workflow.",
+    "badge": {
+      "connected": "Connected",
+      "expired": "Connection expired",
+      "toConnect": "To connect"
+    },
+    "status": {
+      "ready": "Nothing to connect: this service is ready.",
+      "toConnect": "Connect {{name}} so your workflows can use it.",
+      "expired": "The access to {{name}} has expired. Connect it again so your workflows start again.",
+      "connected": "Connected since {{date}}."
+    },
+    "connect": "Connect {{name}}",
+    "reconnect": "Connect {{name}} again",
+    "disconnect": "Disconnect {{name}}",
     "redirecting": "Opening {{name}} to authorize the connection…",
     "connectFailed": "{{name}} could not be connected.",
     "disconnectFailed": "{{name}} could not be disconnected.",
     "disconnected": "{{name}} is disconnected.",
-    "retry": "Try again",
     "confirm": {
       "question": "Disconnect {{name}}? Workflows that use it will stop until you connect it again.",
-      "yes": "Disconnect",
-      "cancel": "Cancel"
+      "yes": "Disconnect"
     },
     "return": {
       "connected": "{{name}} is connected.",
@@ -278,11 +239,299 @@
     },
     "errors": {
       "signedOut": "Your session has ended. Log in to manage your services.",
-      "unknownService": "This service does not exist on this server.",
+      "notFound": "This service does not exist on this server.",
       "notConfigured": "This service is not set up on this server yet. Ask the administrator.",
       "refused": "The server refused the request.",
       "network": "Cannot reach the server. Check your connection and try again.",
       "server": "The server could not handle the request. Try again in a moment."
+    }
+  },
+  "workflows": {
+    "new": "New workflow",
+    "loading": "Loading your workflows…",
+    "loadingOne": "Loading the workflow…",
+    "stats": "Workflows: {{total}} · on: {{active}}",
+    "route": "{{from}} → {{to}}",
+    "paused": "paused",
+    "on": "On",
+    "neverRan": "has not run yet",
+    "failedAt": "failed · {{when}}",
+    "lastRunAt": "last run {{when}}",
+    "needsReconnect": "{{name}} failed: connect {{service}} again.",
+    "fix": "Fix",
+    "empty": {
+      "title": "No workflow yet",
+      "body": "A workflow links two services: when something happens in one, AREA acts in the other.",
+      "create": "Create my first workflow",
+      "connect": "Connect a service first"
+    },
+    "toggle": {
+      "label": "{{name}} on",
+      "enabled": "{{name}} is on.",
+      "disabled": "{{name}} is off.",
+      "enableFailed": "{{name}} could not be turned on.",
+      "disableFailed": "{{name}} could not be turned off."
+    },
+    "edit": "Edit",
+    "backToList": "Back to the workflows",
+    "delete": {
+      "button": "Delete this workflow",
+      "question": "Delete {{name}}? Its run history is deleted too.",
+      "yes": "Delete for good"
+    },
+    "detail": {
+      "if": "If",
+      "then": "Then",
+      "otherwise": "Otherwise",
+      "onlyIf": "Only if {{condition}}",
+      "stepTitle": "{{step}} · {{service}}",
+      "runs": "Latest runs"
+    }
+  },
+  "runs": {
+    "loading": "Loading the runs…",
+    "empty": "This workflow has not run yet.",
+    "loadMore": "Load older runs",
+    "loadingMore": "Loading older runs…",
+    "branch": {
+      "then": "condition met",
+      "else": "condition not met"
+    },
+    "stillRunning": "still running",
+    "error": "Error:",
+    "steps": "Steps",
+    "noSteps": "No step ran.",
+    "title": "Condition met",
+    "titleElse": "Condition not met",
+    "stepCount": "Steps run: {{count}}",
+    "lastDay": "Last 24 hours",
+    "filter": "Show",
+    "filters": {
+      "all": "All",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "counts": {
+      "succeeded": "succeeded",
+      "failed": "failed",
+      "running": "running"
+    },
+    "list": "Runs",
+    "none": "No workflow has run yet.",
+    "noneForFilter": "No run matches this filter."
+  },
+  "builder": {
+    "params": {
+      "none": "This step has nothing to set.",
+      "choose": "Choose…",
+      "true": "Yes",
+      "false": "No",
+      "hint": {
+        "number": "A number, or information from an earlier step.",
+        "json": "A JSON value, e.g. [\"a\", \"b\"]."
+      },
+      "errors": {
+        "required": "Fill in this field.",
+        "number": "Enter a number.",
+        "integer": "Enter a whole number.",
+        "boolean": "Choose yes or no.",
+        "json": "Enter valid JSON.",
+        "enum": "Choose one of the values in the list."
+      }
+    },
+    "keyPath": {
+      "insert": "Add information from an earlier step…",
+      "label": "Insert data into {{field}}"
+    },
+    "loading": "Loading the services…",
+    "loadError": "The list of services could not be loaded.",
+    "progress": "Step {{step}} of 3",
+    "leave": "Leave without saving",
+    "back": "Back to the previous step",
+    "steps": {
+      "trigger": "When should it start?",
+      "settings": "Tell us more",
+      "reactions": "What should it do?"
+    },
+    "next": "Next: what it does",
+    "trigger": {
+      "services": "Pick an app",
+      "actionsOf": "With {{service}}, start the workflow when…",
+      "when": "When",
+      "change": "Change"
+    },
+    "condition": {
+      "title": "Only continue if…",
+      "add": "Only run it in some cases",
+      "remove": "Remove",
+      "left": "Which information?",
+      "operatorLabel": "How should it compare?",
+      "right": "With which value?",
+      "unset": "Not set yet",
+      "summary": "{{left}} {{operator}} « {{right}} »",
+      "summaryExists": "{{left}} {{operator}}",
+      "operator": {
+        "equals": "equals",
+        "not_equals": "is not",
+        "contains": "contains",
+        "exists": "exists",
+        "gt": "is greater than",
+        "lt": "is less than"
+      },
+      "otherwiseHint": "If the condition is false, you can choose other reactions: “Otherwise”.",
+      "preview": "In short: the workflow only continues if {{condition}}."
+    },
+    "reactions": {
+      "then": "Then, do this",
+      "otherwise": "Otherwise, do this",
+      "otherwiseHint": "What happens when the condition is not met. Optional.",
+      "add": "Add a reaction",
+      "dialogTitle": "What should it do?",
+      "search": "Search a reaction",
+      "noMatch": "No reaction matches this search.",
+      "connectFirst": "Connect the service first",
+      "remove": "Remove {{name}}",
+      "settings": "A few details to fill in",
+      "errors": "To fix: {{count}}"
+    },
+    "name": "Workflow name",
+    "enableAfterSave": "Turn it on after saving",
+    "save": {
+      "create": "Create the workflow",
+      "update": "Save the changes",
+      "saving": "Saving…",
+      "saved": "{{name}} is saved.",
+      "failed": "The workflow could not be saved",
+      "toSettings": "Go to the settings"
+    },
+    "problems": {
+      "noName": "Give the workflow a name.",
+      "noTrigger": "Choose what starts the workflow.",
+      "noReaction": "Add at least one reaction.",
+      "conditionUnset": "Choose the value the condition tests.",
+      "unknownStep": "{{step}} no longer exists on the server. Remove it.",
+      "params": "{{step}}: some settings are missing or wrong."
+    },
+    "stepName": "{{step}} ({{service}})"
+  },
+  "settings": {
+    "loading": "Loading your account…",
+    "memberSince": "Member since {{date}}",
+    "preferences": "Preferences",
+    "session": "Session",
+    "sessionUntil": "Logged in until {{date}}",
+    "version": "AREA for the web · version {{version}}"
+  },
+  "catalogue": {
+    "timer": {
+      "name": "Clock",
+      "actions": {
+        "every": {
+          "name": "At regular intervals",
+          "description": "Starts again and again, every few minutes.",
+          "params": {
+            "every_minutes": {
+              "label": "How many minutes between two runs?",
+              "hint": "1 or more."
+            }
+          },
+          "output": {
+            "time": "The time it started",
+            "tick": "How many times it has run"
+          }
+        }
+      }
+    },
+    "github": {
+      "actions": {
+        "new_issue": {
+          "name": "A new issue is opened",
+          "description": "Starts when someone opens an issue in the GitHub repository you choose.",
+          "params": {
+            "repo": {
+              "label": "Which repository should it watch?",
+              "hint": "Write it as owner/name, for example octocat/hello-world."
+            }
+          },
+          "output": {
+            "repo": "The repository",
+            "number": "The issue number",
+            "title": "The issue title",
+            "body": "The issue text",
+            "url": "The link to the issue",
+            "author": "Who opened the issue"
+          }
+        }
+      },
+      "reactions": {
+        "comment": {
+          "name": "Comment on an issue",
+          "description": "Posts a comment on an issue or a pull request.",
+          "params": {
+            "repo": {
+              "label": "In which repository?",
+              "hint": "Write it as owner/name, for example octocat/hello-world."
+            },
+            "issue_number": {
+              "label": "On which issue or pull request?",
+              "hint": "Its number, for example 42."
+            },
+            "body": {
+              "label": "What should the comment say?"
+            }
+          },
+          "output": {
+            "id": "The comment number",
+            "url": "The link to the comment"
+          }
+        }
+      }
+    },
+    "gmail": {
+      "reactions": {
+        "send": {
+          "name": "Send an email",
+          "description": "Sends an email from your connected Gmail account.",
+          "params": {
+            "to": {
+              "label": "Who should receive it?",
+              "hint": "An email address, for example ada@example.com."
+            },
+            "subject": {
+              "label": "What is the subject?"
+            },
+            "body": {
+              "label": "What should the email say?"
+            }
+          },
+          "output": {
+            "id": "The email identifier",
+            "thread_id": "The conversation identifier"
+          }
+        }
+      }
+    },
+    "discord": {
+      "reactions": {
+        "post_message": {
+          "name": "Post a message",
+          "description": "Posts a message in a Discord channel.",
+          "params": {
+            "channel_id": {
+              "label": "In which channel?",
+              "hint": "The channel ID: in Discord, right-click the channel, then “Copy Channel ID” (turn on Developer Mode first)."
+            },
+            "content": {
+              "label": "What should the message say?",
+              "hint": "Up to 2,000 characters."
+            }
+          },
+          "output": {
+            "id": "The message identifier",
+            "channel_id": "The channel identifier"
+          }
+        }
+      }
     }
   }
 }
