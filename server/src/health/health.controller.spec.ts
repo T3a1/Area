@@ -27,10 +27,6 @@ describe('HealthController', () => {
     controller = module.get(HealthController);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   /** Runs the check and returns the 503 it throws. */
   async function failure(): Promise<ServiceUnavailableException> {
     const error: unknown = await controller.check().catch((e: unknown) => e);
@@ -64,19 +60,27 @@ describe('HealthController', () => {
     );
   });
 
-  it('answers 503 within the timeout when the database hangs', async () => {
-    vi.useFakeTimers();
+  it('answers 503 in under 1 s when the database hangs', async () => {
+    // Real timers: the point is the time the caller actually waits.
     query.mockReturnValue(new Promise(() => {}));
 
-    const answer = failure();
-    await vi.advanceTimersByTimeAsync(DATABASE_TIMEOUT_MS);
-    const error = await answer;
+    const start = performance.now();
+    const error = await failure();
+    const elapsed = performance.now() - start;
 
-    expect(DATABASE_TIMEOUT_MS).toBeLessThan(1000);
-    expect(error.getResponse()).toEqual({
+    expect(elapsed).toBeGreaterThanOrEqual(DATABASE_TIMEOUT_MS - 10);
+    expect(elapsed).toBeLessThan(1000);
+    const body = error.getResponse() as Record<string, unknown>;
+    expect(body).toEqual({
       status: 'error',
       checks: { database: 'down', hookScheduler: 'up' },
     });
+    // Only the documented fields, nothing added by the exception.
+    expect(Object.keys(body).sort()).toEqual(['checks', 'status']);
+    expect(Object.keys(body.checks as object).sort()).toEqual([
+      'database',
+      'hookScheduler',
+    ]);
   });
 
   it('answers 503 when the hook scheduler is not running', async () => {
