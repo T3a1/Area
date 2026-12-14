@@ -35,3 +35,4 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0017](0017-mobile-navigation.fr.md) | Navigation du mobile | Accepté |
 | [0018](0018-google-sign-in.fr.md) | Connexion Google (OIDC) pilotée par le serveur | Proposé |
 | [0019](0019-mobile-vector-icons.fr.md) | Icônes vectorielles du mobile | Accepté |
+| [0020](0020-mobile-splash-screen.fr.md) | Écran de lancement natif du mobile | Accepté |
