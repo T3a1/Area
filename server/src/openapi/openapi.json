@@ -3,13 +3,32 @@
   "paths": {
     "/health": {
       "get": {
+        "description": "Answers within 1 s even when a dependency does not answer. Never contains error details.",
         "operationId": "HealthController_check",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Every check is `up`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "At least one check is `down`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
           }
         },
+        "summary": "Report the state of each dependency.",
         "tags": [
           "Health"
         ]
@@ -880,6 +899,51 @@
       }
     },
     "schemas": {
+      "HealthChecksDto": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "`down` when PostgreSQL does not answer `SELECT 1` in time."
+          },
+          "hookScheduler": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "`down` when the hook scheduler loop is not running."
+          }
+        },
+        "required": [
+          "database",
+          "hookScheduler"
+        ]
+      },
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ],
+            "description": "`error` as soon as one check is `down`."
+          },
+          "checks": {
+            "$ref": "#/components/schemas/HealthChecksDto"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ]
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {

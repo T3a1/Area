@@ -20,10 +20,13 @@ describe('GET /health (e2e)', () => {
     await app.close();
   });
 
-  it('answers 200 with status ok', () => {
+  it('answers 200 with every dependency up', () => {
     return request(app.getHttpServer())
       .get('/health')
       .expect(200)
-      .expect({ status: 'ok' });
+      .expect({
+        status: 'ok',
+        checks: { database: 'up', hookScheduler: 'up' },
+      });
   });
 });
