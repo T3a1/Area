@@ -56,6 +56,32 @@ export async function subscribeService(api: ApiClient, name: string): Promise<Su
   return { type: 'error', message: strings.subscribeFailed };
 }
 
+/** Outcome of `unsubscribeService`. */
+export type UnsubscribeResult =
+    { type: 'disconnected' }
+  | { type: 'error'; message: string };
+
+/**
+ * Disconnects the user's account of a service: the server deletes the stored tokens.
+ *
+ * @param api Client of the configured server, with the session token.
+ * @param name Id of the service, e.g. `github`.
+ * @returns `disconnected`, or the message to show. A 404 (no subscription) counts as
+ *   `disconnected`: the service is already not connected.
+ */
+export async function unsubscribeService(api: ApiClient, name: string): Promise<UnsubscribeResult> {
+  try {
+    const { response } = await api.DELETE('/subscriptions/{service}', {
+      params: { path: { service: name } },
+    });
+    if (response.status === 204 || response.status === 404)
+      return { type: 'disconnected' };
+    return { type: 'error', message: strings.unsubscribeFailed };
+  } catch {
+    return { type: 'error', message: strings.serverUnreachable };
+  }
+}
+
 /**
  * Reads the query of an address. Written here because the `URL` of React Native cannot read
  * the query of an `area://` address.

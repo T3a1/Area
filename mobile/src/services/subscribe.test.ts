@@ -1,7 +1,13 @@
 import * as WebBrowser from 'expo-web-browser';
 import { createApiClient } from '../api/client';
 import { strings } from '../i18n';
-import { isServicesReturnLink, queryOf, SERVICES_RETURN_URL, subscribeService } from './subscribe';
+import {
+  isServicesReturnLink,
+  queryOf,
+  SERVICES_RETURN_URL,
+  subscribeService,
+  unsubscribeService,
+} from './subscribe';
 
 jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }));
 
@@ -126,5 +132,50 @@ describe('isServicesReturnLink', () => {
     ['area://auth/google?code=x', false],
   ])('%s gives %s', (path, expected) => {
     expect(isServicesReturnLink(path)).toBe(expected);
+  });
+});
+
+describe('unsubscribeService', () => {
+  /**
+   * Fake server for `DELETE /subscriptions/{service}`.
+   *
+   * @param status HTTP status to answer, or `null` to simulate a network error.
+   * @returns The recorded requests and a client that uses the fake server.
+   */
+  function deleteServer(status: number | null) {
+    const requests: { method: string; url: string }[] = [];
+    const fetchImpl: typeof fetch = async (input) => {
+      const request = input as Request;
+      requests.push({ method: request.method, url: request.url });
+      if (status === null)
+        throw new TypeError('Network request failed');
+      return new Response(null, { status });
+    };
+    return { requests, api: createApiClient(BASE_URL, () => 'abc', { fetchImpl }) };
+  }
+
+  test('deletes the subscription of the service', async () => {
+    const { api, requests } = deleteServer(204);
+
+    expect(await unsubscribeService(api, 'github')).toEqual({ type: 'disconnected' });
+    expect(requests).toEqual([{ method: 'DELETE', url: `${BASE_URL}/subscriptions/github` }]);
+  });
+
+  test('counts a missing subscription as disconnected', async () => {
+    expect(await unsubscribeService(deleteServer(404).api, 'github')).toEqual({ type: 'disconnected' });
+  });
+
+  test('says it failed when the server answers 500', async () => {
+    expect(await unsubscribeService(deleteServer(500).api, 'github')).toEqual({
+      type: 'error',
+      message: strings.unsubscribeFailed,
+    });
+  });
+
+  test('says the server cannot be reached', async () => {
+    expect(await unsubscribeService(deleteServer(null).api, 'github')).toEqual({
+      type: 'error',
+      message: strings.serverUnreachable,
+    });
   });
 });

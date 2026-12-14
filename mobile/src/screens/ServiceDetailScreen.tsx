@@ -11,7 +11,7 @@ import { ServiceLogo } from '../components/ServiceLogo';
 import { format, strings } from '../i18n';
 import { loadServiceCatalog, type ServiceEntry } from '../services/catalog';
 import { logoUri } from '../services/logo';
-import { subscribeService } from '../services/subscribe';
+import { subscribeService, unsubscribeService } from '../services/subscribe';
 import { cardColors, colors, fontFamily, fontWeight, spacing } from '../theme';
 
 /** Action or reaction of a service, as `GET /about.json` describes it. */
@@ -50,6 +50,7 @@ export function ServiceDetailScreen({ api, serverAddress, token, name, onBack }:
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState(false);
   const insets = useSafeAreaInsets();
   const logoHeaders = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
@@ -88,6 +89,18 @@ export function ServiceDetailScreen({ api, serverAddress, token, name, onBack }:
     else if (result.type === 'error')
       setConnectError(result.message);
     setConnecting(false);
+  };
+
+  /** Disconnects the account, then loads the service again to show its new status. */
+  const disconnect = async () => {
+    setDisconnecting(true);
+    setConnectError(null);
+    const result = await unsubscribeService(api, name);
+    if (result.type === 'disconnected')
+      setLoad(await fetchService());
+    else
+      setConnectError(result.message);
+    setDisconnecting(false);
   };
 
   if (load.status !== 'ready') {
@@ -150,14 +163,23 @@ export function ServiceDetailScreen({ api, serverAddress, token, name, onBack }:
         <NodeSection title={strings.serviceActions} nodes={service.actions} />
         <NodeSection title={strings.serviceReactions} nodes={service.reactions} />
       </ScrollView>
-      {service.needs_subscription && !service.connected && (
+      {service.needs_subscription && (
         <View style={styles.footer}>
           {connectError !== null && <ErrorMessage>{connectError}</ErrorMessage>}
-          <AppButton
-            title={format(strings.serviceConnect, { service: service.display_name })}
-            onPress={() => void connect()}
-            loading={connecting}
-          />
+          {service.connected ? (
+            <AppButton
+              variant="outline"
+              title={format(strings.serviceDisconnect, { service: service.display_name })}
+              onPress={() => void disconnect()}
+              loading={disconnecting}
+            />
+          ) : (
+            <AppButton
+              title={format(strings.serviceConnect, { service: service.display_name })}
+              onPress={() => void connect()}
+              loading={connecting}
+            />
+          )}
         </View>
       )}
     </Screen>

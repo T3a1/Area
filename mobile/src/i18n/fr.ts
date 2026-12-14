@@ -61,6 +61,8 @@ export const fr: Strings = {
   serviceConnect: 'Connecter {service}',
   serviceNotConfigured: "Ce service n'est pas encore configuré sur le serveur.",
   subscribeFailed: "Le service n'a pas pu être connecté. Réessayez.",
+  serviceDisconnect: 'Déconnecter {service}',
+  unsubscribeFailed: "Le service n'a pas pu être déconnecté. Réessayez.",
   workflowPaused: 'en pause',
   workflowNeverRun: 'jamais exécuté',
   workflowRunning: 'en cours',
