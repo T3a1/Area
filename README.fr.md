@@ -12,7 +12,7 @@ Le produit se compose de trois parties qui ne communiquent que par une API HTTP 
 | `web/` | Client web : compte, abonnements aux services, **builder de workflows**, suivi |
 | `mobile/` | Client Android : compte, abonnements, liste des workflows, activation/désactivation, historique des exécutions |
 
-> État : **Jalon 2 (MVP)** en cours ; la phase Plan est terminée. Stack : **NestJS** (serveur), **PostgreSQL** (persistance), **React** (web), **React Native avec Expo** (Android) ; voir [`docs/adr/`](docs/adr/README.fr.md). Voir [Démarrage](#démarrage) pour lancer la stack.
+> État : **Jalon 2 (MVP)** en cours ; la phase Plan est terminée. Stack : **NestJS** (serveur), **PostgreSQL** (persistance), **React** (web), **React Native avec Expo** (Android) ; voir [`docs/adr/`](docs/adr/README.fr.md) et la [vue d'ensemble de l'architecture](docs/architecture.fr.md). Voir [Démarrage](#démarrage) pour lancer la stack.
 
 ## Équipe
 
@@ -39,6 +39,7 @@ Le produit se compose de trois parties qui ne communiquent que par une API HTTP 
 | Chemin | Contenu |
 |---|---|
 | `docs/plan/` | Livrables du jalon 1 : choix technologiques, features additionnelles, questions d'architecture, gestion de projet |
+| `docs/architecture.fr.md` | Documentation technique : les parties, comment elles communiquent, pourquoi |
 | `docs/adr/` | Architecture Decision Records (registres de décisions) |
 | `planning/` | Découpage en tâches (WBS), calendrier, chemin critique |
 | `spikes/` | Code exploratoire (preuves de concept) servant de preuves pour les choix technologiques |

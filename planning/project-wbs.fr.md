@@ -1,6 +1,6 @@
 # WBS du projet (découpage en tâches)
 
-> 🇬🇧 [project-wbs.md](project-wbs.md) · État : **Brouillon v1 (2026-11-23)** : revu chaque lundi ; les changements sont notés en bas.
+> 🇬🇧 [project-wbs.md](project-wbs.md) · État : **v2 (2026-12-14)**, mis à jour pour la soutenance du MVP : revu chaque lundi ; les changements sont notés en bas. Architecture : [`docs/architecture.fr.md`](../docs/architecture.fr.md).
 
 Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marquées 🔴 sont sur le **chemin critique** : si l'une glisse, un jalon glisse. Les responsables suivent la répartition convenue : Romane (web, accessibilité), Léandre (serveur, moteur, Docker), Thomas (mobile), David (auth, CI, secrets).
 
@@ -61,13 +61,50 @@ Les durées sont en jours ouvrés (0,5 = une demi-journée). Les tâches marqué
 | M22 | Mobile : client API TypeScript généré + écrans d'auth (dont Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
 | M23 | Mobile : abonnement aux services (Custom Tabs via `expo-web-browser`) | Thomas | 1,5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile : liste des workflows, activer/désactiver, exécutions | Thomas | 1,5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose complet + service de build de l'APK (build release `assembleRelease`, sans EAS) | Léandre | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose complet + service de build de l'APK (build release `assembleRelease`, sans EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADR : moteur de workflows, déduplication des hooks, stockage des jetons | Romane, Léandre | 0,5 | M12 | 10/12 | 10/12 |  |
 | M27 | Workflow MVP de bout en bout (trigger + 2 réactions + 1 condition) sur les deux clients | Tous | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Documentation technique v1 + plan mis à jour + analyse des changements | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
 | M29 | Décider de la (dernière) révision de la sélection de features | Tous | 0,25 | M27 | 12/12 | 12/12 |  |
 | M30 | Répétition MVP + enregistrement de secours de la démo | Tous | 0,5 | M28 | 13/12 | 13/12 | 🔴 |
 | ◆2 | **Jalon 2 : soutenance MVP** | Tous | — | M30 | 14/12 | 14/12 | 🔴 |
+
+### Bilan du MVP (14/12)
+
+Les dates prévues ci-dessus sont la référence et restent pour comparaison. La date réelle est le jour où la dernière issue de la tâche a été fermée ; la preuve est l'issue (et sa PR).
+
+| ID | Fin prévue | Réel | Preuve | Note |
+|---|---|---|---|---|
+| M01 | 01/12 | 08/12 | #56 | Commencé une fois la stack acceptée (07/12) |
+| M02 | 02/12 | 09/12 | #57, #123 | |
+| M03 | 03/12 | ouverte | #58 | |
+| M04 | 02/12 | 09/12 | #59 | |
+| M05 | 04/12 | 12/12 | #60, #61 | |
+| M06 | 05/12 | 13/12 | #62 | |
+| M07 | 07/12 | 11/12 | #63, #64 | Connexion Gmail et renouvellement des jetons ajoutés le 14/12 (#217) |
+| M08 | 03/12 | 09/12 | #65 | |
+| M09 | 04/12 | 09/12 | #66 | Noms affichés, icônes et schémas des nœuds ajoutés le 13/12 (#187, #207) |
+| M10 | 05/12 | 11/12 | #67, #68 | |
+| M11 | 07/12 | 11/12 | #69, #70 | |
+| M12 | 09/12 | 11/12 | #71, #72 | Chaîne moteur M04 → M12 faite en 3 jours au lieu de 8 |
+| M13 | 09/12 | 11/12 | #73, #74 | |
+| M14 | 03/12 | 11/12 | #75 | |
+| M15 | 03/12 | ouverte | #76 | `GET /health` existe depuis M01 ; les vérifications SYS-HEALTH v1 ne sont pas faites |
+| M16 | 02/12 | 13/12 | #77, #78, #211 | Charte Blocs appliquée (non prévue, voir le journal) |
+| M17 | 05/12 | 14/12 | #79, #80 | |
+| M18 | 09/12 | 14/12 | #81 | |
+| M19 | 08/12 | 14/12 | #82, #83, #84, #239 | Canevas remplacé par un formulaire en trois étapes (voir le journal) |
+| M20 | 10/12 | 13/12 | #192, #85 | |
+| M21 | 02/12 | 12/12 | #86, #87 | |
+| M22 | 06/12 | 13/12 | #88, #89 | |
+| M23 | 09/12 | 14/12 | #90, #91 | |
+| M24 | 10/12 | en partie | #92, #186 faites ; #93 (historique des exécutions) ouverte | |
+| M25 | 10/12 | 09/12 | #94 | Fait par David, un jour en avance |
+| M26 | 10/12 | en partie | #95 faite (ADR-0015) ; #96 ouverte, ADR-0014 acceptée (#154) | |
+| M27 | 11/12 | en partie | #99 faite ; #97, #98, #100 ouvertes | |
+| M28 | 12/12 | 14/12 | #101, #102 | |
+| M29 | 12/12 | ouverte | #103–#106 | |
+| M30 | 13/12 | ouverte | #107–#110 | |
 
 ## Phase 3 : Produit final (15/12 → 18/01)
 
@@ -135,3 +172,11 @@ La **chaîne du moteur de workflows (M04 → M12)**, portée par Léandre, est l
 | 2026-12-01 | Proposition mobile passée de Kotlin + Compose à Flutter (#45). | Les trois spikes mobile ont atteint toutes les étapes ; Compose avait la courbe d'apprentissage la plus raide pour un seul développeur mobile. | ADR-0004 et partie B du choix techno réécrits. |
 | 2026-12-07 | Stack acceptée (ADR-0002, 0004, 0005, PR #49) : NestJS, PostgreSQL, React + React Flow pour le web, **React Native avec Expo** pour le mobile au lieu de Flutter. P17 fait par Léandre (repris à Romane avec son accord). | Un seul langage (TypeScript) pour le serveur et les deux clients, donc chaque membre peut relire n'importe quelle PR ; React Native a eu le meilleur résultat OAuth des spikes (PKCE et `state` intégrés). Svelte n'a montré aucun avantage technique sur React. | React Native a la note la plus basse de la matrice mobile (65/85 contre 68 et 67). L'APK autonome demande un build release (M25 plus lourd) ; les textes sont dans des tables TypeScript au lieu des ressources Android ; notre lecture de la règle sur les frameworks (React et React Native sont deux frameworks) doit tenir. M21–M25 reformulées pour Expo. |
 | 2026-12-07 | Les tâches Docker M01 (monorepo + Compose minimal), M25 (Compose complet + build de l'APK) et F17 (CD) passent de David à Léandre. | Léandre prend tout le travail Docker ; David garde l'auth, l'OAuth, la CI (M02), les secrets (M03) et les services du MVP (M13), une charge déjà signalée dans l'analyse du planning. | Dates inchangées. La charge de Léandre augmente : M01 est juste avant sa chaîne critique (M04 → M12), le 10/12 compte 1,5 jour (M25 + M26), et F17 chevauche F12 (critique) et F16. Accord de David et de l'équipe. |
+| 2026-12-08 | La phase 2 a commencé avec une semaine de retard : ADR 0002, 0004 et 0005 acceptées le 07/12 (P17 était prévu le 27/11), ADR 0006 à 0009 le 08/12, M01 fait le 08/12 au lieu du 01/12 (#49, #56, #120). | Le choix mobile a changé deux fois (Compose, Flutter, puis React Native), et le code ne pouvait pas commencer avant les décisions sur l'ORM, le format des workflows, le générateur de client et le déploiement (ADR 0006 à 0009). | La phase 2 est passée de 10 à 6 jours (08/12 → 14/12) en gardant la date du jalon. Les tâches ont tourné en parallèle au lieu de se suivre ; la chaîne moteur M04 → M12 a pris 3 jours (09–11/12) au lieu de 8. |
+| 2026-12-08 | M25 (Compose complet + build de l'APK) passe de Léandre à David (#94, fait le 09/12 par #131). | Convenu avec David le 08/12 : la tâche s'appuie sur son travail de CI (M02, #57) pendant que Léandre était sur la chaîne moteur. | Aucun sur les dates : M25 fermée un jour en avance. Léandre garde M01 et F17. |
+| 2026-12-08 | Toutes les tâches du MVP chargées en issues d'au plus un jour : M05, M07, M10–M13, M16, M17, M19, M21–M24 découpées en issues a/b/c/d ; M26–M30 découpées par membre. | Une issue = une branche = une PR (`WORKFLOW.md`) ; une issue d'un jour montre un retard le jour même. | Plus d'issues à suivre sur le tableau (environ 60 pour la phase 2). |
+| 2026-12-09 | Release-please, tags de version et vérification du titre des PR ajoutés (ADR-0010, #129, #138). Non prévu. | Chaque soutenance montre une version numérotée avec son journal ; les Conventional Commits sont vérifiés sur chaque PR. | Le premier passage a publié 1.0.0 au lieu de 0.1.0 et a dû être corrigé (#140, #143, #144). Versions 0.1.0 à 0.4.0 depuis. |
+| 2026-12-13 | Points d'accès serveur ajoutés à la demande des clients (mobile, en préparation de F13 : #187–#190 ; web : #192, #207) : `GET /me` (#189), `lastRun` sur les workflows (#188), historique des exécutions avec le détail des étapes (#192, #230), noms affichés, icônes et schémas dans `about.json` (#187, #207), service à reconnecter sur une exécution en échec (#190). | Les écrans de liste, d'historique et le constructeur avaient besoin de données absentes du contrat. Chacun est passé par le contrat OpenAPI et son test. | Environ 7 petites PR serveur les 13 et 14/12, sur le temps de Léandre prévu pour M27. |
+| 2026-12-13 | Charte Blocs (#181) appliquée au web (#211) et à l'app mobile (icône, écran de démarrage, animation de lancement, police Manrope : #219–#222, ADR 0019 à 0022), puis maquettes des deux clients (#242, #244). Non prévu. | Une seule identité visuelle sur les deux clients pour la démo, et les maquettes comme référence pour le produit final (F11, F13). | Quatre issues mobile faites le 14/12 pendant que l'historique des exécutions mobile (M24b, #93) restait ouverte ; une issue web en plus (#211). Quatre ADR en plus. |
+| 2026-12-14 | Constructeur web : le canevas React Flow (M19a, M19b : #158, #201) est remplacé par un formulaire en trois étapes (déclencheur, condition, réactions) avec Tailwind sur les jetons Blocs (#246, ADR-0023 proposée). M19c, M19d et la partie web de M27 passent de Romane à Léandre (#84, #239, #99). | Le format des workflows a une forme fixe (ADR-0008) : un canevas libre laissait dessiner des graphes que le serveur ne peut pas stocker ; relier des nœuds au clavier demandait déjà un formulaire à côté (ADR-0005). Les maquettes (#245) utilisaient un formulaire par étapes. | Le travail de canevas de M19a–b est remplacé ; l'ADR-0005 cite encore React Flow et doit être mise à jour ; les tests de bout en bout du constructeur et de la démo sont obsolètes (confiés à Thomas dans #246) ; la partie web de M27 fermée le jour de la soutenance. |
+| 2026-12-14 | À la soutenance du MVP, encore ouvertes : M27 serveur, services et mobile (#97, #98, #100), M03 (#58), M15 (#76), M24b (#93), M26-R (#96), M29 (#103–#106). | Conséquence du démarrage en retard d'une semaine ci-dessus ; le travail est allé d'abord au chemin critique et au parcours de démo. | Reporté à F01 (rétrospective du MVP, 15/12) : chaque issue ouverte y est fermée ou replanifiée. M28 écrite avant la fermeture de M27 (#101). |
