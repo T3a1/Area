@@ -4,6 +4,7 @@ import { saveSession } from '../api/session'
 import { serverErrorKey } from './authErrors'
 import { AuthPage } from './AuthPage'
 import { CredentialsForm, type Credentials } from './CredentialsForm'
+import { GoogleButton } from './GoogleButton'
 
 // Where a logged-in user lands until the router (ADR-0013) can send them back to the page they asked for.
 const afterLogin = '/workflows'
@@ -26,6 +27,7 @@ export function LoginPage() {
   return (
     <AuthPage page="login">
       <CredentialsForm mode="login" onSubmit={logIn} />
+      <GoogleButton />
       <p className="auth__switch">
         {t('auth.login.noAccount')} <a href="/register">{t('auth.login.registerLink')}</a>
       </p>

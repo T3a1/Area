@@ -9,6 +9,7 @@ export const WorkflowBuilderPage = lazy(() =>
 export const HomePage = () => <PlaceholderPage page="home" />
 
 export { ConfirmPage } from '../auth/ConfirmPage'
+export { GoogleReturnPage } from '../auth/GoogleReturnPage'
 export { LoginPage } from '../auth/LoginPage'
 export { RegisterPage } from '../auth/RegisterPage'
 
