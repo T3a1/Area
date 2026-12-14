@@ -238,5 +238,35 @@
     "stepLabel": "{{service}} · {{reaction}}",
     "removedStep": "Étape {{id}} (plus dans le workflow)",
     "pickWorkflow": "Choisissez un workflow"
+  },
+  "services": {
+    "loading": "Chargement des services…",
+    "empty": "Aucun service n'est encore disponible sur ce serveur.",
+    "connectedSince": "Connecté depuis le",
+    "notConnected": "Non connecté",
+    "connect": "Connecter",
+    "disconnect": "Déconnecter",
+    "redirecting": "Ouverture de {{name}} pour autoriser la connexion…",
+    "connectFailed": "{{name}} n'a pas pu être connecté.",
+    "disconnectFailed": "{{name}} n'a pas pu être déconnecté.",
+    "disconnected": "{{name}} est déconnecté.",
+    "retry": "Réessayer",
+    "confirm": {
+      "question": "Déconnecter {{name}} ? Les workflows qui l'utilisent s'arrêteront jusqu'à ce que vous le reconnectiez.",
+      "yes": "Déconnecter",
+      "cancel": "Annuler"
+    },
+    "return": {
+      "connected": "{{name}} est connecté.",
+      "error": "{{name}} n'a pas été connecté : l'autorisation a été refusée ou a échoué. Réessayez."
+    },
+    "errors": {
+      "signedOut": "Votre session est terminée. Connectez-vous pour gérer vos services.",
+      "unknownService": "Ce service n'existe pas sur ce serveur.",
+      "notConfigured": "Ce service n'est pas encore configuré sur ce serveur. Contactez l'administrateur.",
+      "refused": "Le serveur a refusé la demande.",
+      "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      "server": "Le serveur n'a pas pu traiter la demande. Réessayez dans un instant."
+    }
   }
 }

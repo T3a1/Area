@@ -5,7 +5,7 @@ import { readSession } from './session'
 
 // The only way screens call the server (ADR-0009). In Docker, Caddy forwards /api/* to the server;
 // set VITE_API_URL to the server origin when the web client is served elsewhere (e.g. `npm run dev`).
-const baseUrl: string = import.meta.env.VITE_API_URL ?? '/api'
+export const baseUrl: string = import.meta.env.VITE_API_URL ?? '/api'
 
 const bearer: Middleware = {
   onRequest({ request }) {

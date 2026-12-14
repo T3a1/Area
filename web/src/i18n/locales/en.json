@@ -238,5 +238,35 @@
     "stepLabel": "{{service}} · {{reaction}}",
     "removedStep": "Step {{id}} (no longer in the workflow)",
     "pickWorkflow": "Pick a workflow"
+  },
+  "services": {
+    "loading": "Loading services…",
+    "empty": "No service is available on this server yet.",
+    "connectedSince": "Connected since",
+    "notConnected": "Not connected",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "redirecting": "Opening {{name}} to authorize the connection…",
+    "connectFailed": "{{name}} could not be connected.",
+    "disconnectFailed": "{{name}} could not be disconnected.",
+    "disconnected": "{{name}} is disconnected.",
+    "retry": "Try again",
+    "confirm": {
+      "question": "Disconnect {{name}}? Workflows that use it will stop until you connect it again.",
+      "yes": "Disconnect",
+      "cancel": "Cancel"
+    },
+    "return": {
+      "connected": "{{name}} is connected.",
+      "error": "{{name}} was not connected: the authorization was refused or failed. Try again."
+    },
+    "errors": {
+      "signedOut": "Your session has ended. Log in to manage your services.",
+      "unknownService": "This service does not exist on this server.",
+      "notConfigured": "This service is not set up on this server yet. Ask the administrator.",
+      "refused": "The server refused the request.",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "server": "The server could not handle the request. Try again in a moment."
+    }
   }
 }
