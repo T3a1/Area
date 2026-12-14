@@ -1,6 +1,6 @@
 # Project WBS (work breakdown structure)
 
-> 🇫🇷 [project-wbs.fr.md](project-wbs.fr.md) · Status: **Draft v1 (2026-11-23)**: reviewed every Monday; changes are recorded at the bottom.
+> 🇫🇷 [project-wbs.fr.md](project-wbs.fr.md) · Status: **v2 (2026-12-14)**, updated for the MVP defense: reviewed every Monday; changes are recorded at the bottom. Architecture: [`docs/architecture.md`](../docs/architecture.md).
 
 Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the **critical path**: if one slips, a milestone slips. Owners follow the agreed split: Romane (web, accessibility), Léandre (server, engine, Docker), Thomas (mobile), David (auth, CI, secrets).
 
@@ -61,13 +61,50 @@ Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the *
 | M22 | Mobile: generated TypeScript API client + auth screens (incl. Google via `expo-auth-session`, PKCE) | Thomas | 2 | M21, M05, M14 | 05/12 | 06/12 |  |
 | M23 | Mobile: services subscription (Custom Tabs via `expo-web-browser`) | Thomas | 1.5 | M22, M07 | 08/12 | 09/12 |  |
 | M24 | Mobile: workflow list, enable/disable, runs | Thomas | 1.5 | M23, M11 | 09/12 | 10/12 |  |
-| M25 | Docker Compose full stack + APK build service (release build `assembleRelease`, no EAS) | Léandre | 1 | M02, M21 | 10/12 | 10/12 |  |
+| M25 | Docker Compose full stack + APK build service (release build `assembleRelease`, no EAS) | David | 1 | M02, M21 | 10/12 | 10/12 |  |
 | M26 | ADRs: workflow engine, hook deduplication, token storage | Romane, Léandre | 0.5 | M12 | 10/12 | 10/12 |  |
 | M27 | End-to-end MVP workflow (trigger + 2 reactions + 1 condition) on both clients | ALL | 1 | M12, M13, M19, M24, M25 | 11/12 | 11/12 | 🔴 |
 | M28 | Technical documentation v1 + updated plan + analysis of changes | Léandre, David | 1 | M27 | 12/12 | 12/12 | 🔴 |
 | M29 | Decide on the (last) feature-selection revision | ALL | 0.25 | M27 | 12/12 | 12/12 |  |
 | M30 | MVP rehearsal + fallback demo recording | ALL | 0.5 | M28 | 13/12 | 13/12 | 🔴 |
 | ◆2 | **Milestone 2: MVP defense** | ALL | — | M30 | 14/12 | 14/12 | 🔴 |
+
+### MVP outcome (14/12)
+
+Planned dates above are the baseline and are kept for comparison. Actual dates are the day the last issue of the task closed; evidence is the issue (and its PR).
+
+| ID | Planned end | Actual | Evidence | Note |
+|---|---|---|---|---|
+| M01 | 01/12 | 08/12 | #56 | Started once the stack was accepted (07/12) |
+| M02 | 02/12 | 09/12 | #57, #123 | |
+| M03 | 03/12 | open | #58 | |
+| M04 | 02/12 | 09/12 | #59 | |
+| M05 | 04/12 | 12/12 | #60, #61 | |
+| M06 | 05/12 | 13/12 | #62 | |
+| M07 | 07/12 | 11/12 | #63, #64 | Gmail connection and token refresh added on 14/12 (#217) |
+| M08 | 03/12 | 09/12 | #65 | |
+| M09 | 04/12 | 09/12 | #66 | Display names, icons and node schemas added on 13/12 (#187, #207) |
+| M10 | 05/12 | 11/12 | #67, #68 | |
+| M11 | 07/12 | 11/12 | #69, #70 | |
+| M12 | 09/12 | 11/12 | #71, #72 | Engine chain M04 → M12 done in 3 days instead of 8 |
+| M13 | 09/12 | 11/12 | #73, #74 | |
+| M14 | 03/12 | 11/12 | #75 | |
+| M15 | 03/12 | open | #76 | `GET /health` exists since M01; the SYS-HEALTH v1 checks are not done |
+| M16 | 02/12 | 13/12 | #77, #78, #211 | Blocs brand guidelines applied (unplanned, see change log) |
+| M17 | 05/12 | 14/12 | #79, #80 | |
+| M18 | 09/12 | 14/12 | #81 | |
+| M19 | 08/12 | 14/12 | #82, #83, #84, #239 | Canvas replaced by a three-step form (see change log) |
+| M20 | 10/12 | 13/12 | #192, #85 | |
+| M21 | 02/12 | 12/12 | #86, #87 | |
+| M22 | 06/12 | 13/12 | #88, #89 | |
+| M23 | 09/12 | 14/12 | #90, #91 | |
+| M24 | 10/12 | partly | #92, #186 done; #93 (run history) open | |
+| M25 | 10/12 | 09/12 | #94 | Done by David, a day early |
+| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 accepted (#154) | |
+| M27 | 11/12 | partly | #99 done; #97, #98, #100 open | |
+| M28 | 12/12 | 14/12 | #101, #102 | |
+| M29 | 12/12 | open | #103–#106 | |
+| M30 | 13/12 | open | #107–#110 | |
 
 ## Phase 3: Final product (15/12 → 18/01)
 
@@ -135,3 +172,11 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 | 2026-12-01 | Mobile proposal changed from Kotlin + Compose to Flutter (#45). | All three mobile spikes reached every step; Compose had the steepest learning curve for a single mobile developer. | ADR-0004 and tech selection part B rewritten. |
 | 2026-12-07 | Stack accepted (ADR-0002, 0004, 0005, PR #49): NestJS, PostgreSQL, React + React Flow for web, **React Native with Expo** for mobile instead of Flutter. P17 done by Léandre (taken over from Romane with her agreement). | One language (TypeScript) for the server and both clients, so any member can review any PR; React Native had the best OAuth result of the spikes (PKCE and `state` built in). Svelte showed no technical advantage over React. | React Native has the lowest mobile matrix score (65/85 against 68 and 67). Standalone APK needs a release build (M25 heavier); strings live in TypeScript tables instead of Android resources; our reading of the framework rule (React and React Native are two frameworks) must hold. M21–M25 reworded for Expo. |
 | 2026-12-07 | Docker tasks M01 (monorepo + Compose skeleton), M25 (full Compose stack + APK build) and F17 (CD) move from David to Léandre. | Léandre takes all the Docker work; David keeps auth, OAuth, CI (M02), secrets (M03) and the MVP services (M13), a load already flagged in the schedule analysis. | Dates unchanged. Léandre's load rises: M01 sits just before his critical chain (M04 → M12), 10/12 holds 1.5 days (M25 + M26), and F17 overlaps F12 (critical) and F16. Agreed by David and the team. |
+| 2026-12-08 | Phase 2 started one week late: ADRs 0002, 0004 and 0005 accepted on 07/12 (P17 was planned on 27/11), ADRs 0006–0009 on 08/12, M01 done on 08/12 instead of 01/12 (#49, #56, #120). | The mobile choice changed twice (Compose, Flutter, then React Native), and the code could not start before the ORM, workflow format, client generator and deployment decisions (ADR-0006 to 0009). | Phase 2 shrank from 10 to 6 days (08/12 → 14/12) with the milestone date kept. Tasks ran in parallel instead of in sequence; the engine chain M04 → M12 took 3 days (09–11/12) instead of 8. |
+| 2026-12-08 | M25 (full Compose stack + APK build) moves from Léandre to David (#94, done on 09/12 by #131). | Agreed with David on 08/12: it builds on his CI work (M02, #57) while Léandre was on the engine chain. | None on dates: M25 closed a day early. Léandre keeps M01 and F17. |
+| 2026-12-08 | Every MVP task loaded as issues of at most one day: M05, M07, M10–M13, M16, M17, M19, M21–M24 split into a/b/c/d issues; M26–M30 split per member. | One issue = one branch = one PR (`WORKFLOW.md`); a one-day issue shows a slip the same day. | More issues to track on the board (about 60 for Phase 2). |
+| 2026-12-09 | Release-please, version tags and a PR title check added (ADR-0010, #129, #138). Not in the plan. | Each defense shows a numbered version with its change log; Conventional Commits are checked on every PR. | The first run published 1.0.0 instead of 0.1.0 and had to be corrected (#140, #143, #144). Releases 0.1.0 to 0.4.0 since. |
+| 2026-12-13 | Server endpoints added at the clients' request (mobile, ahead of F13: #187–#190; web: #192, #207): `GET /me` (#189), `lastRun` on workflows (#188), run history with step details (#192, #230), display names, icons and schemas in `about.json` (#187, #207), service to reconnect on a failed run (#190). | The list, history and builder screens needed data that the contract did not have. Each went through the OpenAPI contract and its test. | About 7 small server PRs on 13–14/12, on Léandre's time planned for M27. |
+| 2026-12-13 | Blocs brand guidelines (#181) applied to the web (#211) and the mobile app (icon, splash screen, startup animation, Manrope font: #219–#222, ADRs 0019–0022), then mockups for both clients (#242, #244). Not in the plan. | One visual identity on both clients for the demo, and the mockups as the reference for the final product (F11, F13). | Four mobile issues done on 14/12 while the mobile run history (M24b, #93) stayed open; one extra web issue (#211). Four extra ADRs. |
+| 2026-12-14 | Web builder: the React Flow canvas (M19a, M19b: #158, #201) is replaced by a three-step form (trigger, condition, reactions) with Tailwind on the Blocs tokens (#246, ADR-0023 proposed). M19c, M19d and the web part of M27 move from Romane to Léandre (#84, #239, #99). | The workflow format has a fixed shape (ADR-0008), so a free canvas let users draw graphs the server cannot store; connecting nodes with the keyboard already needed a side form (ADR-0005). The mockups (#245) used a step form. | The canvas work of M19a–b is replaced; ADR-0005 still names React Flow and must be updated; the builder and demo end-to-end tests are out of date (handed to Thomas in #246); M27 web closed on the defense day. |
+| 2026-12-14 | At the MVP defense, still open: M27 server, services and mobile (#97, #98, #100), M03 (#58), M15 (#76), M24b (#93), M26-R (#96), M29 (#103–#106). | Consequence of the one-week late start above; work went first to the critical path and the demo flow. | Carried into F01 (MVP retrospective, 15/12): each open issue is closed or rescheduled there. M28 written before M27 closed (#101). |
