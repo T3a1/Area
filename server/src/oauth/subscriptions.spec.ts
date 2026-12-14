@@ -140,6 +140,101 @@ describe('OAuth2 subscriptions', () => {
     vi.restoreAllMocks();
   });
 
+  describe('gmail', () => {
+    async function connect(answer: object) {
+      vi.stubEnv('GOOGLE_CLIENT_ID', 'google-id');
+      vi.stubEnv('GOOGLE_CLIENT_SECRET', 'google-secret');
+      const { body } = await as(alice)
+        .post('/subscriptions/gmail')
+        .send({ returnTo: 'area://services' })
+        .expect(200);
+      const url = new URL(body.authorizeUrl);
+      providerAnswers(answer);
+      const response = await http()
+        .get('/oauth/callback/gmail')
+        .query({ code: 'the-code', state: url.searchParams.get('state') })
+        .expect(302);
+      fetchMock.mockClear();
+      return { url, location: response.headers.location };
+    }
+
+    const accessToken = () =>
+      app.get(SubscriptionsService).accessToken(alice, 'gmail');
+
+    const expired = {
+      access_token: 'ya29_clear_old',
+      refresh_token: 'clear_refresh',
+      expires_in: 0,
+    };
+
+    it('asks Google for offline access to send mails', async () => {
+      const { url, location } = await connect({ access_token: 'ya29_clear' });
+
+      expect(url.origin + url.pathname).toBe(
+        'https://accounts.google.com/o/oauth2/v2/auth',
+      );
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({
+        client_id: 'google-id',
+        redirect_uri: 'http://localhost:8081/api/oauth/callback/gmail',
+        scope: 'https://www.googleapis.com/auth/gmail.send',
+        access_type: 'offline',
+        prompt: 'consent',
+      });
+      expect(location).toBe('area://services?service=gmail&status=connected');
+    });
+
+    it('uses a token that is still valid without calling Google', async () => {
+      await connect({ ...expired, expires_in: 3600 });
+
+      expect(await accessToken()).toBe('ya29_clear_old');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('renews an expired token and keeps the refresh token', async () => {
+      await connect(expired);
+      const refreshToken = tokens.rows[0].refreshTokenCiphertext;
+      providerAnswers({ access_token: 'ya29_clear_new', expires_in: 3600 });
+
+      expect(await accessToken()).toBe('ya29_clear_new');
+      expect(await accessToken()).toBe('ya29_clear_new');
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(
+        Object.fromEntries(fetchMock.mock.calls[0][1]!.body as URLSearchParams),
+      ).toEqual({
+        grant_type: 'refresh_token',
+        client_id: 'google-id',
+        client_secret: 'google-secret',
+        refresh_token: 'clear_refresh',
+      });
+      expect(tokens.rows[0].refreshTokenCiphertext).toBe(refreshToken);
+      expect(JSON.stringify(tokens.rows)).not.toContain('clear');
+    });
+
+    it('asks to reconnect when Google revoked the refresh token', async () => {
+      await connect(expired);
+      providerAnswers({ error: 'invalid_grant' }, 400);
+
+      await expect(accessToken()).rejects.toThrow(NotSubscribedError);
+    });
+
+    it('asks to reconnect when there is no refresh token', async () => {
+      await connect({ access_token: 'ya29_clear', expires_in: 0 });
+
+      await expect(accessToken()).rejects.toThrow(NotSubscribedError);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('does not ask to reconnect when Google is down', async () => {
+      await connect(expired);
+      providerAnswers({}, 503);
+
+      await expect(accessToken()).rejects.toThrow(
+        'Could not refresh the gmail token.',
+      );
+    });
+  });
+
   it('answers 401 without an authenticated user', async () => {
     await http().get('/subscriptions').expect(401);
     await http().post('/subscriptions/github').expect(401);
