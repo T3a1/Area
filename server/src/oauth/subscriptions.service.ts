@@ -12,6 +12,9 @@ import { findOauthProvider, type OauthProvider } from './oauth-providers.js';
 import { createState, verifyState } from './oauth-state.js';
 import { TokenCipher } from './token-cipher.js';
 
+/** An access token this close to its end is renewed before use. */
+const EXPIRY_MARGIN_MS = 60_000;
+
 export interface CallbackQuery {
   code?: string;
   state?: string;
@@ -29,6 +32,7 @@ interface TokenResponse {
   refresh_token?: unknown;
   expires_in?: unknown;
   scope?: unknown;
+  error?: unknown;
 }
 
 interface ProviderTokens {
@@ -77,6 +81,11 @@ export class SubscriptionsService {
     url.searchParams.set('redirect_uri', this.config.redirectUri(service));
     url.searchParams.set('scope', provider.scopes.join(' '));
     url.searchParams.set('state', state);
+    for (const [name, value] of Object.entries(
+      provider.authorizeParams ?? {},
+    )) {
+      url.searchParams.set(name, value);
+    }
     return url.toString();
   }
 
@@ -126,10 +135,76 @@ export class SubscriptionsService {
     if (!token) {
       throw new NotSubscribedError(service);
     }
+    if (
+      token.expiresAt &&
+      token.expiresAt.getTime() <= Date.now() + EXPIRY_MARGIN_MS
+    ) {
+      return this.refresh(userId, service, token);
+    }
     return this.cipher.decrypt(token.accessTokenCiphertext, {
       service,
       userId,
       kind: 'access',
+    });
+  }
+
+  /**
+   * Gets a new access token with the refresh token. `NotSubscribedError` means
+   * only reconnecting can help; any other failure may work on a later try.
+   */
+  private async refresh(
+    userId: string,
+    service: string,
+    token: Token,
+  ): Promise<string> {
+    if (!token.refreshTokenCiphertext) throw new NotSubscribedError(service);
+    const provider = this.provider(service);
+    const client = this.client(provider);
+    const response = await this.requestToken(provider, {
+      grant_type: 'refresh_token',
+      client_id: client.clientId,
+      client_secret: client.clientSecret,
+      refresh_token: this.cipher.decrypt(token.refreshTokenCiphertext, {
+        service,
+        userId,
+        kind: 'refresh',
+      }),
+    });
+    const body = (await response.json().catch(() => ({}))) as TokenResponse;
+    // Revoked or expired refresh token (RFC 6749, section 5.2).
+    if (body.error === 'invalid_grant') throw new NotSubscribedError(service);
+    const tokens = response.ok ? this.readTokens(body) : null;
+    if (!tokens) {
+      throw new Error(`Could not refresh the ${service} token.`);
+    }
+
+    token.accessTokenCiphertext = this.cipher.encrypt(tokens.accessToken, {
+      service,
+      userId,
+      kind: 'access',
+    });
+    // Providers that do not rotate the refresh token send none back.
+    if (tokens.refreshToken !== null) {
+      token.refreshTokenCiphertext = this.cipher.encrypt(tokens.refreshToken, {
+        service,
+        userId,
+        kind: 'refresh',
+      });
+    }
+    token.expiresAt = tokens.expiresAt;
+    await this.tokens.save(token);
+    return tokens.accessToken;
+  }
+
+  private requestToken(
+    provider: OauthProvider,
+    params: Record<string, string>,
+  ): Promise<Response> {
+    return fetch(provider.tokenUrl, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams(params),
+      signal: AbortSignal.timeout(10_000),
     });
   }
 
@@ -163,20 +238,19 @@ export class SubscriptionsService {
     code: string,
   ): Promise<ProviderTokens | null> {
     const client = this.client(provider);
-    const response = await fetch(provider.tokenUrl, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        client_id: client.clientId,
-        client_secret: client.clientSecret,
-        code,
-        redirect_uri: this.config.redirectUri(provider.service),
-      }),
+    const response = await this.requestToken(provider, {
+      grant_type: 'authorization_code',
+      client_id: client.clientId,
+      client_secret: client.clientSecret,
+      code,
+      redirect_uri: this.config.redirectUri(provider.service),
     });
     if (!response.ok) return null;
 
-    const body = (await response.json()) as TokenResponse;
+    return this.readTokens((await response.json()) as TokenResponse);
+  }
+
+  private readTokens(body: TokenResponse): ProviderTokens | null {
     if (typeof body.access_token !== 'string' || !body.access_token) {
       return null;
     }
