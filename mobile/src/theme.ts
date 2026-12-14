@@ -19,6 +19,7 @@ export const colors = {
   mint: '#D3F3E3',
   pink: '#FFD6D1',
   blue: '#D6E8FF',
+  ink: '#111111',
 } as const;
 
 /** Card colors, used in turn down a list. */
