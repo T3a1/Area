@@ -1,42 +1,56 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SessionProvider, useSession } from '../src/auth/SessionContext';
+import StartupAnimation from '../src/components/StartupAnimation';
 import { colors } from '../src/theme';
 
-// Keep the native splash screen until the session is read,
+// Keep the native splash screen until the startup animation
+// draws the same frame, then fade it out under the animation.
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 200, fade: true });
+
+const hideSplash = () => SplashScreen.hide();
 
 /**
  * Root of the app: shares the session, then shows the screens the user may open.
  *
- * @returns The provider and the root stack.
+ * @returns The provider, the root stack and, at launch, the startup animation over it.
  */
 export default function RootLayout() {
+  const [starting, setStarting] = useState(true);
+  const finish = useCallback(() => setStarting(false), []);
   return (
     <SessionProvider>
-      <RootStack />
-      <StatusBar style="dark" />
+      <View style={styles.root}>
+        <RootStack />
+        {starting && <Startup onFinish={finish} />}
+      </View>
+      <StatusBar style={starting ? 'light' : 'dark'} />
     </SessionProvider>
   );
+}
+
+/**
+ * Startup animation, told when the session is read.
+ *
+ * @returns The animation overlay.
+ */
+function Startup({ onFinish }: { onFinish: () => void }) {
+  const { ready } = useSession();
+  return <StartupAnimation ready={ready} onShown={hideSplash} onFinish={onFinish} />;
 }
 
 /**
  * Stack of screens, guarded by the session state. When a guard turns false,
  * Expo Router leaves the screen for the first one still allowed, in the order below.
  *
- * @returns An ink screen under the native splash while storage is read, then the stack.
+ * @returns An ink screen under the startup animation while storage is read, then the stack.
  */
 function RootStack() {
   const { ready, serverAddress, session } = useSession();
-  useEffect(() => {
-    if (ready) {
-      SplashScreen.hide();
-    }
-  }, [ready]);
   if (!ready) {
     return <View style={styles.loading} />;
   }
@@ -58,6 +72,7 @@ function RootStack() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   loading: { flex: 1, backgroundColor: colors.ink },
   content: { backgroundColor: colors.background },
 });
