@@ -59,6 +59,8 @@ export const en = {
   serviceConnect: 'Connect {service}',
   serviceNotConfigured: 'This service is not set up on the server yet.',
   subscribeFailed: 'The service could not be connected. Try again.',
+  serviceDisconnect: 'Disconnect {service}',
+  unsubscribeFailed: 'The service could not be disconnected. Try again.',
   workflowPaused: 'paused',
   workflowNeverRun: 'never run',
   workflowRunning: 'running',

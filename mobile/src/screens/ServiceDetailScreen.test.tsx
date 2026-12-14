@@ -2,11 +2,11 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createApiClient } from '../api/client';
 import { format, strings } from '../i18n';
-import { subscribeService } from '../services/subscribe';
+import { subscribeService, unsubscribeService } from '../services/subscribe';
 import { service } from '../workflows/fixtures';
 import { ServiceDetailScreen } from './ServiceDetailScreen';
 
-jest.mock('../services/subscribe', () => ({ subscribeService: jest.fn() }));
+jest.mock('../services/subscribe', () => ({ subscribeService: jest.fn(), unsubscribeService: jest.fn() }));
 
 const BASE_URL = 'https://area.example.com';
 /** Size and system bars of a phone, for the safe area. */
@@ -208,7 +208,54 @@ describe('ServiceDetailScreen', () => {
       await renderScreen(name, { subscribed });
 
       await screen.findByText(name === 'github' ? 'New issue' : 'Every day');
-      expect(screen.queryByRole('button', { name: /GitHub|Timer/ })).not.toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: CONNECT })).not.toBeOnTheScreen();
+    });
+  });
+
+  describe('disconnect button', () => {
+    const CONNECT = format(strings.serviceConnect, { service: 'GitHub' });
+    const DISCONNECT = format(strings.serviceDisconnect, { service: 'GitHub' });
+    beforeEach(() => {
+      jest.mocked(unsubscribeService).mockReset();
+    });
+
+    test('disconnects, then shows the service to connect', async () => {
+      const user = userEvent.setup();
+      const subscribed = ['github'];
+      jest.mocked(unsubscribeService).mockImplementation(async () => {
+        subscribed.length = 0;
+        return { type: 'disconnected' };
+      });
+      await renderScreen('github', { subscribed });
+
+      await user.press(await screen.findByRole('button', { name: DISCONNECT }));
+
+      expect(await screen.findByText(strings.serviceToConnect)).toBeOnTheScreen();
+      expect(unsubscribeService).toHaveBeenCalledWith(expect.anything(), 'github');
+      expect(screen.getByRole('button', { name: CONNECT })).toBeEnabled();
+      expect(screen.queryByRole('button', { name: DISCONNECT })).not.toBeOnTheScreen();
+    });
+
+    test('shows why it failed and keeps the service connected', async () => {
+      const user = userEvent.setup();
+      jest.mocked(unsubscribeService).mockResolvedValue({
+        type: 'error',
+        message: strings.serverUnreachable,
+      });
+      await renderScreen('github', { subscribed: ['github'] });
+
+      await user.press(await screen.findByRole('button', { name: DISCONNECT }));
+
+      expect(await screen.findByText(strings.serverUnreachable)).toBeOnTheScreen();
+      expect(screen.getByText(strings.serviceConnected)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: DISCONNECT })).toBeEnabled();
+    });
+
+    test('is not shown for a service without account', async () => {
+      await renderScreen('timer');
+
+      await screen.findByText('Every day');
+      expect(screen.queryByRole('button', { name: /Disconnect|Déconnecter/ })).not.toBeOnTheScreen();
     });
   });
 });
