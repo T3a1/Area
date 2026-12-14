@@ -13,7 +13,7 @@ export { GoogleReturnPage } from '../auth/GoogleReturnPage'
 export { LoginPage } from '../auth/LoginPage'
 export { RegisterPage } from '../auth/RegisterPage'
 
-export const ServicesPage = () => <PlaceholderPage page="services" issue="M18" />
+export { ServicesPage } from '../services/ServicesPage'
 
 export { WorkflowsPage } from '../workflows/WorkflowsPage'
 export { RunsPage } from '../workflows/RunsPage'
