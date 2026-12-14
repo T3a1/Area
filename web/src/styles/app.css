@@ -1,0 +1,208 @@
+/*
+ * Tailwind CSS on top of the AREA Blocs guidelines (docs/design).
+ * blocs.css is a copy of docs/design/tokens.css: it stays the only source of the values, and
+ * the theme below only gives them Tailwind names. Tailwind's own palette and radii are turned off,
+ * so a class can only use a Blocs colour (bg-violet, text-muted, border-ink...) or a Blocs radius.
+ */
+@import 'tailwindcss';
+@import './blocs.css';
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-icon-idle: var(--icon-idle);
+  --color-control-off: var(--control-off);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-divider: var(--line-divider);
+  --color-track: var(--track);
+  --color-handle: var(--handle);
+  --color-violet: var(--violet);
+  --color-yellow: var(--yellow);
+  --color-mint: var(--mint);
+  --color-pink: var(--pink);
+  --color-blue: var(--blue);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning-ink);
+  --color-accent: var(--accent);
+  --color-overlay: var(--overlay);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-alert-icon: var(--alert-icon);
+  --color-strength-medium: var(--strength-medium);
+
+  --radius-*: initial;
+  --radius-xs: var(--radius-xs);
+  --radius-s: var(--radius-s);
+  --radius-m: var(--radius-m);
+  --radius-l: var(--radius-l);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
+  --radius-5xl: var(--radius-5xl);
+  --radius-full: var(--radius-full);
+
+  /* Control heights (h-control-xl, min-h-control-l...). */
+  --spacing-control-xl: var(--control-xl);
+  --spacing-control-l: var(--control-l);
+  --spacing-control-m: var(--control-m);
+  --spacing-control-s: var(--control-s);
+  --spacing-chip: var(--chip-height);
+  --spacing-field: var(--control-field);
+  --container-content: 1120px;
+  --container-flow: 712px;
+  --container-measure: 68ch;
+
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+}
+
+/* Blocs type scale (docs/design, section 4): one utility per text style. */
+@utility type-screen-title {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+@utility type-section-title {
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+@utility type-stat {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+}
+@utility type-sheet-title {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+}
+@utility type-card-title {
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
+}
+@utility type-tile-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 800;
+}
+@utility type-button {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+@utility type-body {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+@utility type-row-title {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+}
+@utility type-body-s {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+}
+@utility type-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+@utility type-caption {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+@utility type-overline {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+@utility type-badge {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 800;
+}
+
+@layer base {
+  :root {
+    /* Blocs is light only (docs/design, section 3). */
+    color-scheme: light;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  body {
+    min-height: 100svh;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 800;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  /* Keyboard focus: 2px accent with a 2px offset, on every control. */
+  :focus-visible {
+    outline: var(--border-strong) solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

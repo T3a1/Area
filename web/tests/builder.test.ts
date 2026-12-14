@@ -1,191 +1,366 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { parseAbout } from '../src/api/about.ts'
+import type { components } from '../src/api/schema.d.ts'
 import {
-  addStep,
-  checkLink,
-  connect,
-  disconnect,
-  emptyComparison,
-  hasCondition,
-  hasTrigger,
-  linksWithout,
+  addReaction,
+  definitionToDraft,
+  draftProblems,
+  draftToDefinition,
+  emptyDraft,
+  keyPathSources,
   nextStepId,
-  removeStep,
-  updateCondition,
-  type StepData,
-  type StepNode,
-} from '../src/builder/builderState.ts'
+  placeServerErrors,
+  readComparison,
+  removeReaction,
+  setCondition,
+  setTrigger,
+  stepParamErrors,
+  toCondition,
+  triggerProblems,
+  updateParams,
+  type Draft,
+} from '../src/features/builder/draft.ts'
+import { insertAt, outputKeyPaths, placeholderLabel } from '../src/features/builder/keyPaths.ts'
+import { fromParams, humanize, isSinglePlaceholder, paramErrors, paramFields, toParams } from '../src/features/builder/params.ts'
+import { findEntry, toCatalogue, type NodeSchema } from '../src/lib/catalogue.ts'
 
-const trigger: StepData = { kind: 'trigger', service: 'github', name: 'issue_opened', description: 'An issue is opened' }
-const post: StepData = { kind: 'reaction', service: 'discord', name: 'post_message', description: 'Post a message' }
-const condition: StepData = { kind: 'condition', comparison: emptyComparison }
-
-describe('parseAbout', () => {
-  it('keeps the services with their actions and reactions', () => {
-    const about = {
-      client: { host: '10.0.0.1' },
-      server: {
-        current_time: 1765000000,
-        services: [
+// The about.json of the demo services, as GET /about.json returns it (ADR-0011 schemas).
+const about: components['schemas']['AboutDto'] = {
+  client: { host: '10.0.0.1' },
+  server: {
+    current_time: 1765000000,
+    services: [
+      {
+        name: 'github',
+        display_name: 'GitHub',
+        icon_url: '/static/services/github.png',
+        needs_subscription: true,
+        actions: [
           {
-            name: 'github',
-            actions: [{ name: 'issue_opened', description: 'An issue is opened', extra: true }],
-            reactions: [],
+            name: 'issue_opened',
+            display_name: 'Issue opened',
+            description: 'An issue is opened',
+            params: { type: 'object', required: ['repo'], properties: { repo: { type: 'string' } } },
+            output: {
+              type: 'object',
+              properties: {
+                title: { type: 'string', description: 'Issue title' },
+                number: { type: 'integer' },
+                user: { type: 'object', properties: { login: { type: 'string' } } },
+                labels: { type: 'array', items: { type: 'string' } },
+              },
+            },
+          },
+        ],
+        reactions: [
+          {
+            name: 'comment',
+            display_name: 'Comment',
+            description: 'Comments on an issue',
+            params: {
+              type: 'object',
+              required: ['repo', 'issue', 'body'],
+              properties: { repo: { type: 'string' }, issue: { type: 'integer' }, body: { type: 'string' } },
+            },
+            output: { type: 'object', properties: { url: { type: 'string' } } },
           },
         ],
       },
-    }
-    assert.deepEqual(parseAbout(about), [
-      { name: 'github', actions: [{ name: 'issue_opened', description: 'An issue is opened' }], reactions: [] },
-    ])
-  })
+      {
+        name: 'discord',
+        display_name: 'Discord',
+        icon_url: '/static/services/discord.png',
+        needs_subscription: true,
+        actions: [],
+        reactions: [
+          {
+            name: 'post_message',
+            display_name: 'Post a message',
+            description: 'Posts a message in a channel',
+            params: {
+              type: 'object',
+              required: ['channel', 'content'],
+              properties: {
+                channel: { type: 'string' },
+                content: { type: 'string' },
+                silent: { type: 'boolean' },
+                tags: { type: 'array', items: { type: 'string' } },
+              },
+            },
+            output: { type: 'object', properties: { id: { type: 'string' } } },
+          },
+        ],
+      },
+    ],
+  },
+}
+const catalogue = toCatalogue(about)
 
-  it('refuses a response without server.services', () => {
-    assert.throws(() => parseAbout({ server: {} }), /server\.services is missing/)
-    assert.throws(() => parseAbout(null), /server\.services is missing/)
-  })
-
-  it('names the malformed service', () => {
-    const about = { server: { services: [{ name: 'timer', actions: [], reactions: [{ name: 'tick' }] }] } }
-    assert.throws(() => parseAbout(about), /server\.services\.0 is malformed/)
+describe('toCatalogue', () => {
+  it('keeps the names, display names and schemas of each step', () => {
+    assert.equal(catalogue[0].displayName, 'GitHub')
+    assert.equal(catalogue[0].needsSubscription, true)
+    const entry = findEntry(catalogue, 'trigger', 'github', 'issue_opened')
+    assert.equal(entry?.displayName, 'Issue opened')
+    assert.deepEqual(entry?.params.required, ['repo'])
+    assert.equal(findEntry(catalogue, 'reaction', 'github', 'issue_opened'), undefined)
   })
 })
 
-describe('addStep', () => {
-  it('gives the trigger the id "trigger" and puts it on top', () => {
-    const [node] = addStep([], trigger)
-    assert.equal(node.id, 'trigger')
-    assert.deepEqual(node.position, { x: 0, y: 0 })
-    assert.equal(node.type, 'step')
-  })
+describe('params', () => {
+  const schema = findEntry(catalogue, 'reaction', 'discord', 'post_message')!.params
 
-  it('refuses a second trigger', () => {
-    const nodes = addStep([], trigger)
-    assert.equal(addStep(nodes, { ...trigger, name: 'push' }), nodes)
-  })
-
-  it('puts each reaction below the lowest step and selects only the new one', () => {
-    const nodes = addStep(addStep(addStep([], trigger), post), post)
+  it('lists one field per property, with the required ones marked', () => {
     assert.deepEqual(
-      nodes.map((node) => [node.id, node.position.y, node.selected]),
+      paramFields(schema).map((field) => [field.name, field.type, field.required]),
       [
-        ['trigger', 0, false],
-        ['post_message', 200, false],
-        ['post_message_2', 400, true],
+        ['channel', 'string', true],
+        ['content', 'string', true],
+        ['silent', 'boolean', false],
+        ['tags', 'array', false],
       ],
     )
   })
 
-  it('leaves room for the trigger when a reaction comes first', () => {
-    const [reaction] = addStep([], post)
-    assert.equal(reaction.position.y, 200)
+  it('refuses an empty required field and a value of the wrong type', () => {
+    assert.deepEqual(paramErrors(schema, { channel: '  ', content: 'Hi', silent: 'maybe', tags: '[1' }), {
+      channel: 'required',
+      silent: 'boolean',
+      tags: 'json',
+    })
+    const integer: NodeSchema = { type: 'object', properties: { issue: { type: 'integer' }, ratio: { type: 'number' } } }
+    assert.deepEqual(paramErrors(integer, { issue: '4.5', ratio: 'abc' }), { issue: 'integer', ratio: 'number' })
+  })
+
+  it('accepts a single placeholder for any type: it keeps the type of what it reads (ADR-0011)', () => {
+    const integer: NodeSchema = { type: 'object', properties: { issue: { type: 'integer' } } }
+    assert.equal(isSinglePlaceholder('{{ trigger.number }}'), true)
+    assert.equal(isSinglePlaceholder('#{{ trigger.number }}'), false)
+    assert.deepEqual(paramErrors(integer, { issue: '{{ trigger.number }}' }), {})
+    assert.deepEqual(toParams(integer, { issue: '{{ trigger.number }}' }), { issue: '{{ trigger.number }}' })
+  })
+
+  it('converts the text of each field to its JSON type and leaves out empty optional fields', () => {
+    assert.deepEqual(toParams(schema, { channel: 'alerts', content: 'Bug: {{ trigger.title }}', silent: 'true', tags: '["a"]' }), {
+      channel: 'alerts',
+      content: 'Bug: {{ trigger.title }}',
+      silent: true,
+      tags: ['a'],
+    })
+    assert.deepEqual(toParams(schema, { channel: 'alerts', content: 'x', silent: '' }), { channel: 'alerts', content: 'x' })
+  })
+
+  it('reads saved params back into field text', () => {
+    assert.deepEqual(fromParams({ channel: 'alerts', silent: false, tags: ['a'], issue: 3 }), {
+      channel: 'alerts',
+      silent: 'false',
+      tags: '["a"]',
+      issue: '3',
+    })
+  })
+
+  it('turns a property name into a label', () => {
+    assert.equal(humanize('channel_id'), 'Channel id')
+    assert.equal(humanize('repoName'), 'Repo name')
   })
 })
 
-describe('nextStepId', () => {
-  const existing = (...ids: string[]) => ids.map((id) => ({ id }) as StepNode)
+describe('key paths', () => {
+  const output = findEntry(catalogue, 'trigger', 'github', 'issue_opened')!.output
 
-  it('turns the REAction name into a valid step id', () => {
-    assert.equal(nextStepId([], 'Send-Email'), 'send_email')
-    assert.equal(nextStepId([], '2fa code'), 'step_2fa_code')
-    assert.equal(nextStepId([], '***'), 'step')
+  it('lists the trigger output fields, nested objects included', () => {
+    assert.deepEqual(
+      outputKeyPaths(output, 'trigger').map((path) => [path.path, path.type]),
+      [
+        ['trigger.title', 'string'],
+        ['trigger.number', 'integer'],
+        ['trigger.user', 'object'],
+        ['trigger.user.login', 'string'],
+        ['trigger.labels', 'array'],
+      ],
+    )
   })
 
-  it('never reuses an id, nor "trigger" or "condition"', () => {
-    assert.equal(nextStepId(existing('post_message', 'post_message_2'), 'post_message'), 'post_message_3')
+  it('names a single placeholder by the description of the field it reads', () => {
+    const paths = outputKeyPaths(output, 'trigger')
+    assert.equal(placeholderLabel(paths, '{{ trigger.title }}'), 'Issue title')
+    assert.equal(placeholderLabel(paths, 'Bug: {{ trigger.title }}'), undefined)
+    assert.equal(placeholderLabel(paths, '{{ trigger.number }}'), undefined)
+  })
+
+  it('inserts the placeholder at the cursor, replacing the selection', () => {
+    assert.deepEqual(insertAt('Bug: !', 5, 5, 'trigger.title'), { value: 'Bug: {{ trigger.title }}!', cursor: 24 })
+    assert.deepEqual(insertAt('Bug: XXX', 5, 8, 'trigger.url'), { value: 'Bug: {{ trigger.url }}', cursor: 22 })
+  })
+})
+
+const label = (_kind: 'trigger' | 'reaction', service: string, name: string) => `${service}.${name}`
+
+// The demo workflow (#84, #239): a trigger, a condition, two reactions, and one when the condition is false.
+function demoDraft(): Draft {
+  let draft = setTrigger({ ...emptyDraft, name: '  Critical bugs  ' }, 'github', 'issue_opened')
+  draft = updateParams(draft, 'trigger', { repo: 'area/app' })
+  draft = setCondition(draft, { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' })
+  draft = addReaction(draft, 'then', 'discord', 'post_message').draft
+  draft = updateParams(draft, 'post_message', { channel: 'alerts', content: 'Bug: {{ trigger.title }}' })
+  draft = addReaction(draft, 'then', 'github', 'comment').draft
+  draft = updateParams(draft, 'comment', { repo: 'area/app', issue: '{{ trigger.number }}', body: 'Posted as {{ post_message.id }}' })
+  draft = addReaction(draft, 'else', 'github', 'comment').draft
+  return updateParams(draft, 'comment_2', { repo: 'area/app', issue: '{{ trigger.number }}', body: 'Not critical' })
+}
+
+describe('draft', () => {
+  it('gives each reaction a readable and unique id', () => {
+    assert.equal(nextStepId([], 'post_message'), 'post_message')
+    assert.equal(nextStepId(['post_message'], 'post_message'), 'post_message_2')
+    assert.equal(nextStepId(['post_message', 'post_message_2'], 'post_message'), 'post_message_3')
+    // The reserved ids and invalid names never come out.
     assert.equal(nextStepId([], 'trigger'), 'trigger_2')
-    assert.equal(nextStepId([], 'condition'), 'condition_2')
-  })
-})
-
-describe('removeStep', () => {
-  it('removes only the given step', () => {
-    const nodes = addStep(addStep([], trigger), post)
-    const left = removeStep(nodes, 'trigger')
-    assert.deepEqual(
-      left.map((node) => node.id),
-      ['post_message'],
-    )
-    assert.equal(hasTrigger(left), false)
-  })
-})
-
-describe('condition', () => {
-  it('is added once, with the id "condition" and an empty comparison', () => {
-    const nodes = addStep(addStep([], trigger), condition)
-    const added = nodes.at(-1)!
-    assert.equal(added.id, 'condition')
-    assert.deepEqual(added.data, { kind: 'condition', comparison: { left: '', operator: 'equals', right: '' } })
-    assert.equal(hasCondition(nodes), true)
-    assert.equal(addStep(nodes, condition), nodes)
+    assert.equal(nextStepId([], 'Send-Mail!'), 'send_mail')
+    assert.equal(nextStepId([], '2fa'), 'step_2fa')
   })
 
-  it('takes new parameters, and drops the right side for "exists"', () => {
-    const nodes = addStep(addStep([], trigger), condition)
-    const set = updateCondition(nodes, { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' })
-    assert.deepEqual(set.at(-1)!.data, {
-      kind: 'condition',
-      comparison: { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' },
-    })
-    assert.equal(set[0], nodes[0])
-    const exists = updateCondition(set, { left: '{{ trigger.title }}', operator: 'exists', right: 'critical' })
-    assert.deepEqual(exists.at(-1)!.data, {
-      kind: 'condition',
-      comparison: { left: '{{ trigger.title }}', operator: 'exists', right: '' },
+  it('keeps the trigger settings when the same trigger is picked again, and clears them for another', () => {
+    const draft = updateParams(setTrigger(emptyDraft, 'github', 'issue_opened'), 'trigger', { repo: 'area/app' })
+    assert.deepEqual(setTrigger(draft, 'github', 'issue_opened').trigger?.params, { repo: 'area/app' })
+    assert.deepEqual(setTrigger(draft, 'timer', 'every').trigger, { service: 'timer', action: 'every', params: {} })
+  })
+
+  it('adds reactions to a branch and removes them from either branch', () => {
+    const draft = demoDraft()
+    assert.deepEqual(draft.then.map((step) => step.id), ['post_message', 'comment'])
+    assert.deepEqual(draft.else.map((step) => step.id), ['comment_2'])
+    const removed = removeReaction(removeReaction(draft, 'post_message'), 'comment_2')
+    assert.deepEqual(removed.then.map((step) => step.id), ['comment'])
+    assert.deepEqual(removed.else, [])
+  })
+
+  it('drops the "otherwise" reactions with the condition, and the right side for "exists"', () => {
+    const draft = demoDraft()
+    const without = setCondition(draft, null)
+    assert.equal(without.condition, null)
+    assert.deepEqual(without.else, [])
+    assert.equal(without.then.length, 2)
+    assert.deepEqual(setCondition(draft, { left: '{{ trigger.user }}', operator: 'exists', right: 'x' }).condition, {
+      left: '{{ trigger.user }}',
+      operator: 'exists',
+      right: '',
     })
   })
 })
 
-describe('links', () => {
-  // trigger, condition, post_message, post_message_2
-  const nodes = addStep(addStep(addStep(addStep([], trigger), condition), post), post)
-
-  it('accepts the chain trigger, condition, then the reactions', () => {
-    let links = connect([], 'trigger', 'condition')
-    assert.equal(checkLink(nodes, links, 'condition', 'post_message'), null)
-    links = connect(links, 'condition', 'post_message')
-    assert.equal(checkLink(nodes, links, 'post_message', 'post_message_2'), null)
-    links = connect(links, 'post_message', 'post_message_2')
-    assert.deepEqual(
-      links.map((link) => link.id),
-      ['trigger->condition', 'condition->post_message', 'post_message->post_message_2'],
-    )
+describe('problems', () => {
+  it('finds nothing to fix in the demo workflow', () => {
+    assert.deepEqual(draftProblems(demoDraft(), catalogue), [])
   })
 
-  it('refuses a step linked to itself, or into the trigger', () => {
-    assert.equal(checkLink(nodes, [], 'post_message', 'post_message'), 'same')
-    assert.equal(checkLink(nodes, [], 'post_message', 'trigger'), 'intoTrigger')
+  it('lists what is missing in an empty draft', () => {
+    assert.deepEqual(draftProblems(emptyDraft, catalogue), [{ kind: 'noName' }, { kind: 'noTrigger' }, { kind: 'noReaction' }])
   })
 
-  it('keeps the condition right after the trigger', () => {
-    assert.equal(checkLink(nodes, [], 'post_message', 'condition'), 'conditionAfterTrigger')
-    assert.equal(checkLink(nodes, [], 'trigger', 'condition'), null)
+  it('checks the trigger settings and the condition before the reactions step', () => {
+    let draft = setTrigger(emptyDraft, 'github', 'issue_opened')
+    draft = setCondition(draft, { left: ' ', operator: 'equals', right: '' })
+    const problems = triggerProblems(draft, catalogue)
+    assert.deepEqual(problems, [{ kind: 'params', stepId: 'trigger', errors: { repo: 'required' } }, { kind: 'conditionUnset' }])
+    assert.deepEqual(stepParamErrors(problems, 'trigger'), { repo: 'required' })
+    assert.deepEqual(stepParamErrors(problems, 'post_message'), {})
   })
 
-  it('gives each step one next step and one previous step at most', () => {
-    const links = connect([], 'trigger', 'post_message')
-    assert.equal(checkLink(nodes, links, 'trigger', 'post_message_2'), 'sourceTaken')
-    assert.equal(checkLink(nodes, links, 'condition', 'post_message'), 'targetTaken')
+  it('reports a step the server no longer offers', () => {
+    const draft = addReaction(demoDraft(), 'then', 'slack', 'post').draft
+    assert.deepEqual(draftProblems(draft, catalogue), [{ kind: 'unknownStep', stepId: 'post' }])
+  })
+})
+
+describe('conditions', () => {
+  it('writes the ADR-0008 comparison, numbers for gt and lt, no right side for exists', () => {
+    assert.deepEqual(toCondition({ left: ' {{ trigger.title }} ', operator: 'contains', right: 'critical' }), {
+      left: '{{ trigger.title }}',
+      operator: 'contains',
+      right: 'critical',
+    })
+    assert.deepEqual(toCondition({ left: '{{ trigger.number }}', operator: 'gt', right: ' 10 ' }), { left: '{{ trigger.number }}', operator: 'gt', right: 10 })
+    assert.deepEqual(toCondition({ left: '{{ trigger.user }}', operator: 'exists', right: 'x' }), { left: '{{ trigger.user }}', operator: 'exists' })
   })
 
-  it('refuses a loop', () => {
-    const links = connect(connect([], 'condition', 'post_message'), 'post_message', 'post_message_2')
-    assert.equal(checkLink(nodes, links, 'post_message_2', 'post_message'), 'targetTaken')
-    const open = connect([], 'post_message', 'post_message_2')
-    assert.equal(checkLink(nodes, open, 'post_message_2', 'post_message'), 'cycle')
+  it('reads a saved comparison back, the first one of a group', () => {
+    assert.deepEqual(readComparison({ left: '{{ trigger.number }}', operator: 'gt', right: 10 }), { left: '{{ trigger.number }}', operator: 'gt', right: '10' })
+    assert.deepEqual(readComparison({ all: [{ left: 'a', operator: 'equals', right: 'b' }, { left: 'c', operator: 'exists' }] }), {
+      left: 'a',
+      operator: 'equals',
+      right: 'b',
+    })
+    assert.deepEqual(readComparison('nonsense'), { left: '', operator: 'equals', right: '' })
+  })
+})
+
+describe('draftToDefinition', () => {
+  it('builds the ADR-0008 definition of the demo workflow', () => {
+    const result = draftToDefinition(demoDraft(), catalogue)
+    assert.ok('definition' in result)
+    assert.deepEqual(result.definition, {
+      version: 1,
+      trigger: { id: 'trigger', service: 'github', action: 'issue_opened', params: { repo: 'area/app' } },
+      condition: { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' },
+      then: [
+        { id: 'post_message', service: 'discord', reaction: 'post_message', params: { channel: 'alerts', content: 'Bug: {{ trigger.title }}' } },
+        { id: 'comment', service: 'github', reaction: 'comment', params: { repo: 'area/app', issue: '{{ trigger.number }}', body: 'Posted as {{ post_message.id }}' } },
+      ],
+      else: [{ id: 'comment_2', service: 'github', reaction: 'comment', params: { repo: 'area/app', issue: '{{ trigger.number }}', body: 'Not critical' } }],
+    })
   })
 
-  it('removes one link, or every link of the removed steps', () => {
-    const links = connect(connect([], 'trigger', 'condition'), 'condition', 'post_message')
-    assert.deepEqual(
-      disconnect(links, 'trigger->condition').map((link) => link.id),
-      ['condition->post_message'],
-    )
-    assert.deepEqual(linksWithout(links, ['condition']), [])
-    assert.deepEqual(
-      linksWithout(links, ['post_message']).map((link) => link.id),
-      ['trigger->condition'],
-    )
+  it('returns the problems instead of a definition', () => {
+    const result = draftToDefinition({ ...demoDraft(), name: '' }, catalogue)
+    assert.deepEqual(result, { problems: [{ kind: 'noName' }] })
+  })
+
+  it('reads a saved definition back into the same draft', () => {
+    const draft = demoDraft()
+    const result = draftToDefinition(draft, catalogue)
+    assert.ok('definition' in result)
+    const back = definitionToDraft(draft.name, result.definition)
+    assert.deepEqual(back, draft)
+  })
+})
+
+describe('keyPathSources', () => {
+  it('offers the trigger and the earlier reactions of the same branch', () => {
+    const draft = demoDraft()
+    const ids = (stepId: string) => keyPathSources(draft, catalogue, stepId, label).map((source) => source.id)
+    assert.deepEqual(ids('post_message'), ['trigger'])
+    assert.deepEqual(ids('comment'), ['trigger', 'post_message'])
+    // The "otherwise" branch never sees the "then" reactions: they did not run.
+    assert.deepEqual(ids('comment_2'), ['trigger'])
+    // The condition reads the trigger; the trigger reads nothing.
+    assert.deepEqual(ids('condition'), ['trigger'])
+    assert.deepEqual(ids('trigger'), [])
+    assert.equal(keyPathSources(draft, catalogue, 'comment', label)[1].label, 'discord.post_message')
+  })
+})
+
+describe('placeServerErrors', () => {
+  const built = draftToDefinition(demoDraft(), catalogue)
+  const definition = 'definition' in built ? built.definition : null
+
+  it('puts each server error next to its step and field', () => {
+    const placed = placeServerErrors(definition, [
+      { path: 'definition.then.1.params.issue', message: 'must be an integer' },
+      { path: 'definition.else.0.params.body', message: 'too long' },
+      { path: 'definition.trigger.params.repo', message: 'unknown repository' },
+      { path: 'definition.condition.left', message: 'unknown key path' },
+      { path: 'name', message: 'already used' },
+      { path: 'definition.then.7.params.x', message: 'no such step' },
+      { path: 'definition.version', message: 'must be 1' },
+    ])
+    assert.deepEqual(placed.steps, {
+      comment: [{ field: 'issue', message: 'must be an integer' }],
+      comment_2: [{ field: 'body', message: 'too long' }],
+      trigger: [{ field: 'repo', message: 'unknown repository' }],
+      condition: [{ field: null, message: 'unknown key path' }],
+    })
+    assert.deepEqual(placed.name, ['already used'])
+    assert.deepEqual(placed.general, ['no such step', 'must be 1'])
   })
 })

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { parseSession } from '../src/api/session.ts'
-import { serverErrorKey, validateCredentials } from '../src/auth/authErrors.ts'
+import { serverErrorKey, validateCredentials } from '../src/features/auth/authErrors.ts'
 import {
   codeChallenge,
   googleErrorKey,
@@ -9,7 +9,9 @@ import {
   parseAttempt,
   randomValue,
   readGoogleReturn,
-} from '../src/auth/googleSignIn.ts'
+} from '../src/features/auth/googleSignIn.ts'
+import { passwordStrength } from '../src/features/auth/passwordStrength.ts'
+import { safeRedirect } from '../src/features/auth/redirect.ts'
 
 const now = new Date('2026-12-13T12:00:00Z')
 
@@ -30,6 +32,27 @@ describe('validateCredentials', () => {
     assert.equal(validateCredentials('ada@example.com', 'short', true).password, 'passwordTooShort')
     assert.equal(validateCredentials('ada@example.com', 'short', false).password, undefined)
     assert.equal(validateCredentials('ada@example.com', '123456789012', true).password, undefined)
+  })
+
+  it('asks for the same password twice on sign-up', () => {
+    assert.equal(validateCredentials('ada@example.com', 'correct horse battery', true, 'correct horse').confirmation, 'passwordMismatch')
+    assert.equal(validateCredentials('ada@example.com', 'correct horse battery', true, 'correct horse battery').confirmation, undefined)
+    assert.equal(validateCredentials('ada@example.com', 'correct horse battery', true).confirmation, undefined)
+  })
+})
+
+describe('passwordStrength', () => {
+  it('shows no bar for an empty password and one for a too short one', () => {
+    assert.equal(passwordStrength(''), 0)
+    assert.equal(passwordStrength('Ab1!'), 1)
+  })
+
+  it('adds a bar for more kinds of characters, or a long password', () => {
+    assert.equal(passwordStrength('correcthorsebattery'), 1)
+    assert.equal(passwordStrength('Correcthorsebattery'), 2)
+    assert.equal(passwordStrength('Correct horse 1'), 4)
+    assert.equal(passwordStrength('Correcthorse1'), 3)
+    assert.equal(passwordStrength('correcthorsebatterystaple'), 2)
   })
 })
 
@@ -136,5 +159,23 @@ describe('Google sign-in', () => {
     assert.equal(parseAttempt('not json'), null)
     assert.equal(parseAttempt(JSON.stringify({ state: 's' })), null)
     assert.equal(parseAttempt(JSON.stringify({ state: '', codeVerifier: 'v' })), null)
+  })
+})
+
+describe('safeRedirect', () => {
+  it('keeps a path of this site, with its query', () => {
+    assert.equal(safeRedirect('/workflows/w1?tab=runs'), '/workflows/w1?tab=runs')
+  })
+
+  it('refuses another origin or a protocol-relative address', () => {
+    assert.equal(safeRedirect('https://evil.example/'), '/workflows')
+    assert.equal(safeRedirect('//evil.example/'), '/workflows')
+    assert.equal(safeRedirect('/\\evil.example'), '/workflows')
+  })
+
+  it('does not send the user back to a login page', () => {
+    assert.equal(safeRedirect('/login?redirect=/'), '/workflows')
+    assert.equal(safeRedirect('/register'), '/workflows')
+    assert.equal(safeRedirect(undefined), '/workflows')
   })
 })

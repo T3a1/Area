@@ -1,56 +1,5 @@
-import { readFileSync } from 'node:fs'
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page, type Request } from '@playwright/test'
-
-const en = JSON.parse(readFileSync(new URL('../src/i18n/locales/en.json', import.meta.url), 'utf8'))
-const fr = JSON.parse(readFileSync(new URL('../src/i18n/locales/fr.json', import.meta.url), 'utf8'))
-
-// The server is not running in these tests: each one answers the routes itself.
-type Answer = { status: number; json?: unknown } | 'offline'
-
-async function answer(page: Page, path: string, reply: Answer | ((request: Request) => Answer)): Promise<Request[]> {
-  const requests: Request[] = []
-  await page.route(
-    (url) => url.pathname === `/api${path}`,
-    (route) => {
-      requests.push(route.request())
-      const value = typeof reply === 'function' ? reply(route.request()) : reply
-      return value === 'offline' ? route.abort('connectionrefused') : route.fulfill(value)
-    },
-  )
-  return requests
-}
-
-async function useLanguage(page: Page, language: string) {
-  await page.addInitScript((code) => localStorage.setItem('area.language', code), language)
-}
-
-const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
-async function expectNoAxeViolation(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(axeTags).analyze()
-  expect(results.violations).toEqual([])
-}
-
-const definition = {
-  version: 1,
-  trigger: { id: 'trigger', service: 'github', action: 'issue_opened', params: {} },
-  condition: null,
-  then: [{ id: 'notify', service: 'discord', reaction: 'post_message', params: {} }],
-  else: [],
-}
-
-function workflow(id: string, name: string, enabled: boolean, lastRun: unknown = null) {
-  return {
-    id,
-    name,
-    enabled,
-    definition,
-    createdAt: '2026-12-01T10:00:00.000Z',
-    updatedAt: '2026-12-01T10:00:00.000Z',
-    lastRun,
-  }
-}
+import { expect, test } from '@playwright/test'
+import { answer, definition, en, expectNoAxeViolation, fr, run, runStep, signIn, useLanguage, workflow, type Answer } from './support.ts'
 
 const triage = workflow('w1', 'Bug triage', true, {
   status: 'failed',
@@ -59,127 +8,136 @@ const triage = workflow('w1', 'Bug triage', true, {
   needsReconnect: 'discord',
 })
 const digest = workflow('w2', 'Daily digest', false)
+const withOtherwise = workflow('w3', 'Critical only', true, null, {
+  ...definition,
+  condition: { left: '{{ trigger.title }}', operator: 'contains', right: 'critical' },
+  else: [{ id: 'comment', service: 'github', reaction: 'comment', params: { repo: 'area/app', issue_number: '{{ trigger.number }}', body: 'Noted' } }],
+})
 
-function run(id: string, status: string, steps: unknown[] = [], error: string | null = null) {
-  return {
-    id,
-    status,
-    branch: 'then',
-    startedAt: '2026-12-12T09:00:00.000Z',
-    finishedAt: status === 'running' ? null : '2026-12-12T09:00:02.000Z',
-    error,
-    steps,
-  }
-}
+// GET /workflows/{id}/runs answers one page and the cursor of the next one.
+const runPage = (runs: unknown[], nextBefore: string | null = null) => ({ status: 200, json: { runs, nextBefore } })
+const failedRun = run('r2', 'failed', [runStep('post_message', 'discord', 'post_message', 'failed', 'Discord answered 403')], 'A step failed')
+const okRun = run('r1', 'succeeded', [runStep('post_message', 'discord', 'post_message', 'succeeded')])
+
+test.beforeEach(({ page }) => signIn(page))
 
 test.describe('workflow list', () => {
-  test('shows each workflow with its state and last run', async ({ page }) => {
-    await answer(page, '/workflows', { status: 200, json: [triage, digest] })
+  test('shows a card per workflow with its route, state and last run', async ({ page }) => {
+    await answer(page, '/workflows', { status: 200, json: [triage, digest] }, 'GET')
     await page.goto('/workflows')
 
-    const items = page.getByRole('main').getByRole('listitem')
-    await expect(items).toHaveCount(2)
+    await expect(page.getByText('Workflows: 2 · on: 1')).toBeVisible()
     const first = page.getByRole('listitem', { name: 'Bug triage' })
-    await expect(first.getByRole('switch', { name: 'Active Bug triage' })).toBeChecked()
-    await expect(first.getByText(en.runs.status.failed)).toBeVisible()
-    await expect(first.getByRole('link', { name: en.workflows.reconnectLink })).toHaveAttribute('href', '/services')
-    await expect(first.getByRole('link', { name: 'Run history Bug triage' })).toHaveAttribute('href', '/runs?workflow=w1')
+    await expect(first.getByRole('switch', { name: 'Bug triage on' })).toBeChecked()
+    await expect(first).toContainText('GitHub → Discord')
+    await expect(first).toContainText(/^.*failed · /)
 
     const second = page.getByRole('listitem', { name: 'Daily digest' })
     await expect(second.getByRole('switch')).not.toBeChecked()
-    await expect(second.getByText(en.workflows.neverRan)).toBeVisible()
+    await expect(second).toContainText(en.workflows.paused)
+    await expect(page.getByRole('main').getByRole('link', { name: en.workflows.new })).toHaveCount(2)
     await expectNoAxeViolation(page)
   })
 
+  test('warns about a workflow that needs a service connected again', async ({ page }) => {
+    await answer(page, '/workflows', { status: 200, json: [triage, digest] }, 'GET')
+    await page.goto('/workflows')
+    await expect(page.getByText('Bug triage failed: connect Discord again.')).toBeVisible()
+    await page.getByRole('link', { name: en.workflows.fix }).click()
+    await expect(page).toHaveURL('/services/discord')
+  })
+
   test('turns a workflow off and on with the keyboard alone', async ({ page }) => {
-    await answer(page, '/workflows', { status: 200, json: [triage, digest] })
+    await answer(page, '/workflows', { status: 200, json: [triage, digest] }, 'GET')
     const disables = await answer(page, '/workflows/w1/disable', { status: 200, json: { ...triage, enabled: false } })
     const enables = await answer(page, '/workflows/w1/enable', { status: 200, json: triage })
     await page.goto('/workflows')
 
-    const toggle = page.getByRole('switch', { name: 'Active Bug triage' })
+    const toggle = page.getByRole('switch', { name: 'Bug triage on' })
     await toggle.focus()
     await page.keyboard.press('Space')
     await expect(toggle).not.toBeChecked()
-    await expect(page.getByRole('status')).toHaveText('Bug triage is off.')
+    await expect(page.getByRole('status').filter({ hasText: 'Bug triage is off.' })).toHaveCount(1)
     expect(disables).toHaveLength(1)
     expect(disables[0].method()).toBe('POST')
 
     await page.keyboard.press('Enter')
     await expect(toggle).toBeChecked()
-    await expect(page.getByRole('status')).toHaveText('Bug triage is on.')
+    await expect(page.getByRole('status').filter({ hasText: 'Bug triage is on.' })).toHaveCount(1)
     await expect(toggle).toBeFocused()
     expect(enables).toHaveLength(1)
   })
 
   test('puts the switch back when the server refuses', async ({ page }) => {
-    await answer(page, '/workflows', { status: 200, json: [triage] })
+    await answer(page, '/workflows', { status: 200, json: [triage] }, 'GET')
     await answer(page, '/workflows/w1/disable', { status: 500 })
     await page.goto('/workflows')
 
-    const toggle = page.getByRole('switch', { name: 'Active Bug triage' })
+    const toggle = page.getByRole('switch', { name: 'Bug triage on' })
     await toggle.click()
-    await expect(page.getByRole('alert')).toHaveText(
-      `Bug triage could not be turned off. ${en.workflows.errors.server}`,
-    )
+    await expect(page.getByRole('alert').filter({ hasText: 'could not be turned off' })).toHaveText(`Bug triage could not be turned off. ${en.errors.server}`)
     await expect(toggle).toBeChecked()
-    await expectNoAxeViolation(page)
   })
 
-  test('offers to log in when the session has ended', async ({ page }) => {
-    await answer(page, '/workflows', { status: 401 })
-    await page.goto('/workflows')
-    await expect(page.getByRole('alert')).toContainText(en.workflows.errors.signedOut)
-    await expect(page.getByRole('alert').getByRole('link', { name: en.app.logIn })).toHaveAttribute('href', '/login')
-  })
-
-  test('retries after a network error', async ({ page }) => {
+  test('shows the empty state, then retries after a network error', async ({ page }) => {
     let reply: Answer = 'offline'
-    await answer(page, '/workflows', () => reply)
+    await answer(page, '/workflows', () => reply, 'GET')
     await page.goto('/workflows')
-    await expect(page.getByRole('alert')).toContainText(en.workflows.errors.network)
+    // Mockup 15: the ink banner names the server.
+    await expect(page.getByRole('alert')).toContainText(en.errors.unreachable.replace('{{host}}', 'localhost:4173'))
+    await expectNoAxeViolation(page)
 
     reply = { status: 200, json: [] }
-    await page.getByRole('button', { name: en.workflows.retry }).click()
-    await expect(page.getByText(en.workflows.empty)).toBeVisible()
-    await expect(page.getByRole('link', { name: en.workflows.new })).toHaveAttribute('href', '/workflows/new')
+    await page.getByRole('button', { name: en.common.retry }).click()
+    // Mockup 14.
+    await expect(page.getByRole('heading', { level: 2, name: en.workflows.empty.title })).toBeVisible()
+    await expect(page.getByRole('link', { name: en.workflows.empty.create })).toHaveAttribute('href', '/workflows/new')
+    await expect(page.getByRole('link', { name: en.workflows.empty.connect })).toHaveAttribute('href', '/services')
+    await expectNoAxeViolation(page)
   })
 })
 
-test.describe('run history', () => {
-  const failedRun = run('r2', 'failed', [{ id: 'notify', status: 'failed', error: 'Discord answered 403' }], 'A step failed')
-  const okRun = run('r1', 'succeeded', [{ id: 'notify', status: 'succeeded', error: null }])
+test.describe('workflow page', () => {
+  test('says what the workflow does, in plain names, and lists its runs', async ({ page }) => {
+    await answer(page, '/workflows', { status: 200, json: [triage] }, 'GET')
+    await answer(page, '/workflows/w1', { status: 200, json: triage }, 'GET')
+    const runs = await answer(page, '/workflows/w1/runs', runPage([failedRun, okRun]))
+    await page.goto('/workflows')
+    await page.getByRole('link', { name: 'Bug triage', exact: true }).click()
 
-  test('shows each run with its steps, with the keyboard alone', async ({ page }) => {
-    await answer(page, '/workflows/w1', { status: 200, json: triage })
-    const runs = await answer(page, '/workflows/w1/runs', { status: 200, json: [failedRun, okRun] })
-    await page.goto('/runs?workflow=w1')
-
-    await expect(page.getByRole('heading', { level: 1, name: 'Runs of Bug triage' })).toBeVisible()
-    await expect(page).toHaveTitle('Runs of Bug triage · AREA')
+    await expect(page).toHaveURL('/workflows/w1')
+    await expect(page.getByRole('heading', { level: 1, name: 'Bug triage' })).toBeVisible()
+    await expect(page.getByRole('region', { name: en.workflows.detail.if })).toContainText('A new issue is opened · GitHub')
+    await expect(page.getByRole('region', { name: en.workflows.detail.then })).toContainText('Post a message · Discord')
+    await expect(page.getByRole('region', { name: en.workflows.detail.otherwise })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: en.workflows.edit })).toHaveAttribute('href', '/workflows/w1/edit')
     expect(new URL(runs[0].url()).searchParams.get('limit')).toBe('20')
 
-    const summary = page.locator('summary').first()
-    await expect(summary).toContainText(en.runs.status.failed)
-    await expect(summary).toContainText(en.runs.branch.then)
+    const history = page.getByRole('region', { name: en.workflows.detail.runs })
+    const summary = history.locator('summary').first()
+    await expect(summary).toContainText(en.status.failed)
     await summary.focus()
     await page.keyboard.press('Enter')
+    await expect(history.locator('details').first()).toContainText('Discord answered 403')
+    await expectNoAxeViolation(page)
+  })
 
-    const details = page.locator('details').first()
-    await expect(details.getByText('A step failed')).toBeVisible()
-    await expect(details.getByRole('listitem')).toHaveText(/discord · post_message\s*Failed\s*Error: Discord answered 403/)
+  test('shows the condition and the "otherwise" reactions', async ({ page }) => {
+    await answer(page, '/workflows/w3', { status: 200, json: withOtherwise }, 'GET')
+    await answer(page, '/workflows/w3/runs', runPage([]))
+    await page.goto('/workflows/w3')
+    await expect(page.getByText('Only if the issue title contains « critical »')).toBeVisible()
+    await expect(page.getByRole('region', { name: en.workflows.detail.otherwise })).toContainText('Comment on an issue · GitHub')
     await expectNoAxeViolation(page)
   })
 
   test('loads older runs and moves focus to the first one', async ({ page }) => {
     const firstPage = Array.from({ length: 20 }, (_, index) => run(`r${40 - index}`, 'succeeded'))
-    await answer(page, '/workflows/w1', { status: 200, json: triage })
+    await answer(page, '/workflows/w1', { status: 200, json: triage }, 'GET')
     const runs = await answer(page, '/workflows/w1/runs', (request) =>
-      new URL(request.url()).searchParams.get('before')
-        ? { status: 200, json: [run('r20', 'failed')] }
-        : { status: 200, json: firstPage },
+      new URL(request.url()).searchParams.get('before') ? runPage([run('r20', 'failed')]) : runPage(firstPage, 'r21'),
     )
-    await page.goto('/runs?workflow=w1')
+    await page.goto('/workflows/w1')
 
     const more = page.getByRole('button', { name: en.runs.loadMore })
     await more.focus()
@@ -191,31 +149,75 @@ test.describe('run history', () => {
     await expect(more).toHaveCount(0)
   })
 
-  test('says when the workflow is unknown', async ({ page }) => {
-    await answer(page, '/workflows/nope', { status: 404 })
-    await answer(page, '/workflows/nope/runs', { status: 404 })
-    await page.goto('/runs?workflow=nope')
-    await expect(page.getByRole('alert')).toHaveText(en.workflows.errors.notFound)
+  test('turns the workflow off from its page', async ({ page }) => {
+    await answer(page, '/workflows/w1', { status: 200, json: triage }, 'GET')
+    await answer(page, '/workflows/w1/runs', runPage([]))
+    const disables = await answer(page, '/workflows/w1/disable', { status: 200, json: { ...triage, enabled: false } })
+    await page.goto('/workflows/w1')
+    await page.getByRole('switch', { name: 'Bug triage on' }).click()
+    await expect(page.getByText(en.workflows.paused, { exact: false }).first()).toBeVisible()
+    expect(disables).toHaveLength(1)
   })
 
-  test('without a workflow, offers to pick one', async ({ page }) => {
-    await answer(page, '/workflows', { status: 200, json: [triage, digest] })
-    await page.goto('/runs')
-    await page.getByRole('link', { name: 'Daily digest' }).focus()
+  test('deletes the workflow after confirmation', async ({ page }) => {
+    await answer(page, '/workflows/w1/runs', runPage([]))
+    const deletes = await answer(page, '/workflows/w1', { status: 204 }, 'DELETE')
+    await answer(page, '/workflows/w1', { status: 200, json: triage }, 'GET')
+    await page.goto('/workflows/w1')
+
+    await page.getByRole('button', { name: en.workflows.delete.button }).click()
+    const confirm = page.getByRole('button', { name: en.workflows.delete.yes })
+    await expect(confirm).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL('/runs?workflow=w2')
+
+    await expect(page).toHaveURL('/workflows')
+    expect(deletes).toHaveLength(1)
+  })
+
+  test('says when the workflow does not exist', async ({ page }) => {
+    await answer(page, '/workflows/nope', { status: 404 }, 'GET')
+    await page.goto('/workflows/nope')
+    await expect(page.getByRole('alert')).toContainText(en.errors.notFound)
+  })
+})
+
+test.describe('history', () => {
+  test('puts the runs of every workflow together and filters them', async ({ page }) => {
+    await answer(page, '/workflows', { status: 200, json: [triage, digest] }, 'GET')
+    await answer(page, '/workflows/w1/runs', runPage([failedRun]))
+    await answer(page, '/workflows/w2/runs', runPage([okRun]))
+    await page.goto('/runs')
+
+    await expect(page.getByRole('heading', { level: 1, name: en.pages.runs.title })).toBeVisible()
+    const list = page.getByRole('list', { name: en.runs.list })
+    await expect(list.locator('summary')).toHaveCount(2)
+    await expect(list).toContainText('Bug triage')
+    await expect(list).toContainText('Daily digest')
+    await expectNoAxeViolation(page)
+
+    const failed = page.getByRole('button', { name: en.runs.filters.failed })
+    await failed.click()
+    await expect(failed).toHaveAttribute('aria-pressed', 'true')
+    await expect(list.locator('summary')).toHaveCount(1)
+    await expect(list).toContainText('Bug triage')
+
+    await list.locator('summary').first().click()
+    await expect(list.locator('details').first()).toContainText('Discord answered 403')
+  })
+
+  test('says when nothing ran yet', async ({ page }) => {
+    await page.goto('/runs')
+    await expect(page.getByText(en.runs.none)).toBeVisible()
   })
 
   test('is translated into French', async ({ page }) => {
     await useLanguage(page, 'fr')
-    await answer(page, '/workflows/w1', { status: 200, json: triage })
-    await answer(page, '/workflows/w1/runs', { status: 200, json: [failedRun] })
-    await page.goto('/runs?workflow=w1')
-
-    await expect(page.getByRole('heading', { level: 1, name: 'Exécutions de Bug triage' })).toBeVisible()
+    await answer(page, '/workflows', { status: 200, json: [triage] }, 'GET')
+    await answer(page, '/workflows/w1/runs', runPage([failedRun]))
+    await page.goto('/runs')
+    await expect(page.getByRole('heading', { level: 1, name: fr.pages.runs.title })).toBeVisible()
     await page.locator('summary').first().click()
-    await expect(page.locator('details').getByText(fr.runs.status.failed).first()).toBeVisible()
-    await expect(page.getByText(fr.runs.steps)).toBeVisible()
+    await expect(page.locator('details').getByText(fr.status.failed).first()).toBeVisible()
     await expectNoAxeViolation(page)
   })
 })
@@ -223,20 +225,21 @@ test.describe('run history', () => {
 test.describe('accessibility, dark', () => {
   test.use({ colorScheme: 'dark' })
 
-  test('the loaded list and an open run have no axe violation', async ({ page }) => {
-    await answer(page, '/workflows', { status: 200, json: [triage, digest] })
-    await answer(page, '/workflows/w1', { status: 200, json: triage })
-    await answer(page, '/workflows/w1/runs', {
-      status: 200,
-      json: [run('r2', 'failed', [{ id: 'notify', status: 'failed', error: 'Discord answered 403' }], 'A step failed')],
-    })
+  test('the list, a workflow and the history have no axe violation', async ({ page }) => {
+    await answer(page, '/workflows', { status: 200, json: [triage, digest, withOtherwise] }, 'GET')
+    await answer(page, '/workflows/w3', { status: 200, json: withOtherwise }, 'GET')
+    for (const id of ['w1', 'w2', 'w3']) await answer(page, `/workflows/${id}/runs`, runPage([failedRun]))
     await page.goto('/workflows')
-    await expect(page.getByRole('switch', { name: 'Active Bug triage' })).toBeVisible()
+    await expect(page.getByRole('switch', { name: 'Bug triage on' })).toBeVisible()
     await expectNoAxeViolation(page)
 
-    await page.goto('/runs?workflow=w1')
+    await page.goto('/workflows/w3')
     await page.locator('summary').first().click()
-    await expect(page.getByText('A step failed')).toBeVisible()
+    await expect(page.getByRole('code').filter({ hasText: 'A step failed' })).toBeVisible()
+    await expectNoAxeViolation(page)
+
+    await page.goto('/runs')
+    await expect(page.locator('summary')).toHaveCount(3)
     await expectNoAxeViolation(page)
   })
 })

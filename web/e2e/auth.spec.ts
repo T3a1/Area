@@ -1,56 +1,48 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page, type Request } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import { answer, en, expectNoAxeViolation, fr, session, signIn, useLanguage, type Answer } from './support.ts'
 
-const en = JSON.parse(readFileSync(new URL('../src/i18n/locales/en.json', import.meta.url), 'utf8'))
-const fr = JSON.parse(readFileSync(new URL('../src/i18n/locales/fr.json', import.meta.url), 'utf8'))
-
-// The server is not running in these tests: each one answers the auth routes itself.
-type Answer = { status: number; json?: unknown } | 'offline'
-
-async function answer(page: Page, path: string, reply: Answer): Promise<Request[]> {
-  const requests: Request[] = []
-  await page.route(`**${path}`, (route) => {
-    requests.push(route.request())
-    return reply === 'offline' ? route.abort('connectionrefused') : route.fulfill(reply)
-  })
-  return requests
-}
-
-async function useLanguage(page: Page, language: string) {
-  await page.addInitScript((code) => localStorage.setItem('area.language', code), language)
-}
-
-// Fills a form with the keyboard alone, starting from the email field.
-async function typeCredentials(page: Page, email: string, password: string) {
+// Fills a form with the keyboard alone, starting from the email field; sign-up asks the password twice.
+async function typeCredentials(page: Page, email: string, password: string, confirmation?: string) {
   await page.getByLabel(en.auth.email).focus()
   await page.keyboard.type(email)
   await page.keyboard.press('Tab')
   await page.keyboard.type(password)
+  if (confirmation !== undefined) {
+    await page.keyboard.press('Tab')
+    await page.keyboard.type(confirmation)
+  }
   await page.keyboard.press('Enter')
-}
-
-const session = { token: 'session-token', expiresAt: '2099-01-01T00:00:00.000Z' }
-const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
-async function expectNoAxeViolation(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(axeTags).analyze()
-  expect(results.violations).toEqual([])
 }
 
 test.describe('register', () => {
   test('creates an account with the keyboard alone', async ({ page }) => {
     const requests = await answer(page, '/auth/register', { status: 202 })
     await page.goto('/register')
-    await typeCredentials(page, 'ada@example.com', 'correct horse battery')
+    await typeCredentials(page, 'ada@example.com', 'correct horse battery', 'correct horse battery')
 
-    const sent = page.getByRole('heading', { level: 2, name: en.auth.register.sentTitle })
-    await expect(sent).toBeFocused()
-    await expect(page.getByText('If ada@example.com does not have an account yet')).toBeVisible()
+    // Mockup 3: the form makes way for the "check your mailbox" screen, focused at its title.
+    const title = page.getByRole('heading', { level: 1, name: en.auth.register.sentTitle })
+    await expect(title).toBeFocused()
+    await expect(page).toHaveTitle(`${en.auth.register.sentTitle} · AREA`)
+    await expect(page.getByText(/ada@example\.com/)).toBeVisible()
     expect(requests).toHaveLength(1)
     expect(requests[0].postDataJSON()).toEqual({ email: 'ada@example.com', password: 'correct horse battery' })
     await expectNoAxeViolation(page)
+
+    await expect(page.getByRole('link', { name: en.auth.register.confirmedLink })).toHaveAttribute('href', '/login')
+    // A wrong address: back to the form, with the address kept to fix it.
+    await page.getByRole('button', { name: en.auth.register.changeAddress }).click()
+    await expect(page.getByLabel(en.auth.email)).toHaveValue('ada@example.com')
+  })
+
+  test('shows how strong the new password is', async ({ page }) => {
+    await page.goto('/register')
+    const password = page.getByLabel(en.auth.password, { exact: false }).first()
+    await password.fill('short')
+    await expect(page.getByText(en.auth.strength['1'])).toBeVisible()
+    await password.fill('Correct horse 1')
+    await expect(page.getByText(en.auth.strength['4'])).toBeVisible()
   })
 
   test('checks the fields before sending', async ({ page }) => {
@@ -64,10 +56,16 @@ test.describe('register', () => {
     await expect(email).toHaveAttribute('aria-invalid', 'true')
     await expect(email).toHaveAccessibleDescription(en.auth.errors.emailRequired)
 
-    await typeCredentials(page, 'ada@example.com', 'short')
-    const password = page.getByLabel(en.auth.password)
+    await typeCredentials(page, 'ada@example.com', 'short', 'short')
+    const password = page.getByLabel(new RegExp(`^${en.auth.password}`))
     await expect(password).toBeFocused()
-    await expect(password).toHaveAccessibleDescription(`${en.auth.passwordHint} ${en.auth.errors.passwordTooShort}`)
+    await expect(password).toHaveAccessibleDescription(new RegExp(en.auth.errors.passwordTooShort))
+
+    await password.fill('correct horse battery')
+    await page.getByLabel(en.auth.confirmPassword).fill('correct horse')
+    await page.getByLabel(en.auth.confirmPassword).press('Enter')
+    await expect(page.getByLabel(en.auth.confirmPassword)).toBeFocused()
+    await expect(page.getByLabel(en.auth.confirmPassword)).toHaveAccessibleDescription(en.auth.errors.passwordMismatch)
     expect(requests).toHaveLength(0)
     await expectNoAxeViolation(page)
   })
@@ -75,7 +73,7 @@ test.describe('register', () => {
   test('shows the server refusal', async ({ page }) => {
     await answer(page, '/auth/register', { status: 400 })
     await page.goto('/register')
-    await typeCredentials(page, 'ada@example.com', 'correct horse battery')
+    await typeCredentials(page, 'ada@example.com', 'correct horse battery', 'correct horse battery')
     await expect(page.locator('form').getByRole('alert')).toHaveText(en.auth.errors.invalidRequest)
   })
 })
@@ -138,7 +136,7 @@ test.describe('login', () => {
     test(`shows the server errors translated, in ${language}`, async ({ page }) => {
       await useLanguage(page, language)
       let reply: Answer = { status: 401 }
-      await page.route('**/auth/login', (route) => (reply === 'offline' ? route.abort() : route.fulfill(reply)))
+      await answer(page, '/auth/login', () => reply)
       await page.goto('/login')
 
       const submit = async () => {
@@ -168,6 +166,23 @@ test.describe('login', () => {
       await expect(page).toHaveURL('/login')
     })
   }
+
+  test('goes back to the page that asked for a login', async ({ page }) => {
+    await answer(page, '/auth/login', { status: 200, json: session })
+    await answer(page, '/subscriptions', { status: 200, json: [] })
+    await page.goto('/services')
+    await expect(page).toHaveURL('/login?redirect=%2Fservices')
+    await typeCredentials(page, 'ada@example.com', 'correct horse battery')
+    await expect(page).toHaveURL('/services')
+    await expect(page.getByRole('heading', { level: 1, name: en.pages.services.title })).toBeVisible()
+  })
+
+  test('never sends the user to another site after logging in', async ({ page }) => {
+    await answer(page, '/auth/login', { status: 200, json: session })
+    await page.goto('/login?redirect=https%3A%2F%2Fevil.example%2F')
+    await typeCredentials(page, 'ada@example.com', 'correct horse battery')
+    await expect(page).toHaveURL('/workflows')
+  })
 
   test('links to the register page', async ({ page }) => {
     await page.goto('/login')
@@ -211,7 +226,7 @@ test.describe('Google sign-in', () => {
 
   test('is offered on the register page too', async ({ page }) => {
     await page.goto('/register')
-    await expect(page.getByRole('button', { name: en.auth.google.start })).toBeVisible()
+    await expect(page.getByRole('button', { name: en.auth.google.signUp })).toBeVisible()
     await expectNoAxeViolation(page)
   })
 
@@ -250,5 +265,87 @@ test.describe('Google sign-in', () => {
     await page.getByRole('button', { name: en.auth.google.start }).click()
 
     await expect(page.getByRole('alert')).toHaveText(en.auth.errors.googleExpired)
+  })
+})
+
+test.describe('session', () => {
+  test('logs out from the settings and stays logged out', async ({ page }) => {
+    await signIn(page)
+    const logouts = await answer(page, '/auth/logout', { status: 204 })
+    await page.goto('/settings')
+    await page.getByRole('button', { name: en.app.logOut }).click()
+
+    await expect(page).toHaveURL('/login')
+    expect(logouts[0].headers().authorization).toBe(`Bearer ${session.token}`)
+    await page.goto('/workflows')
+    await expect(page).toHaveURL('/login?redirect=%2Fworkflows')
+  })
+
+  test('sends the user to the login page when the server ends the session', async ({ page }) => {
+    await signIn(page)
+    await answer(page, '/workflows', { status: 401 }, 'GET')
+    await page.goto('/workflows')
+    await expect(page).toHaveURL('/login?redirect=%2Fworkflows')
+    expect(await page.evaluate(() => localStorage.getItem('area.session'))).toBeNull()
+  })
+
+  test('shows the account on the settings page', async ({ page }) => {
+    await signIn(page)
+    await page.goto('/settings')
+    await expect(page.getByRole('heading', { name: 'ada@example.com' })).toBeVisible()
+    await expectNoAxeViolation(page)
+  })
+
+  test('says which server the login page talks to', async ({ page }) => {
+    await answer(page, '/health', { status: 200, json: { status: 'ok' } })
+    await page.goto('/login')
+    await expect(page.getByText(/^Server: /)).toBeVisible()
+  })
+
+  test('points the client at another server, after checking it answers', async ({ page }) => {
+    await answer(page, '/health', { status: 200, json: { status: 'ok' } })
+    let otherUp = false
+    await page.route('https://area.example.com/**', (route) =>
+      otherUp ? route.fulfill({ status: 200, json: { status: 'ok' }, headers: { 'access-control-allow-origin': '*' } }) : route.abort('connectionrefused'),
+    )
+    await page.goto('/login')
+    await page.getByRole('button', { name: en.auth.server.change }).click()
+    const dialog = page.getByRole('dialog', { name: en.auth.server.dialogTitle })
+    const address = dialog.getByLabel(en.auth.server.label)
+
+    await address.fill('area.example.com')
+    await dialog.getByRole('button', { name: en.auth.server.save }).click()
+    await expect(address).toHaveAccessibleDescription(new RegExp(en.auth.server.invalid))
+
+    await address.fill('https://area.example.com/')
+    await dialog.getByRole('button', { name: en.auth.server.save }).click()
+    await expect(address).toHaveAccessibleDescription(/does not answer/)
+    await expectNoAxeViolation(page)
+
+    otherUp = true
+    await dialog.getByRole('button', { name: en.auth.server.save }).click()
+    await expect(page.getByText('Server: area.example.com')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('area.serverAddress'))).toBe('https://area.example.com')
+
+    await page.getByRole('button', { name: en.auth.server.change }).click()
+    await page.getByRole('button', { name: en.auth.server.useDefault }).click()
+    await expect(page.getByText(/^Server: (?!area\.example\.com)/)).toBeVisible()
+  })
+})
+
+test.describe('forgot password', () => {
+  test('is linked from the login page and says plainly that resets are not available yet', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByRole('link', { name: en.auth.login.forgotLink }).click()
+    await expect(page.getByRole('heading', { level: 1, name: en.pages.forgotPassword.title })).toBeVisible()
+
+    await page.getByRole('button', { name: en.auth.forgot.submit }).click()
+    await expect(page.getByLabel(en.auth.email)).toHaveAccessibleDescription(en.auth.errors.emailRequired)
+
+    await page.getByLabel(en.auth.email).fill('ada@example.com')
+    await page.getByRole('button', { name: en.auth.forgot.submit }).click()
+    await expect(page.getByRole('status')).toBeFocused()
+    await expect(page.getByRole('heading', { level: 2, name: en.auth.forgot.unavailableTitle })).toBeVisible()
+    await expectNoAxeViolation(page)
   })
 })
