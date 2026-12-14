@@ -28,6 +28,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-no-reply@area.local}
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       # Google sign-in (ADR-0018). Empty values keep the server defaults;
       # without a client ID and secret the Google routes answer 503.
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
