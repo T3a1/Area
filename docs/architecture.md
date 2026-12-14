@@ -2,7 +2,7 @@
 
 > 🇫🇷 [architecture.fr.md](architecture.fr.md) · Status: **v1 (2026-12-14)**, describes `main` at the MVP defense (Milestone 2).
 
-AREA runs a workflow when an **Action** happens in one service: it checks an optional condition, then runs one or more **REActions** in other services. This page explains the parts of the product, how they talk to each other, and why they are built this way. Each choice links to its Architecture Decision Record (ADR), which holds the alternatives and the evidence. Authentication, OAuth and secrets have their own documentation (M28-D, #102).
+AREA runs a workflow when an **Action** happens in one service: it checks an optional condition, then runs one or more **REActions** in other services. This page explains the parts of the product, how they talk to each other, and why they are built this way. Each choice links to its Architecture Decision Record (ADR), which holds the alternatives and the evidence. Authentication, OAuth and secrets have [their own section](#authentication-oauth-and-secrets).
 
 ## The parts
 
@@ -188,6 +188,83 @@ erDiagram
 | `runs` | One per execution: status, steps (`jsonb`), error, service to reconnect, timestamps |
 
 The schema only changes through TypeORM migrations in `server/src/database/migrations/`, applied when the server starts (part of the shared contracts, see `WORKFLOW.md`). UUIDv7 keys sort by creation time.
+
+## Authentication, OAuth and secrets
+
+Two different things use the word "connect". **Signing in** says who the user of AREA is. **Subscribing to a service** lets AREA act on that user's GitHub or Gmail account. They have separate routes, tables and lifetimes. The code is in `server/src/auth/` and `server/src/oauth/`.
+
+### Accounts and sessions ([ADR-0016](adr/0016-local-auth.md))
+
+| Route | What it does |
+|---|---|
+| `POST /auth/register` | Creates the account and mails a confirmation link. Answers `202` for a new and for an already used address |
+| `POST /auth/confirm` | Activates the account. The token works once, for 24 h |
+| `POST /auth/login` | Returns `{ token, expiresAt }`, valid 7 days. `401` for a wrong email or password, `403` only after a correct password on an unconfirmed address |
+| `POST /auth/logout` | Deletes the current session |
+| `GET /me` | The signed-in account |
+
+- **Passwords** are hashed with Argon2id from `node:crypto` (19 MiB, 2 passes, 1 lane) and stored as a PHC string, so the parameters can change later. They are 12 to 128 characters long. Login with an unknown email still verifies a dummy hash, so the response time does not reveal who has an account.
+- **Tokens** (session and confirmation) are 32 random bytes. The database only stores their SHA-256.
+- **Every route needs a session** unless it is opened on purpose: a global guard reads `Authorization: Bearer <token>`. Public routes carry `@Public()` or are listed in `server/src/auth/public.ts` (`/health`, `about.json`, the OpenAPI pages, the OAuth callbacks).
+- **Mail** goes through SMTP (`MAIL_*`); in Compose it is caught by Mailpit. Without `MAIL_HOST`, registration answers `503`.
+
+### Google sign-in ([ADR-0018](adr/0018-google-sign-in.md))
+
+The server is the only Google client: the web and Android apps hold no Google secret.
+
+```
+ client ── GET /auth/google (redirect_uri, state, PKCE challenge) ──▶ server ──▶ Google
+ client ◀── redirect_uri?code=…&state=… ── server ◀── /auth/google/callback ── Google
+ client ── POST /auth/google/session (code, codeVerifier) ──▶ { token, expiresAt }
+```
+
+- `redirect_uri` must be in an allow list (`AUTH_RETURN_URLS`).
+- The `state` sent to Google is signed and expires after 10 minutes; the ID token must carry the matching `nonce`, issuer, audience and expiry.
+- The one-time code works once, for 60 seconds, and only with the PKCE verifier. The session token never appears in a URL.
+- An existing account with the same address is linked only when Google hosts the mailbox (Gmail or Workspace). If that account was never confirmed, its password is removed.
+- The result is the same session as a password login.
+
+### Service subscriptions (OAuth2)
+
+| Service | How AREA gets access | Scope |
+|---|---|---|
+| GitHub | OAuth2, per user | `public_repo` |
+| Gmail | OAuth2, per user, with a refresh token (same Google client as sign-in) | `gmail.send` |
+| Discord | One bot token for the server (`DISCORD_BOT_TOKEN`), no user subscription | set on the bot |
+| Timer | None | — |
+
+`POST /subscriptions/{service}` returns the provider address to open. The provider redirects to `/oauth/callback/{service}`, where the server checks the signed `state` (user, service, return address, 10 minutes), exchanges the code and stores the tokens. `GET /subscriptions` lists the connections; `DELETE /subscriptions/{service}` deletes them and their tokens.
+
+A node never reads the `tokens` table: it asks `SubscriptionsService.accessToken(userId, service)`. A token that expires within a minute is refreshed first. When only reconnecting can help (no subscription, no refresh token, `invalid_grant`), the run records the service to reconnect.
+
+A new OAuth2 service is one entry in `server/src/oauth/oauth-providers.ts` plus its client ID and secret in the environment.
+
+### Token encryption ([ADR-0014](adr/0014-token-encryption.md), [SEC-CRYPTO](security/SEC-CRYPTO.md))
+
+Access and refresh tokens are encrypted with **AES-256-GCM**, with a new random IV each time, and stored as `v1:<key id>:<iv>:<ciphertext>:<tag>`. The associated data `<service>:<user id>:<access|refresh>` binds a ciphertext to its row: copied to another user or column, it does not decrypt.
+
+The keys come from `TOKEN_ENCRYPTION_KEYS`. The first one encrypts, all of them decrypt, so a key is rotated by adding a new one in front (existing rows are not re-encrypted automatically). Without a key the server starts but subscribing answers `503`; a malformed value stops it at start-up. **Losing the key means every user has to reconnect their services.**
+
+### Secrets
+
+Secrets come from environment variables, read from a `.env` file that is never committed. [`.env.example`](../.env.example) documents them; `docker-compose.yml` passes them to the server.
+
+| Variable | Protects |
+|---|---|
+| `POSTGRES_PASSWORD` | The database (the default is for local development only) |
+| `MAIL_USER`, `MAIL_PASSWORD` | A real SMTP server |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in and Gmail |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub subscriptions |
+| `DISCORD_BOT_TOKEN` | The Discord bot (not yet listed in `.env.example`) |
+| `OAUTH_STATE_SECRET` | The signature of `state`; random at each start when empty |
+| `TOKEN_ENCRYPTION_KEYS` | The stored OAuth tokens |
+
+### Limits of the MVP
+
+- No rate limit on login, no password reset, no account deletion.
+- The one-time Google codes are kept in memory: one server process only, and a restart loses pending sign-ins.
+- Disconnecting a service deletes our tokens but does not revoke them at the provider.
+- No automatic secret scan in CI yet (#58).
 
 ## Clients
 
