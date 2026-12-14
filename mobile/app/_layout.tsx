@@ -38,6 +38,7 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" />
+        <Stack.Screen name="service/[name]" />
       </Stack.Protected>
       <Stack.Protected guard={serverAddress !== null && !signedIn}>
         <Stack.Screen name="login" />

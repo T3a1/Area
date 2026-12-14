@@ -14,6 +14,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { Screen } from '../components/Screen';
 import { WorkflowCard } from '../components/WorkflowCard';
 import { strings } from '../i18n';
+import { logoUri } from '../services/logo';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
 import type { Service, Workflow } from '../workflows/describe';
 import { workflowStatus } from '../workflows/status';
@@ -217,11 +218,7 @@ function triggerLogo(
   const service = services.get(id);
   if (service === undefined)
     return { name: id, uri: null };
-  const path = service.icon_url;
-  const uri = /^https?:\/\//.test(path)
-    ? path
-    : `${serverAddress.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
-  return { name: service.display_name, uri };
+  return { name: service.display_name, uri: logoUri(serverAddress, service.icon_url) };
 }
 
 /**

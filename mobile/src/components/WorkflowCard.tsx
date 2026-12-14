@@ -1,11 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, fontWeight, radius } from '../theme';
+import { cardColors, colors, fontSize, fontWeight, radius } from '../theme';
 import type { Workflow } from '../workflows/describe';
 import { ServiceLogo } from './ServiceLogo';
 import { Toggle } from './Toggle';
-
-/** Card colors, used in turn down the list. */
-const CARD_COLORS = [colors.violet, colors.yellow, colors.mint, colors.pink, colors.blue];
 
 type Props = {
   workflow: Workflow;
@@ -33,7 +30,7 @@ type Props = {
  * @returns A `View` that fills the width it is given.
  */
 export function WorkflowCard({ workflow, index, logo, status, saving, onToggle }: Props) {
-  const background = workflow.enabled ? CARD_COLORS[index % CARD_COLORS.length] : colors.surface;
+  const background = workflow.enabled ? cardColors[index % cardColors.length] : colors.surface;
   return (
     <View style={[styles.card, { backgroundColor: background }]}>
       <View style={styles.top}>
