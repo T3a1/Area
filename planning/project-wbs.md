@@ -77,7 +77,7 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 |---|---|---|---|---|
 | M01 | 01/12 | 08/12 | #56 | Started once the stack was accepted (07/12) |
 | M02 | 02/12 | 09/12 | #57, #123 | |
-| M03 | 03/12 | open | #58 | |
+| M03 | 03/12 | 14/12 | #58 | gitleaks scans every PR (#255); full-history scan moved to F08 |
 | M04 | 02/12 | 09/12 | #59 | |
 | M05 | 04/12 | 12/12 | #60, #61 | |
 | M06 | 05/12 | 13/12 | #62 | |
@@ -89,7 +89,7 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 | M12 | 09/12 | 11/12 | #71, #72 | Engine chain M04 → M12 done in 3 days instead of 8 |
 | M13 | 09/12 | 11/12 | #73, #74 | |
 | M14 | 03/12 | 11/12 | #75 | |
-| M15 | 03/12 | open | #76 | `GET /health` exists since M01; the SYS-HEALTH v1 checks are not done |
+| M15 | 03/12 | 15/12 | #76 | Database and hook scheduler checks, 503, 1 s bound (#266); OIDC check moved to #263 |
 | M16 | 02/12 | 13/12 | #77, #78, #211 | Blocs brand guidelines applied (unplanned, see change log) |
 | M17 | 05/12 | 14/12 | #79, #80 | |
 | M18 | 09/12 | 14/12 | #81 | |
@@ -100,7 +100,7 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 | M23 | 09/12 | 14/12 | #90, #91 | |
 | M24 | 10/12 | partly | #92, #186 done; #93 (run history) open | |
 | M25 | 10/12 | 09/12 | #94 | Done by David, a day early |
-| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 accepted (#154) | |
+| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 proposed (#154), not accepted yet | |
 | M27 | 11/12 | partly | #99 done; #97, #98, #100 open | |
 | M28 | 12/12 | 14/12 | #101, #102 | |
 | M29 | 12/12 | open | #103–#106 | |

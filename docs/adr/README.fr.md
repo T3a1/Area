@@ -26,10 +26,10 @@ Format (adapté du modèle de Michael Nygard et de MADR) :
 | [0008](0008-workflow-format.fr.md) | Format de définition des workflows et modèle du moteur | Accepté |
 | [0009](0009-openapi-client-generator.fr.md) | Générateur de client OpenAPI pour le web et le mobile | Accepté |
 | [0010](0010-versioning-and-releases.fr.md) | Versions et releases | Accepté |
-| [0011](0011-node-schema-format.fr.md) | Format des schémas de paramètres et de sortie des nœuds | Accepté |
+| [0011](0011-node-schema-format.fr.md) | Format des schémas de paramètres et de sortie des nœuds | Proposé |
 | [0012](0012-mobile-testing.fr.md) | Outils de test du mobile | Accepté |
-| [0013](0013-web-router.fr.md) | Routeur du client web | Accepté |
-| [0014](0014-token-encryption.fr.md) | Stockage et chiffrement des jetons OAuth | Accepté |
+| [0013](0013-web-router.fr.md) | Routeur du client web | Proposé |
+| [0014](0014-token-encryption.fr.md) | Stockage et chiffrement des jetons OAuth | Proposé |
 | [0015](0015-hook-polling-and-deduplication.fr.md) | Polling des hooks et déduplication des événements | Proposé |
 | [0016](0016-local-auth.fr.md) | Authentification locale : hash des mots de passe, mail de confirmation, session | Proposé |
 | [0017](0017-mobile-navigation.fr.md) | Navigation du mobile | Accepté |
