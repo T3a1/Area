@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/T3a1/Area/compare/v0.4.0...v0.5.0) (2026-12-15)
+
+
+### Features
+
+* **docker:** pass the Discord bot token to the server ([#247](https://github.com/T3a1/Area/issues/247)) ([#248](https://github.com/T3a1/Area/issues/248)) ([05251d7](https://github.com/T3a1/Area/commit/05251d7365ac7591419d47ebf01fdc59352468e1))
+* **server:** report database and hook scheduler in GET /health ([#76](https://github.com/T3a1/Area/issues/76)) ([#266](https://github.com/T3a1/Area/issues/266)) ([bdd0fa9](https://github.com/T3a1/Area/commit/bdd0fa91874efc9f30675812fb708c41ae83de07))
+
 ## [0.4.0](https://github.com/T3a1/Area/compare/v0.3.0...v0.4.0) (2026-12-14)
 
 
