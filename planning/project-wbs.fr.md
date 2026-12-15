@@ -77,7 +77,7 @@ Les dates prévues ci-dessus sont la référence et restent pour comparaison. La
 |---|---|---|---|---|
 | M01 | 01/12 | 08/12 | #56 | Commencé une fois la stack acceptée (07/12) |
 | M02 | 02/12 | 09/12 | #57, #123 | |
-| M03 | 03/12 | ouverte | #58 | |
+| M03 | 03/12 | 14/12 | #58 | gitleaks analyse chaque PR (#255) ; l'analyse de tout l'historique passe en F08 |
 | M04 | 02/12 | 09/12 | #59 | |
 | M05 | 04/12 | 12/12 | #60, #61 | |
 | M06 | 05/12 | 13/12 | #62 | |
@@ -89,7 +89,7 @@ Les dates prévues ci-dessus sont la référence et restent pour comparaison. La
 | M12 | 09/12 | 11/12 | #71, #72 | Chaîne moteur M04 → M12 faite en 3 jours au lieu de 8 |
 | M13 | 09/12 | 11/12 | #73, #74 | |
 | M14 | 03/12 | 11/12 | #75 | |
-| M15 | 03/12 | ouverte | #76 | `GET /health` existe depuis M01 ; les vérifications SYS-HEALTH v1 ne sont pas faites |
+| M15 | 03/12 | 15/12 | #76 | Vérifications de la base et de l'ordonnanceur des hooks, 503, borne d'1 s (#266) ; la vérification OIDC passe en #263 |
 | M16 | 02/12 | 13/12 | #77, #78, #211 | Charte Blocs appliquée (non prévue, voir le journal) |
 | M17 | 05/12 | 14/12 | #79, #80 | |
 | M18 | 09/12 | 14/12 | #81 | |
