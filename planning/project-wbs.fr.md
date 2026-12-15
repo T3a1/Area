@@ -100,7 +100,7 @@ Les dates prévues ci-dessus sont la référence et restent pour comparaison. La
 | M23 | 09/12 | 14/12 | #90, #91 | |
 | M24 | 10/12 | en partie | #92, #186 faites ; #93 (historique des exécutions) ouverte | |
 | M25 | 10/12 | 09/12 | #94 | Fait par David, un jour en avance |
-| M26 | 10/12 | en partie | #95 faite (ADR-0015) ; #96 ouverte, ADR-0014 acceptée (#154) | |
+| M26 | 10/12 | en partie | #95 faite (ADR-0015) ; #96 ouverte, ADR-0014 proposée (#154), pas encore acceptée | |
 | M27 | 11/12 | en partie | #99 faite ; #97, #98, #100 ouvertes | |
 | M28 | 12/12 | 14/12 | #101, #102 | |
 | M29 | 12/12 | ouverte | #103–#106 | |

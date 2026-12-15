@@ -100,7 +100,7 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 | M23 | 09/12 | 14/12 | #90, #91 | |
 | M24 | 10/12 | partly | #92, #186 done; #93 (run history) open | |
 | M25 | 10/12 | 09/12 | #94 | Done by David, a day early |
-| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 accepted (#154) | |
+| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 proposed (#154), not accepted yet | |
 | M27 | 11/12 | partly | #99 done; #97, #98, #100 open | |
 | M28 | 12/12 | 14/12 | #101, #102 | |
 | M29 | 12/12 | open | #103–#106 | |
