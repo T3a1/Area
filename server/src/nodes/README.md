@@ -43,7 +43,7 @@ stops the server at start-up with the node's name in the error.
 
 ## Adding a node
 
-1. Write the class next to its service, e.g. `server/src/services/discord/post-message.reaction.ts`,
+1. Write the class next to its service, e.g. `server/src/nodes/services/discord/post-message.reaction.ts`,
    decorated with `@Injectable()` so it can inject what it needs (HTTP client, OAuth tokens).
    [`testing/echo.reaction.ts`](testing/echo.reaction.ts) is a minimal example.
 2. For a new service, add `services/<service>/<service>.info.ts` and its logo
@@ -54,3 +54,5 @@ stops the server at start-up with the node's name in the error.
 That's all: the node is now in the registry and in `about.json` (M09), with its
 display name and its service's logo, served at `/static/services/<icon>`. Add a test
 that runs the node and validates an example of its params against its schema.
+
+Step-by-step guide with a worked example: [`HOWTOCONTRIBUTE.md`](../../../HOWTOCONTRIBUTE.md).
