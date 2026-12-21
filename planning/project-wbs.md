@@ -1,6 +1,6 @@
 # Project WBS (work breakdown structure)
 
-> 🇫🇷 [project-wbs.fr.md](project-wbs.fr.md) · Status: **v2 (2026-12-14)**, updated for the MVP defense: reviewed every Monday; changes are recorded at the bottom. Architecture: [`docs/architecture.md`](../docs/architecture.md).
+> 🇫🇷 [project-wbs.fr.md](project-wbs.fr.md) · Status: **v3 (2026-12-21)**, Phase 3 replanned after the MVP: reviewed every Monday; changes are recorded at the bottom. Architecture: [`docs/architecture.md`](../docs/architecture.md).
 
 Durations are in working days (0.5 = half a day). Tasks marked 🔴 are on the **critical path**: if one slips, a milestone slips. Owners follow the agreed split: Romane (web, accessibility), Léandre (server, engine, Docker), Thomas (mobile), David (auth, CI, secrets).
 
@@ -89,7 +89,7 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 | M12 | 09/12 | 11/12 | #71, #72 | Engine chain M04 → M12 done in 3 days instead of 8 |
 | M13 | 09/12 | 11/12 | #73, #74 | |
 | M14 | 03/12 | 11/12 | #75 | |
-| M15 | 03/12 | 15/12 | #76 | Database and hook scheduler checks, 503, 1 s bound (#266); OIDC check moved to #263 |
+| M15 | 03/12 | 15/12 | #76 | Database and hook scheduler checks, 503, 1 s bound (#266); OIDC check (#263) approved in #270 but merged into another branch, not on `main`: see F09 |
 | M16 | 02/12 | 13/12 | #77, #78, #211 | Blocs brand guidelines applied (unplanned, see change log) |
 | M17 | 05/12 | 14/12 | #79, #80 | |
 | M18 | 09/12 | 14/12 | #81 | |
@@ -100,15 +100,61 @@ Planned dates above are the baseline and are kept for comparison. Actual dates a
 | M23 | 09/12 | 14/12 | #90, #91 | |
 | M24 | 10/12 | partly | #92, #186 done; #93 (run history) open | |
 | M25 | 10/12 | 09/12 | #94 | Done by David, a day early |
-| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open, ADR-0014 proposed (#154), not accepted yet | |
+| M26 | 10/12 | partly | #95 done (ADR-0015); #96 open | The team agreed on 21/12 to accept ADR-0014 and the other proposed ADRs |
 | M27 | 11/12 | partly | #99 done; #97, #98, #100 open | |
-| M28 | 12/12 | 14/12 | #101, #102 | |
+| M28 | 12/12 | partly | #101 done on 14/12; #102 open | The auth section (#257) was merged into the branch of #250, not into `main`: see F19 |
 | M29 | 12/12 | open | #103–#106 | |
 | M30 | 13/12 | open | #107–#110 | |
 
 ## Phase 3: Final product (15/12 → 18/01)
 
-Holiday break: **22/12 → 03/01**, no task scheduled except optional buffer. Weekend **09–10/01** is a buffer.
+Plan revised on 21/12. During the holidays (**22/12 → 03/01**) everyone works when available: tasks have an order, not a date. Fixed dates start again on **04/01**. Weekend **09–10/01** is a buffer.
+
+- **Take your tasks from top to bottom.** "First" tasks come before the others: they unblock the rest of the team.
+- **Hard dependencies** are the only ones that stop a task. For everything else, start from the API contract.
+- **Baseline** is the estimate of the initial plan, kept for comparison.
+
+| ID | Task | Owner | Days | Baseline | Hard dependencies | Window | Crit. |
+|---|---|---|---|---|---|---|---|
+| F01 | MVP retrospective + plan update (this revision) | ALL | 0.25 | 0.5 | ◆2 | 21/12 | 🔴 |
+| F23 | Contract PR: dead-letter routes (list, replay), Microsoft sign-in routes, their migration; `501` until implemented | Léandre | 0.5 | new | — | first | 🔴 |
+| F24 | OAuth providers for Google Calendar, Outlook, Spotify and Gmail read access; provider apps created; variables documented | David | 0.5 | new | — | first | 🔴 |
+| F25 | Team rules against waiting (second owners, contract first), issues of this phase | Léandre | 0.5 | new | — | first |  |
+| F09 | SYS-HEALTH: bring the OIDC check (#270) to `main` (#263) | Romane | 0.25 | 1 | — | first |  |
+| F03a | Service: Google Calendar | Léandre | 0.5 | 3 (F03) | F24 (real test only) | 22/12 → 03/01 | 🔴 |
+| F03b | Service: Outlook + Microsoft To Do | Léandre | 1 | F03 | F24 (real test only) | 22/12 → 03/01 | 🔴 |
+| F26 | Actions: Discord new message, Timer every day at HH:MM | Léandre | 0.5 | new | — | 22/12 → 03/01 |  |
+| F17 | CD: automatic deployment without manual steps | Léandre | 1 | 2 | — | 22/12 → 03/01 |  |
+| F04 | Services: Spotify, Weather, extra GitHub nodes (new pull request, push, create an issue) | David | 1 | 2 | F24 (real test of Spotify only) | 22/12 → 03/01 |  |
+| F27 | Action: Gmail new mail | David | 0.5 | new | F24 (real test only) | 22/12 → 03/01 |  |
+| F02a | Microsoft OIDC login + identity linking rules (server) | David | 1 | 1.5 (F02) | F23 | 22/12 → 03/01 |  |
+| F28 | CI: Playwright and axe (#149), generated API client up to date (#205) | David | 0.5 | new | — | 22/12 → 03/01 |  |
+| F07 | SEC-CRYPTO: before/after dump, key rotation, log check, evidence note | David | 1 | 2 | — | 22/12 → 03/01 |  |
+| F08 | SYS-SECRETS: history scan, log grep, evidence | David | 0.5 | 1 | — | 22/12 → 03/01 |  |
+| F05 | ENG-RETRY: configurable policy, backoff, idempotency keys | Thomas | 1.5 | 3 | F23 | 22/12 → 03/01 |  |
+| F06a | ENG-RETRY: dead-letter store and replay API (server) | Thomas | 1 | 2 (F06) | F05 | 22/12 → 03/01 |  |
+| F02c | Mobile: Microsoft sign-in button | Thomas | 0.25 | F02 | F23 | 22/12 → 03/01 |  |
+| F11 | Builder v2: check branches, mapping, validation errors and ≥ 4 reactions; complete what is missing; e2e tests (#240) | Romane | 1.25 | 3 | — | 22/12 → 03/01 |  |
+| F06b | ENG-RETRY: dead-letter view and replay (web) | Romane | 0.5 | F06 | F23 | 22/12 → 03/01 |  |
+| F02b | Web: Microsoft sign-in button | Romane | 0.25 | F02 | F23 | 22/12 → 03/01 |  |
+| F18 | ADRs finalised: rejected alternatives justified for this project, ADR-0005 updated | Romane | 0.5 | 0.5 | — | 22/12 → 03/01 |  |
+| F29 | Integration point: everything ready is on `main`, fresh stack started together, remaining tasks shared again; end-to-end check (#97, #98, #100) | ALL | 0.25 | new | — | 04/01 | 🔴 |
+| F12 | Demo workflow with ≥ 4 reaction nodes (bug triage) | Léandre | 0.5 | 1 | F03 | 04/01 → 06/01 | 🔴 |
+| F10 | ENG-EXT: last node in an isolated commit, live-add rehearsal | Léandre | 0.5 | 2 | F04 | 05/01 → 07/01 | 🔴 |
+| F13 | Mobile parity: every service checked on a phone, run details (#93) | Thomas | 1 | 3 | — | 05/01 → 07/01 |  |
+| ◆ | **Feature freeze**: fixes only afterwards | ALL | — | new | F02 → F13 | 08/01 | 🔴 |
+| F14 | i18n complete on the whole main flow, both clients | Romane, Thomas | 0.5 | 1 | freeze | 11/01 |  |
+| F15 | WCAG AA audit of both clients, fixes, audit report | Romane, Thomas | 2 | 2 | freeze | 11/01 → 13/01 |  |
+| F16 | Unit + functional tests on success and failure paths, with each task | ALL | 4 | 4 | — | → 13/01 |  |
+| F19 | README, HOWTOCONTRIBUTE, technical docs (failure semantics, persistence, feature→criteria map), auth section (#102), working method (#261) | Léandre, David | 1.5 | 2 | freeze | 11/01 → 13/01 | 🔴 |
+| F20 | Final planning artifacts + post-mortem | ALL | 1 | 1 | F19 | 14/01 | 🔴 |
+| F21 | Presentation, live demo script, fallback recording | ALL | 1.5 | 1.5 | F12, F15, F20 | 15/01 → 16/01 | 🔴 |
+| F22 | Final delivery (before 23:42) | ALL | 0.5 | 0.5 | F21 | 17/01 | 🔴 |
+| ◆3 | **Milestone 3: Final defense** | ALL | — | — | F22 | 18/01 | 🔴 |
+
+### Baseline (initial plan)
+
+Kept for comparison; the table above replaces it.
 
 | ID | Task | Owner | Days | Predecessors | Start | End | Crit. |
 |---|---|---|---|---|---|---|---|
@@ -138,7 +184,7 @@ Holiday break: **22/12 → 03/01**, no task scheduled except optional buffer. We
 
 ## Critical path
 
-P03 → P04 → P11 → P14 → P15 → P16 → P17 → M01 → M04 → M08 → M10 → M11 → M12 → M27 → M28 → M30 → ◆2 → F01 → F03 → F10 → F12 → F21 → F22 → ◆3
+P03 → P04 → P11 → P14 → P15 → P16 → P17 → M01 → M04 → M08 → M10 → M11 → M12 → M27 → M28 → M30 → ◆2 → F01 → F24 → F03 → F12 → freeze (08/01) → F19 → F20 → F21 → F22 → ◆3
 
 The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of the project: the builder (M19), the services (M13) and the mobile lists (M24) all wait for it. The web builder (M19) has almost no float either.
 
@@ -151,6 +197,8 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
   - Romane on 24–25/11 and 06–10/12: both web spikes, then builder + services page + history. Risk accepted; Thomas can take M20 if Romane is late.
   - David carries auth, OAuth, CI, secrets and two security features: watch at each weekly review. The Docker tasks (M01, M25, F17) moved to Léandre on 2026-12-07; Thomas can take M25 (APK build) if needed.
   - Léandre on 10/12 (M25 + M26, 1.5 days) and 07–08/01 (F17 over F12 and F16): accepted with unchanged dates; M26 or the APK part of M25 is the first to hand over if the day slips.
+- **Phase 3 (revised 21/12)**: own tasks plus the shared part (F01, F16, F20–F22, F29) come to about 10.25 days for Léandre and David, 9.5 for Thomas and 8.5 for Romane, with 10 working days after the holidays. The freeze of 08/01 holds only if each member does about 2 days during the holidays. Remaining tasks are shared again on 04/01.
+- **Coding estimates are about halved** against the baseline: the engine chain took 3 days instead of 8 in Phase 2. Work that does not speed up keeps its estimate: provider consoles, accessibility audit, phone checks, rehearsals, post-mortem.
 
 ## Risks
 
@@ -160,6 +208,8 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 | Engine late (critical path) | MVP fails | Engine scope frozen at "linear + 1 condition"; Thomas helps on tests |
 | Accessibility left to the end | Final requirement missed | axe in CI from M16, audit F15 planned early enough to fix |
 | Holiday break | ~2 weeks lost | Nothing critical scheduled over it; F13 split around it |
+| A 2-point feature is not complete (ENG-RETRY starts from zero) | 7 points, under the minimum of 8 | F05 early in the holidays; criteria checked on 04/01 |
+| Google and Microsoft connections expire while the provider app is in test mode | Demo fails | Check the app status in F24; reconnect the day before the defense; fallback recording |
 
 ## Change log
 
@@ -180,3 +230,6 @@ The **workflow engine chain (M04 → M12)** owned by Léandre is the spine of th
 | 2026-12-13 | Blocs brand guidelines (#181) applied to the web (#211) and the mobile app (icon, splash screen, startup animation, Manrope font: #219–#222, ADRs 0019–0022), then mockups for both clients (#242, #244). Not in the plan. | One visual identity on both clients for the demo, and the mockups as the reference for the final product (F11, F13). | Four mobile issues done on 14/12 while the mobile run history (M24b, #93) stayed open; one extra web issue (#211). Four extra ADRs. |
 | 2026-12-14 | Web builder: the React Flow canvas (M19a, M19b: #158, #201) is replaced by a three-step form (trigger, condition, reactions) with Tailwind on the Blocs tokens (#246, ADR-0023 proposed). M19c, M19d and the web part of M27 move from Romane to Léandre (#84, #239, #99). | The workflow format has a fixed shape (ADR-0008), so a free canvas let users draw graphs the server cannot store; connecting nodes with the keyboard already needed a side form (ADR-0005). The mockups (#245) used a step form. | The canvas work of M19a–b is replaced; ADR-0005 still names React Flow and must be updated; the builder and demo end-to-end tests are out of date (handed to Thomas in #246); M27 web closed on the defense day. |
 | 2026-12-14 | At the MVP defense, still open: M27 server, services and mobile (#97, #98, #100), M03 (#58), M15 (#76), M24b (#93), M26-R (#96), M29 (#103–#106). | Consequence of the one-week late start above; work went first to the critical path and the demo flow. | Carried into F01 (MVP retrospective, 15/12): each open issue is closed or rescheduled there. M28 written before M27 closed (#101). |
+| 2026-12-21 | Phase 3 replanned (v3): two unblocking tasks first (F23 contract, F24 OAuth providers), independent tasks without dates during the holidays, integration on 04/01, feature freeze on 08/01. F02, F03 and F06 split; F26 and F27 cover three Actions of the catalogue that no task had. | Phase 3 had not started on 21/12 (F01, F02, F03, F05 and F09 were due by 18/12). Members often waited for each other: 7 of 11 delivered cross-area requests took 11 to 22 h, and 23 of 90 pull requests waited more than 10 h. Several dependencies were not real: both clients read the services from `about.json`, so a new service needs no client task. | F03 moves from 18/12 to the holidays; work during the holidays becomes necessary instead of optional. |
+| 2026-12-21 | Feature selection kept as is (9 points) and frozen (M29). | The MVP was the last milestone where it could change. | One point of margin over the minimum of 8. |
+| 2026-12-21 | Pull requests always target `main`; no more stacked pull requests. | #194, #257 and #270 were merged into another branch, so their content did not reach `main` (#194 was recovered by #231). | #257 and #270 have to be redone (F19, F09). |
