@@ -1,7 +1,7 @@
 # 0016. Local authentication: password hashing, confirmation mail, session
 
-- **Status**: Proposed
-- **Date**: 2026-12-11
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: every endpoint, the web client and the mobile client depend on how a user proves who they are; the password hash format and the session type are stored data and a public contract (OpenAPI), so changing them later means migrating accounts and breaking both clients.
 
 ## Context

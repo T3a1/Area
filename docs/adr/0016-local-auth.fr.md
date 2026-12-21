@@ -1,7 +1,7 @@
 # 0016. Authentification locale : hash des mots de passe, mail de confirmation, session
 
-- **Statut** : Proposé
-- **Date** : 2026-12-11
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : chaque endpoint, le client web et le client mobile dépendent de la façon dont un utilisateur prouve son identité ; le format du hash et le type de session sont des données stockées et un contrat public (OpenAPI), donc les changer plus tard oblige à migrer les comptes et casse les deux clients.
 
 ## Contexte

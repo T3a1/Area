@@ -192,7 +192,7 @@ Le schéma ne change que par des migrations TypeORM dans `server/src/database/mi
 
 ## Clients
 
-- **Web** (`web/`) : React, Vite, TanStack Router, Tailwind sur les jetons de design Blocs ([ADR-0023](adr/0023-web-styling-tailwind.fr.md), Proposed), i18n en anglais et en français, tests de bout en bout Playwright avec axe. Les workflows se construisent en trois étapes : déclencheur, condition, réactions.
+- **Web** (`web/`) : React, Vite, TanStack Router, Tailwind sur les jetons de design Blocs ([ADR-0023](adr/0023-web-styling-tailwind.fr.md)), i18n en anglais et en français, tests de bout en bout Playwright avec axe. Les workflows se construisent en trois étapes : déclencheur, condition, réactions.
 - **Android** (`mobile/`) : React Native avec Expo, APK de release construit dans Docker sans EAS ([ADR-0006](adr/0006-self-hosted-deployment.fr.md)), Expo Router ([ADR-0017](adr/0017-mobile-navigation.fr.md)), Jest et React Native Testing Library ([ADR-0012](adr/0012-mobile-testing.fr.md)).
 
 Les deux clients ne dépendent que de la description OpenAPI et de `about.json` ; ils ne partagent aucun code avec le serveur ni entre eux.
@@ -212,5 +212,4 @@ Les deux clients ne dépendent que de la description OpenAPI et de `about.json` 
 
 - Le workflow MVP de bout en bout sur les deux clients (M27 : #97, #98, #100) n'est pas encore clos.
 - L'[ADR-0005](adr/0005-web-client.fr.md) cite encore React Flow pour le constructeur ; le client web a remplacé le canevas par un formulaire en trois étapes (#246).
-- Les ADR 0015, 0016, 0018 et 0023 sont encore `Proposed`.
 - L'Action Timer produit son heure en UTC (ISO 8601) ; une condition sur l'heure locale doit en tenir compte.

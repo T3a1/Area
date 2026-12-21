@@ -1,7 +1,7 @@
 # 0023. Styles du web : Tailwind CSS sur les tokens Blocs
 
-- **Statut** : Proposé
-- **Date** : 2026-12-14
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : elle ajoute une dépendance de build au client web et change la façon dont chacune de ses pages est stylée.
 
 ## Contexte

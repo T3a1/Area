@@ -1,7 +1,7 @@
 # 0014. Stockage et chiffrement des jetons OAuth
 
-- **Statut** : Proposé
-- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : les jetons tiers permettent au serveur d'agir sur les comptes GitHub, Gmail et Discord de nos utilisateurs ; leur mode de stockage décide de ce qu'expose une fuite d'un dump ou d'une sauvegarde de la base, et le format stocké ne peut plus changer ensuite sans rechiffrer chaque ligne.
 
 ## Contexte

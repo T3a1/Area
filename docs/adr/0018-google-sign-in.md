@@ -1,7 +1,7 @@
 # 0018. Google sign-in (OIDC) brokered by the server
 
-- **Status**: Proposed
-- **Date**: 2026-12-13
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: it is a public contract used by the web and Android clients, and it decides who may take over an existing account.
 
 ## Context

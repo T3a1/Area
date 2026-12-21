@@ -191,7 +191,7 @@ The schema only changes through TypeORM migrations in `server/src/database/migra
 
 ## Clients
 
-- **Web** (`web/`): React, Vite, TanStack Router, Tailwind on the Blocs design tokens ([ADR-0023](adr/0023-web-styling-tailwind.md), Proposed), i18n in English and French, Playwright end-to-end tests with axe. Workflows are built in three steps: trigger, condition, reactions.
+- **Web** (`web/`): React, Vite, TanStack Router, Tailwind on the Blocs design tokens ([ADR-0023](adr/0023-web-styling-tailwind.md)), i18n in English and French, Playwright end-to-end tests with axe. Workflows are built in three steps: trigger, condition, reactions.
 - **Android** (`mobile/`): React Native with Expo, release APK built in Docker without EAS ([ADR-0006](adr/0006-self-hosted-deployment.md)), Expo Router ([ADR-0017](adr/0017-mobile-navigation.md)), Jest and React Native Testing Library ([ADR-0012](adr/0012-mobile-testing.md)).
 
 Both clients only depend on the OpenAPI description and `about.json`; they share no code with the server or with each other.
@@ -211,5 +211,4 @@ Both clients only depend on the OpenAPI description and `about.json`; they share
 
 - The end-to-end MVP workflow on both clients (M27: #97, #98, #100) is not closed yet.
 - [ADR-0005](adr/0005-web-client.md) still names React Flow for the builder; the web client replaced the canvas with a three-step form (#246).
-- ADR-0015, 0016, 0018 and 0023 are still `Proposed`.
 - The Timer Action outputs its time in UTC (ISO 8601); a condition on the local hour must account for it.

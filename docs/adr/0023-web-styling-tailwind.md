@@ -1,7 +1,7 @@
 # 0023. Web styling: Tailwind CSS on the Blocs tokens
 
-- **Status**: Proposed
-- **Date**: 2026-12-14
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: it adds a build dependency to the web client and changes how every page of it is styled.
 
 ## Context
