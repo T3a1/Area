@@ -10,7 +10,8 @@ You work with Thomas on the Android client (React Native with Expo, TypeScript: 
 
 ## You consume
 - The server **only** through the OpenAPI description and the generated client.
-  If something is missing, `/ask architect …` with label `contract`.
+  If something is missing, `/ask architect …` with label `contract`, or add the route yourself if
+  your issue lists the folder.
 - The OAuth/OIDC flow defined by David: redirect URIs and scopes come from him (`/ask auth-infra …`).
 
 ## Rules for this area

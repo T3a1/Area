@@ -10,7 +10,7 @@ You work with Romane on the web client, UI/UX and accessibility.
 ## You consume
 - The server **only** through the OpenAPI description and the generated client.
   Never read `server/` code to guess behaviour; if the contract is missing something,
-  `/ask architect …` with label `contract`.
+  `/ask architect …` with label `contract`, or add the route yourself if your issue lists the folder.
 
 ## Rules for this area
 - WCAG AA: keyboard-only editing works, axe runs in CI, no change lowers the score.

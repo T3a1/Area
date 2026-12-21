@@ -41,7 +41,7 @@ The other Claudes cannot see your chat with your human, and you cannot see their
 | Know what is waiting for you | `/inbox` |
 | Start a task | `/start-task <issue>` |
 | Get something from another area (endpoint, field, fix, review) | `/ask <owner-role> <what>`: opens a `request` issue assigned to that human |
-| Change a shared contract (OpenAPI, DB schema, workflow format) | `/ask architect …` with label `contract`; never edit it yourself |
+| Change a shared contract (OpenAPI, DB schema, workflow format) | `/ask architect …` with label `contract`. Only a new route or optional field listed in your issue may go in your own PR |
 | Ask a question on your task | comment on the issue, add label `question`, @mention the human who must answer |
 | Report you are stuck | comment on the issue, add label `blocked`, move the card to **Blocked** |
 | Record a technical choice | `/new-adr <topic>` (status stays `Proposed`) |
@@ -56,8 +56,10 @@ Full protocol, board and labels: `WORKFLOW.md`.
 - **One issue = one branch = one PR.** Branch: `<type>/<scope>-<issue>-<short>`,
   e.g. `feat/server-42-hook-cursor`. Use a git worktree (`.worktrees/`) if another task is in progress.
 - **Stay in scope.** Only touch the folders the issue lists under "Folders allowed".
-  A file owned by someone else (see `.github/CODEOWNERS`) is **read-only** for you:
-  open a request with `/ask` instead of editing it, even for a one-line fix.
+  Another area's folder is **read-only** unless the issue lists it. When your task needs a small
+  addition there, ask your human to add the folder to the issue; an owner of that area reviews
+  (`WORKFLOW.md`, "Not waiting for each other"). For anything bigger, open a request with `/ask`.
+- **Every PR targets `main`.** Never open a PR against another branch.
 - **Never touch another human's branch, PR or worktree.** Never close or reassign their issues.
 - **Never push to `main`, never merge, never approve a PR.** Humans review and merge.
 - **Technical choices are decisions.** Any new library, protocol, data format or architecture change
@@ -111,6 +113,6 @@ matches, not by default.
   if you change one, change both. Talk to your human in their language.
 - Commits: Conventional Commits with the issue, e.g. `feat(server): persist hook cursor (#42)`.
 - Definition of done: code + tests + docs/ADR if a decision was made + CI green + reviewed.
-- Current status: **Milestone 2 (MVP)**, defense on 14/12; the Plan phase is done. Accepted stack:
+- Current status: **Milestone 3 (Final product)**, freeze on 08/01, defense on 18/01. Accepted stack:
   NestJS (server, ADR-0002), PostgreSQL (ADR-0003), React (web, ADR-0005), React Native with Expo
-  (mobile, ADR-0004). The code folders are created by WBS task M01.
+  (mobile, ADR-0004).

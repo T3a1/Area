@@ -4,6 +4,9 @@ argument-hint: <architect|server|web|mobile|auth-infra> <what you need>
 ---
 Draft a request to another area: $ARGUMENTS
 
+First check a request is needed: a small addition can go in my own PR if my issue lists the folder
+(`WORKFLOW.md`, "Not waiting for each other"). If so, propose that instead.
+
 1. Find the owner: read `docs/roles/<role>.md` and `.github/CODEOWNERS` for the GitHub login.
    Contract changes (OpenAPI, DB schema, workflow format, `about.json`) always go to `architect`.
 2. Check it doesn't exist already: `gh issue list --label request --search "<keywords>"`.
