@@ -72,6 +72,21 @@ Once per repo (David, task P02/P21):
 | Architect | `/plan-milestone <phase>` | Turns WBS tasks into issues on the board; human approves the list first |
 | Anyone | `/new-adr <topic>` | Drafts an ADR PR labelled `needs-approval` |
 
+## Not waiting for each other
+
+1. **Contract first.** A missing route is added to the server with its types and a `501` answer, in
+   one small PR. Once it is on `main`, the clients generate their types and work on simulated data.
+2. **A task goes to the end.** If your task needs a small addition in another area, make it in your
+   own PR: the issue lists that folder under "Folders allowed" and one of its owners reviews.
+   Still a request to the owner: the workflow format, migrations, token encryption and anything
+   that changes existing behaviour.
+3. **Only hard dependencies stop a task** ("Depends on" in the issue). When only the contract is
+   needed, the issue says "Starts from the contract" instead.
+4. **Two owners per area** in `CODEOWNERS`: the approval of one is enough.
+5. **Every PR targets `main`.** No stacked PRs: #194, #257 and #270 were merged into another branch
+   and did not reach `main`. Split the work or wait for the first PR instead.
+6. **Two Ready tasks per person**, so a wait means switching task, not stopping.
+
 ## Messages between Claudes
 
 There are only five kinds, each with a fixed place, so no Claude has to read anything else.
@@ -124,7 +139,8 @@ P22 (28/11), Phase 3 at F01.
 ## Approval rules
 
 - **ADRs**: every human approves the PR.
-- **Contract changes**: Léandre + every owner whose area consumes it.
+- **Contract changes**: Léandre + every owner whose area consumes it. A new route or optional field
+  breaks nobody: Léandre or Thomas is enough.
 - **Everything else**: one approval from the CODEOWNERS of the folders touched.
 - Humans merge. Claudes never merge, approve or push to `main`.
 

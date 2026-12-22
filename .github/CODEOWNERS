@@ -1,32 +1,32 @@
 # Who must review changes in each area. The last matching line wins.
-# TODO (each teammate): replace your placeholder with your GitHub login (@ROMANE, @THOMAS, @sojournerfr),
-# then enable "Require review from Code Owners" in the branch protection of `main`.
+# Two owners per area (main owner first): the approval of one of them is enough, so nobody waits
+# for a single person.
 
 *                              @T3a1
 
-# Server: engine, hooks, registry (Léandre); auth & OAuth modules (David)
-/server/                       @T3a1
-/server/**/auth/               @sojournerfr
-/server/**/oauth/              @sojournerfr
+# Server: engine, hooks, registry (Léandre, Thomas); auth & OAuth modules (David, Léandre)
+/server/                       @T3a1 @Thomas-Peze28
+/server/**/auth/               @sojournerfr @T3a1
+/server/**/oauth/              @sojournerfr @T3a1
 
 # Shared contracts: Léandre + every consumer
 /server/**/openapi*            @T3a1 @Romanecauvez @Thomas-Peze28 @sojournerfr
 /server/**/migrations/         @T3a1 @sojournerfr
 
 # Clients
-/web/                          @Romanecauvez
-/mobile/                       @Thomas-Peze28
+/web/                          @Romanecauvez @T3a1
+/mobile/                       @Thomas-Peze28 @Romanecauvez
 
 # Infrastructure
-/.github/                      @sojournerfr
-/docker-compose*.yml           @T3a1
-**/Dockerfile                  @T3a1
-/.env.example                  @sojournerfr
+/.github/                      @sojournerfr @T3a1
+/docker-compose*.yml           @T3a1 @sojournerfr
+**/Dockerfile                  @T3a1 @sojournerfr
+/.env.example                  @sojournerfr @T3a1
 
 # Plan, decisions, team rules
 /docs/                         @T3a1 @Romanecauvez @Thomas-Peze28 @sojournerfr
 /docs/plan/project-management* @sojournerfr
-/planning/                     @T3a1
+/planning/                     @T3a1 @sojournerfr
 /CLAUDE.md                     @T3a1 @Romanecauvez @Thomas-Peze28 @sojournerfr
 /WORKFLOW.md                   @T3a1 @Romanecauvez @Thomas-Peze28 @sojournerfr
 /.claude/                      @T3a1
