@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AboutModule } from './about/about.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { DeadLettersModule } from './dead-letters/dead-letters.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EngineModule } from './engine/engine.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -24,6 +25,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     }),
     AboutModule,
     WorkflowsModule,
+    DeadLettersModule,
     EngineModule,
     ScheduleModule.forRoot(),
     HooksModule,
