@@ -1,7 +1,7 @@
 # 0011. Format des schémas de paramètres et de sortie des nœuds
 
-- **Statut** : Proposé
-- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : chaque Action et REAction déclare ses schémas dans ce format, et le format sort du serveur par `about.json` : le builder web et le client mobile en dépendent.
 
 ## Contexte

@@ -1,7 +1,7 @@
 # 0014. OAuth token storage and encryption
 
-- **Status**: Proposed
-- **Date**: 2026-12-09
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: third-party tokens let the server act on our users' GitHub, Gmail and Discord accounts; how they are stored decides what a leaked database dump or backup exposes, and the stored format cannot change later without re-encrypting every row.
 
 ## Context

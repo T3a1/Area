@@ -1,7 +1,7 @@
 # 0015. Hook polling and event deduplication
 
-- **Status**: Proposed
-- **Date**: 2026-12-11
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: every workflow run starts here; a mistake in this loop either runs a user's reactions twice or silently loses an event, and changing it later means migrating stored cursors and events.
 
 ## Context

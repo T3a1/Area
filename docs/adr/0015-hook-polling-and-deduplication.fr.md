@@ -1,7 +1,7 @@
 # 0015. Polling des hooks et déduplication des événements
 
-- **Statut** : Proposé
-- **Date** : 2026-12-11
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : chaque exécution de workflow commence ici ; une erreur dans cette boucle exécute deux fois les réactions d'un utilisateur ou perd un événement sans bruit, et la changer plus tard oblige à migrer les curseurs et les événements stockés.
 
 ## Contexte

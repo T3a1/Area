@@ -1,7 +1,7 @@
 # 0013. Routeur du client web
 
-- **Statut** : Proposé
-- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un registre** : on accède à chaque écran web par le routeur ; le changer plus tard veut dire toucher chaque page, chaque lien et chaque garde d'authentification.
 
 ## Contexte

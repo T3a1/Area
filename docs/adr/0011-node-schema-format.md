@@ -1,7 +1,7 @@
 # 0011. Node parameter and output schema format
 
-- **Status**: Proposed
-- **Date**: 2026-12-09
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: every Action and REAction declares its schemas in this format, and the format leaves the server through `about.json`, so the web builder and the mobile client depend on it.
 
 ## Context

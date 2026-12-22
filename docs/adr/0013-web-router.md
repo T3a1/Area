@@ -1,7 +1,7 @@
 # 0013. Web client router
 
-- **Status**: Proposed
-- **Date**: 2026-12-09
+- **Status**: Accepted
+- **Date**: 2026-12-21
 - **Why this deserves a record**: every web screen is reached through the router, so changing it later means touching every page, link and auth guard.
 
 ## Context

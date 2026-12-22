@@ -1,7 +1,7 @@
 # 0018. Connexion Google (OIDC) pilotée par le serveur
 
-- **Statut** : Proposé
-- **Date** : 2026-12-13
+- **Statut** : Accepté
+- **Date** : 2026-12-21
 - **Pourquoi cette décision mérite un ADR** : c'est un contrat public utilisé par les clients web et Android, et elle décide qui peut reprendre un compte existant.
 
 ## Contexte
