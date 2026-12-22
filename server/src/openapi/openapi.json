@@ -329,6 +329,152 @@
         ]
       }
     },
+    "/auth/microsoft": {
+      "get": {
+        "description": "Redirects to Microsoft. The browser comes back to `redirect_uri` with `state` and either `code` or `error` (`access_denied`, `account_exists`, `email_not_verified`, `server_error`).",
+        "operationId": "MicrosoftController_start",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "required": true,
+            "in": "query",
+            "description": "Where to come back; must be in the server allow list.",
+            "schema": {
+              "example": "area://auth/microsoft",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": true,
+            "in": "query",
+            "description": "Random value, returned unchanged; check it on return.",
+            "schema": {
+              "maxLength": 500,
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge",
+            "required": true,
+            "in": "query",
+            "description": "base64url SHA-256 of the code verifier (PKCE, RFC 7636).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "S256"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "To Microsoft."
+          },
+          "400": {
+            "description": "Invalid query or redirect_uri not allowed."
+          },
+          "501": {
+            "description": "Not implemented yet (F02a)."
+          },
+          "503": {
+            "description": "Microsoft sign-in is not configured."
+          }
+        },
+        "summary": "Start a Microsoft sign-in (open it in a browser)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/microsoft/callback": {
+      "get": {
+        "operationId": "MicrosoftController_callback",
+        "parameters": [
+          {
+            "name": "code",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Back to the client."
+          },
+          "400": {
+            "description": "Invalid or expired state."
+          },
+          "501": {
+            "description": "Not implemented yet (F02a)."
+          },
+          "503": {
+            "description": "Microsoft sign-in is not configured."
+          }
+        },
+        "summary": "Redirect URI registered at Microsoft",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/microsoft/session": {
+      "post": {
+        "description": "The code works once and for one minute.",
+        "operationId": "MicrosoftController_session",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MicrosoftSessionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is not valid."
+          },
+          "501": {
+            "description": "Not implemented yet (F02a)."
+          }
+        },
+        "summary": "Trade a Microsoft sign-in code for a session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/subscriptions": {
       "get": {
         "operationId": "SubscriptionsController_list",
@@ -880,6 +1026,107 @@
           "workflows"
         ]
       }
+    },
+    "/dead-letters": {
+      "get": {
+        "description": "Trigger events whose workflow could not run after every retry.",
+        "operationId": "DeadLettersController_list",
+        "parameters": [
+          {
+            "name": "workflowId",
+            "required": false,
+            "in": "query",
+            "description": "Only the dead letters of this workflow.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Returns the dead letters older than this one: pass `nextBefore` of the previous page.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadLetterPageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid `workflowId`, `limit` or `before`."
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "501": {
+            "description": "Not implemented yet (ENG-RETRY, F06a)."
+          }
+        },
+        "summary": "List the user's dead letters",
+        "tags": [
+          "dead-letters"
+        ]
+      }
+    },
+    "/dead-letters/{id}/replay": {
+      "post": {
+        "description": "Queues the event again with a fresh attempt count; the new run shows in the run history of its workflow.",
+        "operationId": "DeadLettersController_replay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued; it leaves the dead letters."
+          },
+          "401": {
+            "description": "No authenticated user."
+          },
+          "404": {
+            "description": "No dead letter with this id for this user."
+          },
+          "409": {
+            "description": "The event is not a dead letter (any more)."
+          },
+          "501": {
+            "description": "Not implemented yet (ENG-RETRY, F06a)."
+          }
+        },
+        "summary": "Replay a dead letter",
+        "tags": [
+          "dead-letters"
+        ]
+      }
     }
   },
   "info": {
@@ -1035,6 +1282,25 @@
         ]
       },
       "GoogleSessionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The `code` received on the return address."
+          },
+          "codeVerifier": {
+            "type": "string",
+            "description": "The secret behind the `code_challenge` sent at the start.",
+            "minLength": 43,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
+        ]
+      },
+      "MicrosoftSessionDto": {
         "type": "object",
         "properties": {
           "code": {
@@ -1727,6 +1993,91 @@
         },
         "required": [
           "runs",
+          "nextBefore"
+        ]
+      },
+      "DeadLetterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the trigger event; pass it to replay."
+          },
+          "workflowId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workflowName": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string",
+            "description": "Service of the trigger, e.g. `github`."
+          },
+          "action": {
+            "type": "string",
+            "description": "Action of the trigger, e.g. `new_issue`."
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The failed run of this event, in `GET /workflows/{id}/runs`; null if the engine failed before creating one."
+          },
+          "attempts": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Attempts made before giving up."
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true,
+            "description": "Error of the last attempt."
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the hook saw the event."
+          },
+          "failedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the last attempt failed."
+          }
+        },
+        "required": [
+          "id",
+          "workflowId",
+          "workflowName",
+          "service",
+          "action",
+          "runId",
+          "attempts",
+          "lastError",
+          "receivedAt",
+          "failedAt"
+        ]
+      },
+      "DeadLetterPageDto": {
+        "type": "object",
+        "properties": {
+          "deadLetters": {
+            "description": "Newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadLetterDto"
+            }
+          },
+          "nextBefore": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Pass it as `before` to load the next page; null when there is none."
+          }
+        },
+        "required": [
+          "deadLetters",
           "nextBefore"
         ]
       }

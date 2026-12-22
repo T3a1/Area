@@ -10,11 +10,17 @@ import { GoogleService } from './google/google.service.js';
 import { MailConfig } from './mail-config.js';
 import { Mailer } from './mailer.js';
 import { MeController } from './me.controller.js';
+import { MicrosoftController } from './microsoft/microsoft.controller.js';
 import { SmtpMailer } from './smtp-mailer.js';
 import { TypeormAccountStore } from './typeorm-account-store.js';
 
 @Module({
-  controllers: [AuthController, MeController, GoogleController],
+  controllers: [
+    AuthController,
+    MeController,
+    GoogleController,
+    MicrosoftController,
+  ],
   providers: [
     AuthService,
     MailConfig,
