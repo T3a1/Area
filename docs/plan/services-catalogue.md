@@ -26,7 +26,7 @@ Counts are taken on the **less complete client**, so every service must be subsc
 |---|---|---|---|
 | **GitHub** | OAuth2 | New issue in a repo (with label filter) · New pull request · Push on a branch | Create an issue · Comment on an issue/PR |
 | **Gmail** | OAuth2 (Google) | New mail matching a filter (sender, subject, has attachment) | Send a mail |
-| **Google Calendar** | OAuth2 (Google) | Event starts in N minutes | Create an event |
+| **Google Calendar** | OAuth2 (Google) | Event starts in N minutes (main calendar, 1 to 1440) | Create an event (start: a date, `today HH:MM`, `tomorrow HH:MM` or `in N minutes`) |
 | **Outlook** (Microsoft Graph) | OAuth2 (Microsoft) | New mail matching a filter | Send a mail · Create a Microsoft To Do task |
 | **Discord** | Bot token (server installs the bot) | New message containing a keyword in a channel | Post a message in a channel |
 | **Spotify** | OAuth2 | New track saved to "Liked songs" | Add a track to a playlist |

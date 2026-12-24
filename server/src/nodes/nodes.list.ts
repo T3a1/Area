@@ -4,6 +4,8 @@ import { DiscordPostMessageReaction } from './services/discord/post-message.reac
 import { GithubCommentReaction } from './services/github/comment.reaction.js';
 import { GithubNewIssueAction } from './services/github/new-issue.action.js';
 import { GmailSendReaction } from './services/gmail/send.reaction.js';
+import { GoogleCalendarCreateEventReaction } from './services/google-calendar/create-event.reaction.js';
+import { GoogleCalendarEventStartingAction } from './services/google-calendar/event-starting.action.js';
 import { TimerEveryAction } from './services/timer/every.action.js';
 
 /**
@@ -14,6 +16,8 @@ export const NODE_CLASSES: Type<AreaNode>[] = [
   GithubNewIssueAction,
   GithubCommentReaction,
   GmailSendReaction,
+  GoogleCalendarEventStartingAction,
+  GoogleCalendarCreateEventReaction,
   DiscordPostMessageReaction,
   TimerEveryAction,
 ];

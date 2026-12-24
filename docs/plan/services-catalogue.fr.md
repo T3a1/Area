@@ -26,7 +26,7 @@ Les comptes se font sur le **client le moins complet**, donc chaque service doit
 |---|---|---|---|
 | **GitHub** | OAuth2 | Nouvelle issue dans un dépôt (filtre par label) · Nouvelle pull request · Push sur une branche | Créer une issue · Commenter une issue/PR |
 | **Gmail** | OAuth2 (Google) | Nouveau mail correspondant à un filtre (expéditeur, objet, pièce jointe) | Envoyer un mail |
-| **Google Calendar** | OAuth2 (Google) | Un événement commence dans N minutes | Créer un événement |
+| **Google Calendar** | OAuth2 (Google) | Un événement commence dans N minutes (agenda principal, 1 à 1440) | Créer un événement (début : une date, `today HH:MM`, `tomorrow HH:MM` ou `in N minutes`) |
 | **Outlook** (Microsoft Graph) | OAuth2 (Microsoft) | Nouveau mail correspondant à un filtre | Envoyer un mail · Créer une tâche Microsoft To Do |
 | **Discord** | Jeton de bot (le serveur installe le bot) | Nouveau message contenant un mot-clé dans un salon | Poster un message dans un salon |
 | **Spotify** | OAuth2 | Nouveau titre ajouté aux « Titres likés » | Ajouter un titre à une playlist |

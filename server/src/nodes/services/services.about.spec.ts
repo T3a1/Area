@@ -62,6 +62,17 @@ describe('about.json of the registered services', () => {
     );
   });
 
+  it('lists the Google Calendar nodes with their parameters and output', () => {
+    const calendar = service('google_calendar');
+    const action = calendar?.actions.find((a) => a.name === 'event_starting');
+    const reaction = calendar?.reactions.find((r) => r.name === 'create_event');
+
+    expect(action?.params.properties).toHaveProperty('minutes_before');
+    expect(action?.output.properties).toHaveProperty('title');
+    expect(reaction?.params.required).toEqual(['title', 'start']);
+    expect(reaction?.output.properties).toHaveProperty('url');
+  });
+
   it('lists the Timer Action "every"', () => {
     const timer = service('timer');
 
@@ -89,6 +100,12 @@ describe('about.json of the registered services', () => {
           display_name: 'Gmail',
           icon_url: '/static/services/gmail.png',
           color: '#EA4335',
+        },
+        {
+          name: 'google_calendar',
+          display_name: 'Google Calendar',
+          icon_url: '/static/services/google_calendar.png',
+          color: '#4285F4',
         },
         {
           name: 'discord',
